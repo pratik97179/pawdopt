@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
-import { ComingSoon } from '@/components/ComingSoon';
+import { PlaceExplorer } from '@/components/map/PlaceExplorer';
+import { places } from '@/data/places';
 
 export const metadata: Metadata = { title: 'Map' };
 
 export default function MapPage() {
-  return <ComingSoon title="Map" note="Nearby shelters, vets, parks and pet cafés on a Mapbox map." />;
+  return <PlaceExplorer places={places} />;
 }

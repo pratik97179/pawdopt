@@ -9,6 +9,11 @@ const PATHS = {
   bone: 'M7 7a2.5 2.5 0 1 0-3 3l3 3 3-3 4 4-3 3a2.5 2.5 0 1 0 3 3 2.5 2.5 0 1 0 3-3l-3-3-4-4 3-3a2.5 2.5 0 1 0-3-3 2.5 2.5 0 1 0-3 3z',
   sliders: 'M4 7h10 M18 7h2 M4 17h4 M12 17h8 M16 5a2 2 0 1 0 0 4a2 2 0 1 0 0-4z M10 15a2 2 0 1 0 0 4a2 2 0 1 0 0-4z',
   heart: 'M12 20s-7-4.4-9-8.5C1.6 8.4 3.6 5 7 5c2 0 3.5 1.2 5 3 1.5-1.8 3-3 5-3 3.4 0 5.4 3.4 4 6.5C19 15.6 12 20 12 20z',
+  shelter: 'M3 11l9-7 9 7v9H3z M9 20v-5h6v5',
+  vet: 'M12 5v14 M5 12h14',
+  park: 'M12 3l6 9h-4l4 6H6l4-6H6z M12 18v3',
+  store: 'M5 8h14l-1 12H6z M9 8a3 3 0 0 1 6 0',
+  locate: 'M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8z M12 2v3 M12 19v3 M2 12h3 M19 12h3',
 } as const;
 
 export type IconName = keyof typeof PATHS;
