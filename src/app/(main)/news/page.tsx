@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
-import { ComingSoon } from '@/components/ComingSoon';
+import { NewsFeed } from '@/components/news/NewsFeed';
+import { articles, events, featuredEvent, initialRsvps } from '@/data/news';
 
 export const metadata: Metadata = { title: 'News & events' };
 
 export default function NewsPage() {
-  return <ComingSoon title="News & events" note="Adoption days, meetups and stories from the pack." />;
+  return <NewsFeed featured={featuredEvent} events={events} articles={articles} initialRsvps={initialRsvps} />;
 }
