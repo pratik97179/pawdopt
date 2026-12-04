@@ -1,0 +1,104 @@
+.card {
+  background: var(--background-card);
+  border-radius: var(--radius-card);
+  padding: var(--space-card-inset);
+  box-shadow: var(--shadow-card);
+  transition:
+    transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.35s;
+}
+
+.card:hover {
+  transform: perspective(50rem) rotateX(5deg) translateY(-0.5rem);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.portrait {
+  position: relative;
+  height: 10.625rem;
+  border-radius: var(--radius-portrait);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.floor {
+  position: absolute;
+  bottom: var(--space-2_5);
+  width: 7.5rem;
+  height: 1.375rem;
+  border-radius: var(--radius-round);
+  background: var(--text-primary);
+  opacity: var(--opacity-floor);
+}
+
+.face {
+  position: relative;
+  margin-bottom: var(--space-1_5);
+}
+
+.badge {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+  padding: var(--space-1) var(--space-2_5);
+  border-radius: var(--radius-pill);
+  background: var(--background-card);
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.save {
+  position: absolute;
+  top: var(--space-2_5);
+  right: var(--space-2_5);
+  width: 2.375rem;
+  height: 2.375rem;
+  border: 0;
+  border-radius: var(--radius-round);
+  background: var(--background-card);
+  color: var(--text-primary);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.meta {
+  padding: var(--space-3) var(--space-1_5) var(--space-1);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.titleRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.distance {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.breed {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+.shelter {
+  margin-top: var(--space-1_5);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--text-on-sage);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card:hover {
+    transform: none;
+  }
+}
