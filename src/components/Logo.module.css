@@ -1,0 +1,36 @@
+.logo {
+  display: block;
+  flex: none;
+}
+
+.tile {
+  fill: var(--logo-tile);
+  stroke: var(--border-soft);
+  stroke-width: 1.5;
+}
+
+.paw {
+  fill: var(--logo-paw);
+}
+
+.bean {
+  fill: var(--logo-bean);
+}
+
+.lifted {
+  filter: drop-shadow(0 0.5rem 0.625rem rgba(43, 42, 47, 0.22));
+}
+
+.lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.wordmark {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.875rem;
+  line-height: 1;
+  color: var(--text-primary);
+}
