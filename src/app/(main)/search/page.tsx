@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
-import { ComingSoon } from '@/components/ComingSoon';
+import { PetSearch } from '@/components/search/PetSearch';
+import { pets } from '@/data/pets';
 
 export const metadata: Metadata = { title: 'Search' };
 
 export default function SearchPage() {
-  return <ComingSoon title="Search" note="Search by breed, name or shelter is coming next." />;
+  return <PetSearch pets={pets} />;
 }
