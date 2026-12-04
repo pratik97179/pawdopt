@@ -1,0 +1,280 @@
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--space-4);
+}
+
+.title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--fluid-heading-page);
+  line-height: 1.1;
+}
+
+.sub {
+  margin-top: var(--space-1);
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.views {
+  display: flex;
+  gap: var(--space-1_5);
+  padding: var(--space-1_5);
+  border-radius: var(--radius-pill);
+  background: var(--background-chip);
+}
+
+.view {
+  padding: var(--space-2_5) var(--space-4_5);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-primary);
+  font: 700 0.875rem var(--font-body);
+  cursor: pointer;
+}
+
+.view[aria-pressed='true'] {
+  background: var(--action-primary);
+  color: var(--text-inverse);
+}
+
+/* Events: featured card beside the RSVP list, stacking on narrow screens. */
+.events {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+}
+
+.featured {
+  position: relative;
+  flex: 1 1 26.25rem;
+  min-height: 21.25rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-6);
+  padding: var(--fluid-space-hero-inset);
+  border-radius: var(--radius-hero);
+  background: var(--tint-sage);
+  overflow: hidden;
+}
+
+.featuredText,
+.featuredActions {
+  position: relative;
+  z-index: 1;
+}
+
+.eyebrow {
+  display: inline-block;
+  padding: var(--space-1_5) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--background-card);
+  font-weight: 800;
+  font-size: 0.8125rem;
+}
+
+.featuredTitle {
+  max-width: 22.5rem;
+  margin: var(--space-4) 0 var(--space-2);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--fluid-heading-feature);
+  line-height: 1.1;
+}
+
+.featuredBody {
+  max-width: 21.25rem;
+  color: var(--text-on-sage);
+}
+
+.featuredActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.going {
+  padding: var(--space-3_5) var(--space-5);
+  border: 0;
+  border-radius: var(--radius-input);
+  background: var(--action-primary);
+  color: var(--text-inverse);
+  font: 800 0.9375rem var(--font-body);
+  cursor: pointer;
+  box-shadow: var(--shadow-button-ledge);
+}
+
+.going[aria-pressed='true'] {
+  background: var(--background-card);
+  color: var(--text-primary);
+}
+
+.going:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 var(--action-primary-ledge);
+}
+
+.mapLink {
+  color: var(--text-primary);
+  font-weight: 800;
+  font-size: 0.9375rem;
+}
+
+/* Pet standing on a tilted floor in the card's corner. */
+.stage {
+  position: absolute;
+  right: var(--space-6);
+  bottom: var(--space-5);
+  width: 11.25rem;
+  height: 10.625rem;
+  transform: rotateY(-18deg) rotateX(8deg);
+  transform-style: preserve-3d;
+}
+
+.floor {
+  position: absolute;
+  left: 0.625rem;
+  bottom: 0;
+  width: 10rem;
+  height: 2.25rem;
+  border-radius: var(--radius-round);
+  background: rgba(43, 42, 47, 0.14);
+}
+
+.pet {
+  position: absolute;
+  left: 0.625rem;
+  bottom: var(--space-2);
+  filter: drop-shadow(var(--shadow-illustration));
+}
+
+.eventList {
+  flex: 1 1 20rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.event {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-card-inset);
+  border-radius: var(--radius-list-card);
+  background: var(--background-card);
+  box-shadow: var(--shadow-card);
+}
+
+.date {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 4rem;
+  height: 4.375rem;
+  border-radius: var(--radius-row);
+}
+
+.day {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.625rem;
+  line-height: 1;
+}
+
+.eventText {
+  flex: 1;
+  min-width: 0;
+}
+
+.meta {
+  margin-top: 0.125rem;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+.rsvp {
+  flex: none;
+  padding: var(--space-2) var(--space-3_5);
+  border: var(--border-width-default) solid var(--border-strong);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--text-primary);
+  font: 800 0.8125rem var(--font-body);
+  cursor: pointer;
+}
+
+.rsvp[aria-pressed='true'] {
+  background: var(--action-primary);
+  color: var(--text-inverse);
+}
+
+.blog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: var(--space-grid-gap);
+}
+
+.article {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-card-inset);
+  border-radius: var(--radius-card);
+  background: var(--background-card);
+  box-shadow: var(--shadow-card);
+}
+
+.cover {
+  display: grid;
+  place-items: center;
+  height: 8.75rem;
+  border-radius: var(--radius-row);
+}
+
+.coverIcon {
+  stroke-width: 1.4;
+}
+
+.tag {
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.articleTitle {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+
+.dek {
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+/* bp-compact: the corner pet would cover the actions, so it steps aside. */
+@media (max-width: 47.5rem) {
+  .stage {
+    display: none;
+  }
+}
