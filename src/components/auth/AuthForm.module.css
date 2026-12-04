@@ -97,3 +97,70 @@
   transform: translateY(3px);
   box-shadow: 0 1px 0 var(--action-primary-ledge);
 }
+
+/* Social sign-in: leads the form; email is the fallback below the divider. */
+.social {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.socialButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  min-height: var(--size-touch);
+  padding: var(--space-3_5) var(--space-4);
+  border-radius: var(--radius-cta);
+  font: 800 1rem var(--font-body);
+  cursor: pointer;
+}
+
+.google {
+  border: var(--border-width-default) solid var(--border-soft);
+  background: var(--background-card);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-control);
+}
+
+.google:hover {
+  border-color: var(--border-strong);
+}
+
+.apple {
+  border: 0;
+  background: var(--action-primary-ledge);
+  color: var(--text-inverse);
+}
+
+.socialLogo {
+  width: var(--size-icon-sm);
+  height: var(--size-icon-sm);
+  flex: none;
+}
+
+.divider {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-1);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.divider::before,
+.divider::after {
+  content: '';
+  flex: 1;
+  border-top: var(--border-divider-dashed);
+}
+
+/* Email is now the secondary path. */
+.submitSecondary {
+  background: var(--background-card);
+  color: var(--text-primary);
+  border: var(--border-width-strong) solid var(--border-strong);
+  box-shadow: var(--shadow-button-ledge-outline);
+}

@@ -4,12 +4,13 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { FormEvent } from 'react';
 import styles from './AuthForm.module.css';
+import { SocialSignIn } from './SocialSignIn';
 
 type Mode = 'login' | 'register';
 
 const COPY: Record<Mode, { title: string; lede: string; submit: string }> = {
-  login: { title: 'Welcome back', lede: 'Your saved pets missed you.', submit: 'Log in' },
-  register: { title: 'Join the pack', lede: 'It takes a minute. Tails will wag.', submit: 'Create account' },
+  login: { title: 'Welcome back', lede: 'Your saved pets missed you.', submit: 'Log in with email' },
+  register: { title: 'Join the pack', lede: 'It takes a minute. Tails will wag.', submit: 'Create account with email' },
 };
 
 /**
@@ -31,6 +32,8 @@ export function AuthForm({ mode }: { mode: Mode }) {
         <h2 className={styles.title}>{copy.title}</h2>
         <p className={styles.lede}>{copy.lede}</p>
       </div>
+
+      <SocialSignIn />
 
       {mode === 'register' && (
         <label className={styles.field}>
@@ -64,7 +67,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
         </Link>
       )}
 
-      <button type="submit" className={styles.submit}>
+      <button type="submit" className={`${styles.submit} ${styles.submitSecondary}`}>
         {copy.submit}
       </button>
     </form>
