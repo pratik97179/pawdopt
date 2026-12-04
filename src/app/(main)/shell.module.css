@@ -1,0 +1,18 @@
+.shell {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  align-content: flex-start;
+  gap: var(--space-6);
+  padding: var(--fluid-space-page-edge);
+  min-height: 100dvh;
+}
+
+.content {
+  flex: 999 1 35rem;
+  min-width: 0;
+  max-width: var(--size-content-max);
+  display: flex;
+  flex-direction: column;
+  gap: var(--fluid-space-section-gap);
+}
