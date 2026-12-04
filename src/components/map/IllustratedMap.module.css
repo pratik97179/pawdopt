@@ -1,0 +1,43 @@
+.zoom {
+  position: absolute;
+  inset: 0;
+  perspective: 87.5rem;
+  transition: scale 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* The map is a plane tilted into the screen; pins counter-rotate to stand up. */
+.plane {
+  position: absolute;
+  left: -12%;
+  top: 4%;
+  width: 124%;
+  height: 92%;
+  transform: rotateX(46deg) rotateZ(-8deg);
+  transform-style: preserve-3d;
+  transform-origin: 50% 60%;
+}
+
+.ground {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-rail);
+  box-shadow: 0 60px 80px -40px rgba(43, 42, 47, 0.4);
+}
+
+.you {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+
+.standing {
+  position: absolute;
+  transform: translate(-50%, -100%) rotateZ(8deg) rotateX(-46deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zoom {
+    transition: none;
+  }
+}
