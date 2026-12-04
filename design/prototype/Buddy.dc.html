@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pawdopt · Buddy</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&amp;family=Nunito:wght@400;600;700;800&amp;display=swap">
+<style>
+body{margin:0;background:#F6F1E7}
+a{color:#2B2A2F}a:hover{color:#000}
+.rail a{display:flex;flex-direction:column;align-items:center;gap:4px;width:64px;padding:10px 0;border-radius:22px;color:#5B5A60;text-decoration:none;font:700 11px Nunito,sans-serif;transition:background .2s,color .2s}
+.rail a:hover{background:#F0EADF;color:#2B2A2F}
+.rail a.on{background:#2B2A2F;color:#F6F1E7}
+.card{transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
+.card:hover{transform:perspective(800px) rotateX(5deg) translateY(-8px);box-shadow:0 34px 40px -24px rgba(43,42,47,.45)}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.bob{animation:bob 4s ease-in-out infinite}
+@keyframes hopA{0%,100%{transform:translateY(0)}30%{transform:translateY(-34px) rotate(-4deg)}60%{transform:translateY(0) scaleY(.94)}}
+@keyframes hopB{0%,100%{transform:translateY(0)}30%{transform:translateY(-34px) rotate(4deg)}60%{transform:translateY(0) scaleY(.94)}}
+@keyframes breathe{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.025)}}
+@keyframes wag{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(18deg)}}
+@keyframes drift{0%{transform:translateY(0);opacity:0}20%{opacity:1}100%{transform:translateY(-60px);opacity:0}}
+.hopA{animation:hopA .7s cubic-bezier(.3,.7,.4,1)}
+.hopB{animation:hopB .7s cubic-bezier(.3,.7,.4,1)}
+.breathe{animation:breathe 3s ease-in-out infinite;transform-origin:50% 100%}
+.tail{animation:wag .5s ease-in-out infinite;transform-origin:150px 140px}
+.drift{animation:drift 1.6s ease-out infinite}
+.act{transition:transform .15s}
+.act:active{transform:translateY(3px);box-shadow:0 1px 0 #2B2A2F !important}
+@media (prefers-reduced-motion:reduce){.hopA,.hopB,.breathe,.tail,.drift{animation:none}}
+@media (max-width:760px){.rail{flex:1 1 100% !important;flex-direction:row !important;justify-content:space-around;border-radius:28px !important}}
+@media (prefers-reduced-motion:reduce){.bob{animation:none}.card:hover{transform:none}}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; gap: 24px; padding: 24px; box-sizing: border-box; width: 100%; min-height: 900px; background: #F6F1E7; font-family: Nunito, system-ui, sans-serif; color: #2B2A2F; position: relative; overflow: hidden">
+
+  <nav class="rail" aria-label="Main" style="flex: 0 0 84px; align-self: flex-start; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 0; background: #FFFDF8; border-radius: 40px; box-shadow: 0 22px 44px -22px rgba(43,42,47,.4), 0 2px 0 rgba(43,42,47,.05); position: relative; z-index: 2">
+    <a href="Home.dc.html" aria-label="Pawdopt home" style="padding: 4px 0 10px">
+      <svg width="46" height="46" viewBox="0 0 100 100" aria-hidden="true"><rect x="2" y="2" width="96" height="96" rx="28" fill="#F3EEE4" stroke="#E2DACB" stroke-width="2"></rect><ellipse cx="29" cy="44" rx="8" ry="10.5" transform="rotate(-22 29 44)" fill="#2D2C31"></ellipse><ellipse cx="42.5" cy="31" rx="8" ry="10.5" transform="rotate(-6 42.5 31)" fill="#2D2C31"></ellipse><ellipse cx="57.5" cy="31" rx="8" ry="10.5" transform="rotate(6 57.5 31)" fill="#2D2C31"></ellipse><ellipse cx="71" cy="44" rx="8" ry="10.5" transform="rotate(22 71 44)" fill="#2D2C31"></ellipse><path d="M50 49c12 0 24 12 24 22c0 8-8 12-16 10c-4-1-6-2-8-2s-4 1-8 2c-8 2-16-2-16-10c0-10 12-22 24-22z" fill="#2D2C31"></path><ellipse cx="29.6" cy="46" rx="3.6" ry="4.6" transform="rotate(-22 29.6 46)" fill="#E9A3AA"></ellipse><ellipse cx="42.8" cy="33" rx="3.6" ry="4.6" transform="rotate(-6 42.8 33)" fill="#E9A3AA"></ellipse><ellipse cx="57.2" cy="33" rx="3.6" ry="4.6" transform="rotate(6 57.2 33)" fill="#E9A3AA"></ellipse><ellipse cx="70.4" cy="46" rx="3.6" ry="4.6" transform="rotate(22 70.4 46)" fill="#E9A3AA"></ellipse><path d="M50 58c7 0 13 6 13 11c0 4-4 6-8 5c-2-.5-3.5-1-5-1s-3 .5-5 1c-4 1-8-1-8-5c0-5 6-11 13-11z" fill="#E9A3AA"></path></svg>
+    </a>
+    <a href="Home.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"></path></svg>Home</a>
+    <a href="Search.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M16.5 16.5L21 21"></path></svg>Search</a>
+    <a href="Map.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"></path><path d="M9 3v15M15 6v15"></path></svg>Map</a>
+    <a href="News.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"></rect><path d="M7 9h10M7 13h10M7 17h6"></path></svg>News</a>
+    <a href="Notifications.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 3 8 3 8H3s3-2 3-8"></path><path d="M10 21a2 2 0 0 0 4 0"></path></svg>Alerts</a>
+    <a href="Buddy.dc.html" class="on" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7a2.5 2.5 0 1 0-3 3l3 3 3-3 4 4-3 3a2.5 2.5 0 1 0 3 3 2.5 2.5 0 1 0 3-3l-3-3-4-4 3-3a2.5 2.5 0 1 0-3-3 2.5 2.5 0 1 0-3 3z"></path></svg>Buddy</a>
+    <a href="Settings.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"></path><circle cx="16" cy="7" r="2"></circle><circle cx="10" cy="17" r="2"></circle></svg>Settings</a>
+  </nav>
+
+
+  <main style="flex: 999 1 560px; min-width: 0; display: flex; flex-wrap: wrap; gap: 24px; position: relative; z-index: 1; max-width: 1140px; align-items: flex-start">
+    <section aria-label="Nugget's room" style="flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+      <header style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px">
+        <div>
+          <p style="margin: 0; color: #5B5A60; font-weight: 700">Your buddy</p>
+          <h1 style="margin: 2px 0 0; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 38px">Nugget <span style="font-size: 20px; color: #5B5A60">· {{ moodLabel }}</span></h1>
+        </div>
+        <div style="min-width: 220px">
+          <div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 800; margin-bottom: 6px"><span>Level {{ level }}</span><span>{{ xp }} / 100 XP</span></div>
+          <div role="progressbar" aria-label="Experience" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ xp }}" style="height: 12px; border-radius: 99px; background: #E6DDCD; overflow: hidden"><div style="height: 100%; width: {{ xp }}%; border-radius: 99px; background: #2D2C31; transition: width .4s"></div></div>
+        </div>
+      </header>
+
+      <div style="position: relative; height: 470px; border-radius: 36px; background: #D7E5EE; overflow: hidden; perspective: 1000px">
+        <svg aria-hidden="true" width="100%" height="100%" style="position: absolute; inset: 0" fill="none" stroke="#2B2A2F" stroke-width="2" stroke-linecap="round" opacity=".14"><path d="M40 60q20-20 40 0t40 0" stroke-dasharray="2 7"></path><circle cx="640" cy="70" r="26"></circle><path d="M120 150l5 11 12 2-9 8 2 12-10-6-11 6 2-12-9-8 12-2z"></path></svg>
+        <div style="position: absolute; left: 50%; top: 58%; width: 420px; height: 420px; margin: -210px 0 0 -210px; transform: rotateX(62deg) rotateZ(45deg); border-radius: 48px; background: #EEE3CF; box-shadow: 0 0 0 14px #E2D4BB, 30px 30px 60px rgba(43,42,47,.25)">
+          <div style="position: absolute; inset: 70px; border-radius: 50%; background: #E9A3AA; opacity: .55"></div>
+          <div style="position: absolute; left: 40px; top: 300px; width: 70px; height: 70px; border-radius: 50%; background: #F6F1E7; box-shadow: inset 0 0 0 10px #8FB3C9"></div>
+        </div>
+        <div aria-hidden="true" style="position: absolute; right: 12%; top: 18%; width: 110px; height: 80px; border-radius: 16px; background: #FFFDF8; box-shadow: 0 0 0 8px #CBB78F; display: grid; place-items: center">
+          <svg width="70" height="50" viewBox="0 0 70 50" fill="none" stroke="#2B2A2F" stroke-width="2" stroke-linecap="round"><path d="M4 44l18-20 12 12 10-8 22 16"></path><circle cx="52" cy="12" r="6"></circle></svg>
+        </div>
+        <div aria-hidden="true" style="position: absolute; left: 14%; top: 54%; width: 70px; height: 34px; border-radius: 50%; background: #8FB3C9; box-shadow: inset 0 -8px 0 #6F97B0"></div>
+        <svg aria-hidden="true" width="58" height="26" viewBox="0 0 60 26" style="position: absolute; left: 14.5%; top: 50%"><ellipse cx="30" cy="14" rx="22" ry="8" fill="#C97A3E"></ellipse><circle cx="20" cy="10" r="3" fill="#8A5A3B"></circle><circle cx="34" cy="12" r="3" fill="#8A5A3B"></circle></svg>
+
+        <div style="position: absolute; left: 50%; bottom: 70px; width: 240px; margin-left: -120px; display: flex; flex-direction: column; align-items: center">
+          <sc-if value="{{ showBubble }}" hint-placeholder-val="{{ true }}">
+            <span class="drift" style="position: absolute; top: -10px; right: 20px; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 20px; color: #2B2A2F">{{ bubble }}</span>
+          </sc-if>
+          <div class="{{ hopClass }}" style="position: relative">
+            <svg class="breathe" width="220" height="220" viewBox="0 0 200 200" role="img" aria-label="Nugget the puppy, {{ moodLabel }}">
+              <path class="tail" d="M150 140c18-4 30-20 26-36" stroke="#C97A3E" stroke-width="12" fill="none" stroke-linecap="round"></path>
+              <ellipse cx="100" cy="142" rx="50" ry="42" fill="#E39A5C"></ellipse>
+              <ellipse cx="100" cy="152" rx="28" ry="26" fill="#FFF3E2"></ellipse>
+              <rect x="70" y="160" width="20" height="32" rx="10" fill="#E39A5C"></rect>
+              <rect x="110" y="160" width="20" height="32" rx="10" fill="#E39A5C"></rect>
+              <ellipse cx="80" cy="190" rx="12" ry="6" fill="#FFF3E2"></ellipse>
+              <ellipse cx="120" cy="190" rx="12" ry="6" fill="#FFF3E2"></ellipse>
+              <path d="M66 104 Q100 124 134 104 L128 120 Q100 134 72 120Z" fill="{{ bandana }}"></path>
+              <path d="M52 50C36 56 32 90 46 102C56 96 62 76 64 60Z" fill="#C97A3E"></path>
+              <path d="M148 50C164 56 168 90 154 102C144 96 138 76 136 60Z" fill="#C97A3E"></path>
+              <ellipse cx="100" cy="74" rx="44" ry="40" fill="#E39A5C"></ellipse>
+              <ellipse cx="100" cy="92" rx="22" ry="16" fill="#FFF3E2"></ellipse>
+              <g opacity="{{ eyesHappyOp }}"><path d="M76 70q7-8 14 0M110 70q7-8 14 0" stroke="#2B2A2F" stroke-width="4" fill="none" stroke-linecap="round"></path></g>
+              <g opacity="{{ eyesOpenOp }}"><circle cx="83" cy="70" r="6" fill="#2B2A2F"></circle><circle cx="117" cy="70" r="6" fill="#2B2A2F"></circle>
+                <circle cx="85" cy="68" r="2" fill="#fff"></circle><circle cx="119" cy="68" r="2" fill="#fff"></circle></g>
+              <g opacity="{{ eyesSleepyOp }}"><path d="M76 72h14M110 72h14" stroke="#2B2A2F" stroke-width="4" stroke-linecap="round"></path></g>
+              <path d="M93 86Q100 81 107 86Q104 93 100 93Q96 93 93 86Z" fill="#2B2A2F"></path>
+              <g opacity="{{ mouthSmileOp }}"><path d="M92 98q8 10 16 0" fill="#E9A3AA" stroke="#2B2A2F" stroke-width="2"></path></g>
+              <g opacity="{{ mouthFlatOp }}"><path d="M94 100h12" stroke="#2B2A2F" stroke-width="2.5" stroke-linecap="round"></path></g>
+              <ellipse cx="72" cy="88" rx="7" ry="4" fill="#E9A3AA" opacity=".6"></ellipse>
+              <ellipse cx="128" cy="88" rx="7" ry="4" fill="#E9A3AA" opacity=".6"></ellipse>
+            </svg>
+          </div>
+          <div style="width: 170px; height: 26px; margin-top: -14px; border-radius: 50%; background: rgba(43,42,47,.18)"></div>
+        </div>
+      </div>
+
+      <div role="group" aria-label="Care actions" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px">
+        <sc-for list="{{ actions }}" as="a" hint-placeholder-count="4">
+          <button type="button" class="act" onClick="{{ a.go }}" style="display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 16px 8px; border: 2px solid #2B2A2F; border-radius: 22px; background: {{ a.tint }}; font: 800 15px Nunito, sans-serif; color: #2B2A2F; cursor: pointer; box-shadow: 0 5px 0 #2B2A2F">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ a.icon }}"></path></svg>
+            {{ a.label }}
+          </button>
+        </sc-for>
+      </div>
+    </section>
+
+    <aside style="flex: 1 1 280px; max-width: 340px; display: flex; flex-direction: column; gap: 16px">
+      <section aria-labelledby="needs" style="background: #FFFDF8; border-radius: 30px; padding: 24px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 16px 30px -26px rgba(43,42,47,.5)">
+        <h2 id="needs" style="margin: 0; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 22px">Needs</h2>
+        <sc-for list="{{ stats }}" as="s" hint-placeholder-count="4">
+          <div>
+            <div style="display: flex; justify-content: space-between; font-size: 14px; font-weight: 800; margin-bottom: 6px"><span>{{ s.label }}</span><span style="color: #5B5A60">{{ s.val }}%</span></div>
+            <div role="progressbar" aria-label="{{ s.label }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ s.val }}" style="height: 12px; border-radius: 99px; background: #EFE7DA; overflow: hidden"><div style="height: 100%; width: {{ s.val }}%; border-radius: 99px; background: {{ s.color }}; transition: width .4s"></div></div>
+          </div>
+        </sc-for>
+      </section>
+      <section aria-labelledby="quests" style="background: #FFFDF8; border-radius: 30px; padding: 24px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 16px 30px -26px rgba(43,42,47,.5)">
+        <h2 id="quests" style="margin: 0 0 4px; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 22px">Today's quests</h2>
+        <sc-for list="{{ quests }}" as="q" hint-placeholder-count="3">
+          <div style="display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700">
+            <span style="flex: none; width: 22px; height: 22px; border-radius: 8px; border: 2px solid #2B2A2F; background: {{ q.box }}; display: grid; place-items: center; color: #F6F1E7; font-size: 13px">{{ q.tick }}</span>
+            <span style="flex: 1">{{ q.label }}</span>
+            <span style="color: #5B5A60; font-size: 12px">+{{ q.xp }} XP</span>
+          </div>
+        </sc-for>
+      </section>
+      <section aria-labelledby="wd" style="background: #FFFDF8; border-radius: 30px; padding: 24px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 16px 30px -26px rgba(43,42,47,.5)">
+        <h2 id="wd" style="margin: 0; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 22px">Bandana</h2>
+        <div role="radiogroup" aria-label="Bandana colour" style="display: flex; gap: 10px">
+          <sc-for list="{{ swatches }}" as="w" hint-placeholder-count="4">
+            <button type="button" role="radio" aria-checked="{{ w.on }}" aria-label="{{ w.name }}" onClick="{{ w.pick }}" style="width: 40px; height: 40px; border-radius: 14px; border: 3px solid {{ w.ring }}; background: {{ w.hex }}; cursor: pointer"></button>
+          </sc-for>
+        </div>
+        <p style="margin: 0; font-size: 13px; color: #5B5A60">Real adoptions you complete unlock new outfits.</p>
+      </section>
+    </aside>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { hunger: 46, joy: 72, energy: 64, clean: 58, xp: 40, level: 4, hop: 0, bubble: '', sleeping: false, bandana: '#2D2C31', done: { feed: false, play: false, bath: false } };
+  }
+  componentDidMount() {
+    this.timer = setInterval(() => {
+      const s = this.state, d = (v, n) => Math.max(0, v - n);
+      this.setState({ hunger: d(s.hunger, 1), joy: d(s.joy, 1), clean: d(s.clean, 1), energy: s.sleeping ? Math.min(100, s.energy + 4) : d(s.energy, 1) });
+    }, 4000);
+  }
+  componentWillUnmount() { clearInterval(this.timer); }
+  act(kind) {
+    const s = this.state, up = (v, n) => Math.min(100, v + n), dn = (v, n) => Math.max(0, v - n);
+    const fx = {
+      feed: { hunger: up(s.hunger, 25), joy: up(s.joy, 4), bubble: 'nom nom' },
+      play: { joy: up(s.joy, 20), energy: dn(s.energy, 15), hunger: dn(s.hunger, 6), clean: dn(s.clean, 8), bubble: 'woof!' },
+      nap: { energy: up(s.energy, 30), bubble: 'zzz' },
+      bath: { clean: up(s.clean, 35), joy: dn(s.joy, 3), bubble: 'splish' }
+    }[kind];
+    let xp = s.xp + 8, level = s.level;
+    if (xp >= 100) { xp -= 100; level += 1; }
+    this.setState({ ...fx, xp, level, hop: s.hop + 1, sleeping: kind === 'nap', done: { ...s.done, [kind]: true } });
+  }
+  renderVals() {
+    const s = this.state;
+    const avg = (s.hunger + s.joy + s.energy + s.clean) / 4;
+    const mood = s.sleeping ? 'sleepy' : avg > 65 ? 'happy' : avg > 40 ? 'okay' : 'needs you';
+    const I = {
+      feed: 'M4 12h16a8 8 0 0 1-16 0z M8 8c0-2 2-2 2-4 M13 8c0-2 2-2 2-4',
+      play: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M3.5 9c5 2 12 2 17 0 M3.5 15c5-2 12-2 17 0',
+      nap: 'M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z',
+      bath: 'M4 12h16v3a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z M6 12V6a2 2 0 0 1 4 0'
+    };
+    const actions = [['feed', 'Feed', '#F7DCC8'], ['play', 'Play', '#CFE3C2'], ['nap', 'Nap', '#EADFF0'], ['bath', 'Bath', '#D7E5EE']]
+      .map(([k, label, tint]) => ({ label, tint, icon: I[k], go: () => this.act(k) }));
+    const stats = [['Fullness', s.hunger, '#E39A5C'], ['Happiness', s.joy, '#E9A3AA'], ['Energy', s.energy, '#8FB3C9'], ['Cleanliness', s.clean, '#9CC27A']]
+      .map(([label, val, color]) => ({ label, val: Math.round(val), color }));
+    const quests = [['feed', 'Serve breakfast', 10], ['play', 'Play fetch once', 15], ['bath', 'Bubble bath time', 20]]
+      .map(([k, label, xp]) => ({ label, xp, box: s.done[k] ? '#2B2A2F' : 'transparent', tick: s.done[k] ? '✓' : '' }));
+    const swatches = [['Ink', '#2D2C31'], ['Blush', '#E9A3AA'], ['Sage', '#9CC27A'], ['Sky', '#8FB3C9']]
+      .map(([name, hex]) => ({ name, hex, on: s.bandana === hex, ring: s.bandana === hex ? '#2B2A2F' : '#FFFDF8', pick: () => this.setState({ bandana: hex }) }));
+    return {
+      level: s.level, xp: s.xp, moodLabel: mood, bandana: s.bandana,
+      hopClass: s.hop === 0 ? '' : (s.hop % 2 ? 'hopA' : 'hopB'),
+      showBubble: !!s.bubble, bubble: s.bubble,
+      eyesSleepy: mood === 'sleepy', eyesHappy: mood === 'happy', eyesOpen: mood === 'okay' || mood === 'needs you',
+      mouthSmile: mood !== 'needs you', mouthFlat: mood === 'needs you',
+      eyesHappyOp: mood === 'happy' ? 1 : 0, eyesOpenOp: (mood === 'okay' || mood === 'needs you') ? 1 : 0, eyesSleepyOp: mood === 'sleepy' ? 1 : 0,
+      mouthSmileOp: mood !== 'needs you' ? 1 : 0, mouthFlatOp: mood === 'needs you' ? 1 : 0,
+      actions, stats, quests, swatches
+    };
+  }
+}
+</script>
+</body>
+</html>

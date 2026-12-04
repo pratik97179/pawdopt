@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pawdopt · Search</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&amp;family=Nunito:wght@400;600;700;800&amp;display=swap">
+<style>
+body{margin:0;background:#F6F1E7}
+a{color:#2B2A2F}a:hover{color:#000}
+.rail a{display:flex;flex-direction:column;align-items:center;gap:4px;width:64px;padding:10px 0;border-radius:22px;color:#5B5A60;text-decoration:none;font:700 11px Nunito,sans-serif;transition:background .2s,color .2s}
+.rail a:hover{background:#F0EADF;color:#2B2A2F}
+.rail a.on{background:#2B2A2F;color:#F6F1E7}
+.card{transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
+.card:hover{transform:perspective(800px) rotateX(5deg) translateY(-8px);box-shadow:0 34px 40px -24px rgba(43,42,47,.45)}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.bob{animation:bob 4s ease-in-out infinite}
+.res{transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.res:hover{transform:translateX(6px)}
+.seg button:focus-visible,.tog:focus-visible{outline:2px solid #2B2A2F;outline-offset:2px}
+@media (max-width:760px){.rail{flex:1 1 100% !important;flex-direction:row !important;justify-content:space-around;border-radius:28px !important}}
+@media (prefers-reduced-motion:reduce){.bob{animation:none}.card:hover{transform:none}}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; gap: 24px; padding: 24px; box-sizing: border-box; width: 100%; min-height: 940px; background: #F6F1E7; font-family: Nunito, system-ui, sans-serif; color: #2B2A2F; position: relative; overflow: hidden">
+
+  <nav class="rail" aria-label="Main" style="flex: 0 0 84px; align-self: flex-start; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 0; background: #FFFDF8; border-radius: 40px; box-shadow: 0 22px 44px -22px rgba(43,42,47,.4), 0 2px 0 rgba(43,42,47,.05); position: relative; z-index: 2">
+    <a href="Home.dc.html" aria-label="Pawdopt home" style="padding: 4px 0 10px">
+      <svg width="46" height="46" viewBox="0 0 100 100" aria-hidden="true"><rect x="2" y="2" width="96" height="96" rx="28" fill="#F3EEE4" stroke="#E2DACB" stroke-width="2"></rect><ellipse cx="29" cy="44" rx="8" ry="10.5" transform="rotate(-22 29 44)" fill="#2D2C31"></ellipse><ellipse cx="42.5" cy="31" rx="8" ry="10.5" transform="rotate(-6 42.5 31)" fill="#2D2C31"></ellipse><ellipse cx="57.5" cy="31" rx="8" ry="10.5" transform="rotate(6 57.5 31)" fill="#2D2C31"></ellipse><ellipse cx="71" cy="44" rx="8" ry="10.5" transform="rotate(22 71 44)" fill="#2D2C31"></ellipse><path d="M50 49c12 0 24 12 24 22c0 8-8 12-16 10c-4-1-6-2-8-2s-4 1-8 2c-8 2-16-2-16-10c0-10 12-22 24-22z" fill="#2D2C31"></path><ellipse cx="29.6" cy="46" rx="3.6" ry="4.6" transform="rotate(-22 29.6 46)" fill="#E9A3AA"></ellipse><ellipse cx="42.8" cy="33" rx="3.6" ry="4.6" transform="rotate(-6 42.8 33)" fill="#E9A3AA"></ellipse><ellipse cx="57.2" cy="33" rx="3.6" ry="4.6" transform="rotate(6 57.2 33)" fill="#E9A3AA"></ellipse><ellipse cx="70.4" cy="46" rx="3.6" ry="4.6" transform="rotate(22 70.4 46)" fill="#E9A3AA"></ellipse><path d="M50 58c7 0 13 6 13 11c0 4-4 6-8 5c-2-.5-3.5-1-5-1s-3 .5-5 1c-4 1-8-1-8-5c0-5 6-11 13-11z" fill="#E9A3AA"></path></svg>
+    </a>
+    <a href="Home.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"></path></svg>Home</a>
+    <a href="Search.dc.html" class="on" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M16.5 16.5L21 21"></path></svg>Search</a>
+    <a href="Map.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"></path><path d="M9 3v15M15 6v15"></path></svg>Map</a>
+    <a href="News.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"></rect><path d="M7 9h10M7 13h10M7 17h6"></path></svg>News</a>
+    <a href="Notifications.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 3 8 3 8H3s3-2 3-8"></path><path d="M10 21a2 2 0 0 0 4 0"></path></svg>Alerts</a>
+    <a href="Buddy.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7a2.5 2.5 0 1 0-3 3l3 3 3-3 4 4-3 3a2.5 2.5 0 1 0 3 3 2.5 2.5 0 1 0 3-3l-3-3-4-4 3-3a2.5 2.5 0 1 0-3-3 2.5 2.5 0 1 0-3 3z"></path></svg>Buddy</a>
+    <a href="Settings.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"></path><circle cx="16" cy="7" r="2"></circle><circle cx="10" cy="17" r="2"></circle></svg>Settings</a>
+  </nav>
+
+
+  <main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 24px; position: relative; z-index: 1; max-width: 1140px">
+    <header style="display: flex; flex-direction: column; gap: 16px">
+      <h1 style="margin: 0; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 38px">Find a friend</h1>
+      <label style="display: flex; align-items: center; gap: 12px; padding: 18px 22px; border-radius: 26px; background: #FFFDF8; box-shadow: 0 16px 30px -22px rgba(43,42,47,.45); border: 1.5px solid #E2DACB">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2B2A2F" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M16.5 16.5L21 21"></path></svg>
+        <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search pets</span>
+        <input type="search" value="{{ q }}" onChange="{{ onQ }}" placeholder="Try “beagle”, “calm”, or “Maple Street”" style="flex: 1; min-width: 0; border: 0; background: transparent; font: 600 18px Nunito, sans-serif; color: #2B2A2F; outline: none">
+      </label>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+        <span style="font-size: 14px; font-weight: 700; color: #5B5A60">Popular:</span>
+        <sc-for list="{{ recents }}" as="r" hint-placeholder-count="4">
+          <button type="button" onClick="{{ r.pick }}" style="border: 0; padding: 7px 14px; border-radius: 999px; background: #EFE7DA; font: 700 13px Nunito, sans-serif; color: #2B2A2F; cursor: pointer">{{ r.label }}</button>
+        </sc-for>
+      </div>
+    </header>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+      <aside aria-label="Filters" style="flex: 1 1 260px; max-width: 320px; background: #FFFDF8; border-radius: 30px; padding: 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 22px; box-shadow: 0 16px 30px -24px rgba(43,42,47,.45)">
+        <div style="display: flex; justify-content: space-between; align-items: center">
+          <h2 style="margin: 0; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 22px">Filters</h2>
+          <button type="button" onClick="{{ reset }}" style="border: 0; background: none; font: 700 14px Nunito, sans-serif; color: #5B5A60; text-decoration: underline; cursor: pointer">Reset</button>
+        </div>
+        <fieldset style="border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px">
+          <legend style="font-weight: 800; font-size: 14px; margin-bottom: 10px">Species</legend>
+          <div class="seg" style="display: flex; gap: 6px; background: #F0EADF; padding: 5px; border-radius: 999px">
+            <sc-for list="{{ species }}" as="s" hint-placeholder-count="3">
+              <button type="button" aria-pressed="{{ s.on }}" onClick="{{ s.pick }}" style="flex: 1; border: 0; padding: 9px 4px; border-radius: 999px; font: 700 13px Nunito, sans-serif; cursor: pointer; background: {{ s.bg }}; color: {{ s.fg }}">{{ s.label }}</button>
+            </sc-for>
+          </div>
+        </fieldset>
+        <fieldset style="border: 0; padding: 0; margin: 0">
+          <legend style="font-weight: 800; font-size: 14px; margin-bottom: 10px">Size</legend>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap">
+            <sc-for list="{{ sizes }}" as="z" hint-placeholder-count="3">
+              <button type="button" aria-pressed="{{ z.on }}" onClick="{{ z.pick }}" style="border: 1.5px solid #2B2A2F; padding: 8px 14px; border-radius: 14px; font: 700 13px Nunito, sans-serif; cursor: pointer; background: {{ z.bg }}; color: {{ z.fg }}">{{ z.label }}</button>
+            </sc-for>
+          </div>
+        </fieldset>
+        <fieldset style="border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px">
+          <legend style="font-weight: 800; font-size: 14px; margin-bottom: 10px">Lifestyle</legend>
+          <sc-for list="{{ toggles }}" as="t" hint-placeholder-count="3">
+            <button type="button" class="tog" role="switch" aria-checked="{{ t.on }}" onClick="{{ t.flip }}" style="display: flex; justify-content: space-between; align-items: center; border: 0; background: none; padding: 0; font: 600 15px Nunito, sans-serif; color: #2B2A2F; cursor: pointer; text-align: left">
+              {{ t.label }}
+              <span style="width: 44px; height: 26px; border-radius: 999px; background: {{ t.track }}; position: relative; flex: none; transition: background .2s">
+                <span style="position: absolute; top: 3px; left: {{ t.knob }}px; width: 20px; height: 20px; border-radius: 50%; background: #FFFDF8; box-shadow: 0 2px 4px rgba(0,0,0,.2); transition: left .2s"></span>
+              </span>
+            </button>
+          </sc-for>
+        </fieldset>
+      </aside>
+
+      <section aria-live="polite" style="flex: 999 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+        <p style="margin: 0; font-weight: 700; color: #5B5A60">{{ countLabel }}</p>
+        <sc-for list="{{ results }}" as="p" hint-placeholder-count="5">
+          <a href="Home.dc.html" class="res" style="display: flex; align-items: center; gap: 18px; padding: 14px; border-radius: 26px; background: #FFFDF8; text-decoration: none; color: #2B2A2F; box-shadow: 0 14px 26px -22px rgba(43,42,47,.45)">
+            <div style="flex: none; width: 86px; height: 86px; border-radius: 22px; background: {{ p.tint }}; display: grid; place-items: center">
+              <svg width="70" height="70" viewBox="0 0 120 120" aria-hidden="true"><path d="M22 40C10 46 8 74 20 84C28 78 32 60 34 46Z" fill="{{ p.ear }}"></path><path d="M98 40C110 46 112 74 100 84C92 78 88 60 86 46Z" fill="{{ p.ear }}"></path><ellipse cx="60" cy="62" rx="36" ry="34" fill="{{ p.coat }}"></ellipse><ellipse cx="60" cy="78" rx="18" ry="13" fill="#FFF8EE"></ellipse><circle cx="46" cy="58" r="4.5" fill="#2B2A2F"></circle><circle cx="74" cy="58" r="4.5" fill="#2B2A2F"></circle><path d="M54 72Q60 68 66 72Q63 78 60 78Q57 78 54 72Z" fill="#2B2A2F"></path></svg>
+            </div>
+            <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+              <div style="display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap">
+                <h3 style="margin: 0; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 21px">{{ p.name }}</h3>
+                <span style="font-size: 14px; color: #5B5A60">{{ p.breed }} · {{ p.age }} · {{ p.size }}</span>
+              </div>
+              <p style="margin: 0; font-size: 14px; color: #3F4A3C; font-weight: 700">{{ p.shelter }} · {{ p.dist }}</p>
+              <p style="margin: 0; font-size: 14px; color: #5B5A60">{{ p.note }}</p>
+            </div>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2B2A2F" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+          </a>
+        </sc-for>
+        <sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}">
+          <div style="padding: 48px 24px; text-align: center; border: 2px dashed #D9CFBD; border-radius: 28px; color: #5B5A60">
+            <p style="margin: 0 0 6px; font-family: Fredoka, sans-serif; font-size: 22px; color: #2B2A2F">No paws match yet</p>
+            <p style="margin: 0">Loosen a filter or try a broader word.</p>
+          </div>
+        </sc-if>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":940}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { q: '', species: 'Any', size: 'Any', kids: false, cats: false, quiet: false }; }
+  renderVals() {
+    const st = this.state;
+    const all = [
+      { name: 'Biscuit', sp: 'Dog', breed: 'Beagle mix', age: '2 yrs', size: 'Medium', shelter: 'Riverside Paws Rescue', dist: '1.2 km', kids: true, cats: true, quiet: false, note: 'Loves sniff walks and peanut butter.', coat: '#E2B07A', ear: '#8A5A3B', tint: '#E8DCC8' },
+      { name: 'Pepper', sp: 'Dog', breed: 'Border collie', age: '3 yrs', size: 'Medium', shelter: 'Hilltop Animal Haven', dist: '3.4 km', kids: true, cats: false, quiet: false, note: 'Needs a yard and a frisbee person.', coat: '#F3EEE4', ear: '#2D2C31', tint: '#D7E5EE' },
+      { name: 'Olive', sp: 'Dog', breed: 'Labrador', age: '9 yrs', size: 'Large', shelter: 'Golden Years Sanctuary', dist: '2.8 km', kids: true, cats: true, quiet: true, note: 'Calm, house-trained, nap expert.', coat: '#F0D9A8', ear: '#D9B878', tint: '#F4E8C1' },
+      { name: 'Luna', sp: 'Cat', breed: 'Domestic shorthair', age: '1 yr', size: 'Small', shelter: 'Maple Street Shelter', dist: '2.0 km', kids: true, cats: true, quiet: true, note: 'Purrs on contact.', coat: '#2D2C31', ear: '#2D2C31', tint: '#DCE8D6' },
+      { name: 'Bramble', sp: 'Dog', breed: 'Terrier mix', age: '8 mos', size: 'Small', shelter: 'Hilltop Animal Haven', dist: '1.9 km', kids: true, cats: false, quiet: false, note: 'Puppy zoomies included.', coat: '#A88B6E', ear: '#6E5844', tint: '#DCE8D6' },
+      { name: 'Hazel', sp: 'Rabbit', breed: 'Holland lop', age: '2 yrs', size: 'Small', shelter: 'Maple Street Shelter', dist: '2.0 km', kids: false, cats: false, quiet: true, note: 'Gentle, likes leafy greens.', coat: '#D8C3A5', ear: '#B79C78', tint: '#EADFF0' }
+    ];
+    const q = st.q.trim().toLowerCase();
+    const results = all.filter((p) =>
+      (st.species === 'Any' || p.sp === st.species) &&
+      (st.size === 'Any' || p.size === st.size) &&
+      (!st.kids || p.kids) && (!st.cats || p.cats) && (!st.quiet || p.quiet) &&
+      (!q || [p.name, p.breed, p.shelter, p.note].join(' ').toLowerCase().includes(q)));
+    const pill = (on) => ({ bg: on ? '#2B2A2F' : 'transparent', fg: on ? '#F6F1E7' : '#2B2A2F' });
+    const species = ['Any', 'Dog', 'Cat', 'Rabbit'].map((label) => ({ label, on: st.species === label, ...pill(st.species === label), pick: () => this.setState({ species: label }) }));
+    const sizes = ['Any', 'Small', 'Medium', 'Large'].map((label) => ({ label, on: st.size === label, ...pill(st.size === label), pick: () => this.setState({ size: label }) }));
+    const toggles = [['kids', 'Good with kids'], ['cats', 'Good with cats'], ['quiet', 'Calm & quiet']].map(([k, label]) => ({
+      label, on: st[k], track: st[k] ? '#2B2A2F' : '#D9CFBD', knob: st[k] ? 21 : 3, flip: () => this.setState({ [k]: !st[k] }) }));
+    const recents = ['beagle', 'calm', 'Maple Street', 'puppy'].map((label) => ({ label, pick: () => this.setState({ q: label }) }));
+    return {
+      q: st.q, onQ: (e) => this.setState({ q: e.target.value }),
+      reset: () => this.setState({ q: '', species: 'Any', size: 'Any', kids: false, cats: false, quiet: false }),
+      species, sizes, toggles, recents, results, empty: results.length === 0,
+      countLabel: results.length === 1 ? '1 friend found' : results.length + ' friends found'
+    };
+  }
+}
+</script>
+</body>
+</html>

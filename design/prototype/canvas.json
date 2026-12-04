@@ -1,0 +1,23 @@
+{
+  "v": 3,
+  "createdOnFiles": {"v": 1, "at": "2026-12-04T02:30:00Z"},
+  "title": "Pawdopt",
+  "launch": {"view": "canvas"},
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {"x": 0, "y": 0, "w": 1280, "h": 820, "title": "Splash → Login / Register", "expand": "fill", "is_interactive": true},
+    "Home.dc.html": {"x": 1360, "y": 0, "w": 1280, "h": 1060, "title": "Home · Available pets", "expand": "fill", "is_interactive": true},
+    "Search.dc.html": {"x": 2720, "y": 0, "w": 1280, "h": 940, "title": "Search", "expand": "fill", "is_interactive": true},
+    "Map.dc.html": {"x": 4080, "y": 0, "w": 1280, "h": 860, "title": "Map · Nearby places", "expand": "fill", "is_interactive": true},
+    "News.dc.html": {"x": 0, "y": 1180, "w": 1280, "h": 1000, "title": "News & events", "expand": "fill", "is_interactive": true},
+    "Notifications.dc.html": {"x": 1360, "y": 1180, "w": 1280, "h": 880, "title": "Notifications", "expand": "fill", "is_interactive": true},
+    "Settings.dc.html": {"x": 2720, "y": 1180, "w": 1280, "h": 960, "title": "Settings · Profile", "expand": "fill", "is_interactive": true},
+    "Buddy.dc.html": {"x": 4080, "y": 1180, "w": 1280, "h": 900, "title": "Buddy · Raise your pup", "expand": "fill", "is_interactive": true}
+  },
+  "order": ["Main.dc.html", "Home.dc.html", "Search.dc.html", "Map.dc.html", "News.dc.html", "Notifications.dc.html", "Settings.dc.html", "Buddy.dc.html"],
+  "notes": {
+    "t1": {"x": 0, "y": -260, "text": "Pawdopt", "kind": "title1"},
+    "n1": {"x": 0, "y": -150, "text": "Calm, doodly pet adoption web app. Press Play on Splash to walk the flow: splash → login/register → home, then use the floating rail.", "maxW": 900}
+  },
+  "designSystems": []
+}
