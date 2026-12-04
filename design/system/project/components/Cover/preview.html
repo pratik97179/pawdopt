@@ -1,0 +1,62 @@
+<!-- @dsCard height=288 -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+body{margin:0;background:var(--background-page, #F6F1E7)}
+.cover{position:relative;width:960px;height:288px;overflow:hidden;background:var(--background-page, #F6F1E7)}
+svg{position:absolute;left:0;top:0}
+.ink{fill:var(--surface-dark, #2D2C31)}
+.peach{fill:var(--tint-peach, #F7DCC8)}
+.sage{fill:var(--tint-sage, #CFE3C2)}
+.sky{fill:var(--tint-sky, #D7E5EE)}
+.tile{fill:var(--logo-tile, #F3EEE4);stroke:var(--border-soft, #E2DACB);stroke-width:2}
+.paw{fill:var(--logo-paw, #2D2C31)}
+.bean{fill:var(--logo-bean, #E9A3AA)}
+.doodle{fill:none;stroke:var(--text-primary, #2B2A2F);stroke-width:2;stroke-linecap:round;opacity:var(--opacity-doodle, 0.14)}
+.text{position:absolute;left:40px;bottom:40px;max-width:440px}
+.name{margin:0;font-family:var(--font-display, Fredoka, "Nunito", system-ui, sans-serif);font-weight:700;font-size:96px;line-height:.92;color:var(--text-primary, #2B2A2F);letter-spacing:-0.016em}
+.tag{margin:12px 0 0;font-family:var(--font-body, Nunito, system-ui, sans-serif);font-size:14px;color:var(--text-muted, #5B5A60)}
+</style>
+</head>
+<body>
+<div class="cover">
+  <svg width="960" height="288" viewBox="0 0 960 288" aria-hidden="true">
+    <!--
+      blocks: tint-sage 168x210 (radius-hero 36), tint-peach 150x170 (radius-hero), tint-sky 150x120 (radius-card 28), surface-dark slab 180x380 (radius-rail 40), logo-tile 132x132 (radius-card ratio 28/100).
+      arrangement: staggered soft slabs bleeding off top and bottom; the logo tile sits on the dark slab exactly as the app icon sits on the page.
+      pattern: literal motif — the black-cat paw with pink toe beans (logo-paw, logo-bean), plus doodle strokes at opacity-doodle, as the README's Doodles section describes.
+      scales: gaps space-4 (16px), radii radius-card / radius-hero / radius-rail.
+    -->
+    <path class="doodle" d="M500 40q16-16 32 0t32 0" stroke-dasharray="2 8"></path>
+    <path class="doodle" d="M616 238l5 11 12 2-9 8 2 12-10-6-11 6 2-12-9-8 12-2z"></path>
+    <circle class="doodle" cx="520" cy="250" r="10"></circle>
+
+    <rect class="sage" x="480" y="96" width="168" height="230" rx="36"></rect>
+    <rect class="peach" x="664" y="-40" width="150" height="170" rx="36"></rect>
+    <rect class="sky" x="664" y="146" width="150" height="180" rx="28"></rect>
+    <rect class="ink" x="830" y="-40" width="180" height="380" rx="40"></rect>
+
+    <g transform="translate(818 78) scale(1.32)">
+      <rect class="tile" x="2" y="2" width="96" height="96" rx="28"></rect>
+      <ellipse class="paw" cx="29" cy="44" rx="8" ry="10.5" transform="rotate(-22 29 44)"></ellipse>
+      <ellipse class="paw" cx="42.5" cy="31" rx="8" ry="10.5" transform="rotate(-6 42.5 31)"></ellipse>
+      <ellipse class="paw" cx="57.5" cy="31" rx="8" ry="10.5" transform="rotate(6 57.5 31)"></ellipse>
+      <ellipse class="paw" cx="71" cy="44" rx="8" ry="10.5" transform="rotate(22 71 44)"></ellipse>
+      <path class="paw" d="M50 49c12 0 24 12 24 22c0 8-8 12-16 10c-4-1-6-2-8-2s-4 1-8 2c-8 2-16-2-16-10c0-10 12-22 24-22z"></path>
+      <ellipse class="bean" cx="29.6" cy="46" rx="3.6" ry="4.6" transform="rotate(-22 29.6 46)"></ellipse>
+      <ellipse class="bean" cx="42.8" cy="33" rx="3.6" ry="4.6" transform="rotate(-6 42.8 33)"></ellipse>
+      <ellipse class="bean" cx="57.2" cy="33" rx="3.6" ry="4.6" transform="rotate(6 57.2 33)"></ellipse>
+      <ellipse class="bean" cx="70.4" cy="46" rx="3.6" ry="4.6" transform="rotate(22 70.4 46)"></ellipse>
+      <path class="bean" d="M50 58c7 0 13 6 13 11c0 4-4 6-8 5c-2-.5-3.5-1-5-1s-3 .5-5 1c-4 1-8-1-8-5c0-5 6-11 13-11z"></path>
+    </g>
+  </svg>
+  <div class="text">
+    <p class="name">pawdopt</p>
+    <p class="tag">Every paw deserves a porch.</p>
+  </div>
+</div>
+</body>
+</html>

@@ -5,6 +5,8 @@ Calm, peaceful, jolly, a little doodly, pet-facing. A pet adoption web app mixin
 **Prototype (clickable):** https://claude.ai/artifact/V32EKJ7JKKEyn5Emcd5Rvq
 Press Play on *Splash → Login / Register* to walk the full flow; the floating rail links every screen.
 
+**Design system:** https://claude.ai/artifact/15cqkd3utLcSBgBYzG1o2j — source in [design/system/project/](design/system/project/) ([tokens.json](design/system/project/tokens.json) is the source of truth for tokens; [README.md](design/system/project/README.md) is the brand book). The token tables below are a summary; where they differ, `tokens.json` wins.
+
 **Prototype source:** [design/prototype/](design/prototype/) — one `*.dc.html` per screen plus `canvas.json` (board layout). These are design-canvas files: they need the canvas runtime (`support.js`), so they don't open standalone in a browser. Use them as reference markup, styles and sample data.
 
 ---
@@ -41,6 +43,8 @@ Warm, short, a little playful. Examples: "Every paw deserves a porch.", "Join th
 
 ## 2. Tokens
 
+> Summary only. Source of truth: `design/system/project/tokens.json` (all lengths in rem).
+
 ### Colour
 | Token | Hex | Use |
 |---|---|---|
@@ -64,11 +68,11 @@ Warm, short, a little playful. Examples: "Every paw deserves a porch.", "Join th
 Pastel tints are backgrounds only; text on them is always `ink`.
 
 ### Type
-- Headings: **Fredoka** 600/700. H1 38px (screens), 46px (auth), 64px (splash wordmark).
-- Body/UI: **Nunito** 400–800. Body 15–18px, labels 13–14px bold.
+- Headings: **Fredoka** 600/700. `heading-page` 2.375rem (screens), `heading-hero` 2.875rem (auth), `display-wordmark` 4rem (splash), each with a `fluid-*` clamp() twin for small screens.
+- Body/UI: **Nunito** 400–800. Body 0.9375–1.125rem, labels 0.8125–0.875rem bold.
 
 ### Shape & depth
-- Radii: cards 26–36px, inputs 16px, buttons 16–18px, chips/pills 999px.
+- Radii are named by what they round: `radius-input` 1rem, `radius-cta` 1.125rem, `radius-list-card` 1.625rem, `radius-card` 1.75rem, `radius-hero` 2.25rem, `radius-pill`.
 - Shadows: soft drop `0 16px 30px -24px rgba(43,42,47,.45)`.
 - Primary button: `ink` fill, cream text, hard bottom shadow `0 5px 0 #000` (chunky, toy-like).
 - Doodles: thin stroke (2px, `ink` at ~13–16% opacity) squiggles, stars, circles, dashed paths in section backgrounds.
@@ -76,7 +80,7 @@ Pastel tints are backgrounds only; text on them is always `ink`.
 ### Motion
 - Splash logo: pop-in (scale + slight rotate, overshoot) then gentle 3D float.
 - Logo "fly-in" from centre to corner when splash hands off to auth.
-- Cards: hover tilt `perspective(800px) rotateX(5deg) translateY(-8px)`.
+- Cards: hover tilt `perspective(50rem) rotateX(5deg) translateY(-0.5rem)`.
 - Buddy: breathing idle, tail wag, hop on each action, floating speech word.
 - All looping motion off under `prefers-reduced-motion`.
 
@@ -84,8 +88,8 @@ Pastel tints are backgrounds only; text on them is always `ink`.
 
 ## 3. Layout
 
-- Desktop-first web app, content max-width ~1140px, 24px outer padding.
-- **Floating rail**: vertical pill on the left (84px wide, `surface`, rounded 40px, soft shadow). Logo on top, then Home · Search · Map · News · Alerts · Buddy · Settings. Active item = `ink` pill with cream icon/label. Under 760px it becomes a horizontal bar above content.
+- Responsive web app. All layout and type in `rem` (1rem = 16px root), fluid `clamp()` tokens for page titles and padding, breakpoints `bp-compact` 47.5rem / `bp-medium` 64rem / `bp-wide` 80rem. Content max width `size-content-max` (71.25rem). Only borders and shadows stay in px. Full rules: design system README › Responsive units.
+- **Floating rail**: vertical pill on the left (`size-rail` 5.25rem, `background-card`, `radius-rail`, `shadow-floating`). Logo on top, then Home · Search · Map · News · Alerts · Buddy · Settings. Active item = `ink` pill with cream icon/label. Below `bp-compact` it becomes an icon-only horizontal bar above content.
 - Icons: 2px stroke line icons, rounded caps. No emoji.
 
 ---
