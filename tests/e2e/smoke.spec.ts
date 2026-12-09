@@ -127,3 +127,40 @@ test("design system gallery shows the form primitives", async ({ page }) => {
   expect(await seriousViolations(page)).toEqual([]);
   expect(errors).toEqual([]);
 });
+
+test("design system feedback section opens overlays and toasts", async ({
+  page,
+}) => {
+  const errors = watchErrors(page);
+
+  await page.goto("/dev/design-system#feedback");
+
+  const section = page.getByRole("region", { name: "Feedback" });
+  await expect(section).toBeVisible();
+  await expect(
+    section.getByRole("meter", { name: "Energy, 3 of 5" }),
+  ).toHaveAttribute("aria-valuenow", "3");
+
+  await section.getByRole("button", { name: "Show toast with undo" }).click();
+  await expect(
+    page.getByRole("button", { name: "Undo", exact: true }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Undo", exact: true }).click();
+
+  const open = section.getByRole("button", { name: "Open confirm dialog" });
+  await open.click();
+  const dialog = page.getByRole("dialog", {
+    name: "Withdraw this application?",
+  });
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(open).toBeFocused();
+
+  await section.getByRole("button", { name: "Open sheet" }).click();
+  await expect(page.getByRole("dialog", { name: "Filters" })).toBeVisible();
+  expect(await seriousViolations(page)).toEqual([]);
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog", { name: "Filters" })).toBeHidden();
+  expect(errors).toEqual([]);
+});
