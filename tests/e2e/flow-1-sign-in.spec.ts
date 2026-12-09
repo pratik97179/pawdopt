@@ -70,3 +70,35 @@ test("signInAs signs a seeded user in", async ({ page }, testInfo) => {
   const session = await page.request.get("/api/auth/session");
   expect((await session.json()).user.email).toContain("@test.pawdopt.dev");
 });
+
+test("Continue with Google posts to the Google sign-in route and redirects to Google", async ({
+  page,
+}) => {
+  await page.goto("/sign-in");
+  await page.route("https://accounts.google.com/**", (route) =>
+    route.fulfill({ status: 200, body: "google" }),
+  );
+
+  const post = page.waitForRequest(
+    (r) => r.method() === "POST" && r.url().includes("/api/auth/signin/google"),
+  );
+  await page.getByRole("button", { name: "Continue with Google" }).click();
+  await post;
+
+  await page.waitForURL(/accounts\.google\.com/);
+  expect(new URL(page.url()).searchParams.get("redirect_uri")).toMatch(
+    /\/api\/auth\/callback\/google$/,
+  );
+});
+
+test("a cancelled Google sign-in returns to /sign-in without an error toast", async ({
+  page,
+}) => {
+  await page.goto("/sign-in?error=AccessDenied");
+
+  await expect(
+    page.getByRole("button", { name: "Continue with Google" }),
+  ).toBeVisible();
+  await expect(page.getByText("That link has expired")).toHaveCount(0);
+  await expect(page.getByText("We couldn't send the link")).toHaveCount(0);
+});

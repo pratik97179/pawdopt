@@ -1,5 +1,6 @@
 "use client";
 
+import { signIn } from "next-auth/react";
 import { useActionState, useEffect, useState } from "react";
 import { GoogleMark } from "@/ui/design-system/icons/GoogleMark";
 import { Button } from "@/ui/design-system/primitives/Button";
@@ -62,7 +63,12 @@ export function SignInForm({ next, linkExpired, action }: Props) {
           That link has expired. Send a new one.
         </p>
       )}
-      <Button variant="primary" size="lg" block>
+      <Button
+        variant="primary"
+        size="lg"
+        block
+        onClick={() => signIn("google", { redirectTo: next })}
+      >
         <span className={styles.google}>
           <GoogleMark size={20} />
           Continue with Google
