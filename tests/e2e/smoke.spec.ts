@@ -95,3 +95,35 @@ test("design system gallery shows the primitives in every state", async ({
   expect(await seriousViolations(page)).toEqual([]);
   expect(errors).toEqual([]);
 });
+
+test("design system gallery shows the form primitives", async ({ page }) => {
+  const errors = watchErrors(page);
+
+  await page.goto("/dev/design-system#forms");
+
+  const section = page.getByRole("region", { name: "Forms" });
+  await expect(section).toBeVisible();
+  const area = section.getByLabel("About your home", { exact: true });
+  await area.fill("A flat with a garden");
+  await expect(section.getByText("20 / 500").first()).toBeVisible();
+  await expect(section.getByLabel("Email", { exact: true })).toHaveAttribute(
+    "aria-invalid",
+    "true",
+  );
+  await section.getByRole("switch", { name: "Email updates" }).check();
+  await expect(
+    section.getByRole("switch", { name: "Email updates" }),
+  ).toHaveAttribute("aria-checked", "true");
+  const status = section
+    .getByRole("radiogroup", { name: "Application status" })
+    .getByRole("radio", { name: "New" });
+  await status.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(
+    section
+      .getByRole("radiogroup", { name: "Application status" })
+      .getByRole("radio", { name: "In review" }),
+  ).toHaveAttribute("aria-checked", "true");
+  expect(await seriousViolations(page)).toEqual([]);
+  expect(errors).toEqual([]);
+});

@@ -2,7 +2,8 @@ import { defineConfig, devices } from "@playwright/test";
 import path from "path";
 
 const root = path.resolve(__dirname, "..");
-const baseURL = "http://localhost:3000";
+const port = process.env.E2E_PORT ?? "3000";
+const baseURL = `http://localhost:${port}`;
 
 export default defineConfig({
   testDir: "../tests/e2e",
@@ -38,7 +39,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: "npm run dev",
+    command: `npm run dev -- --port ${port}`,
     cwd: root,
     url: baseURL,
     reuseExistingServer: true,
