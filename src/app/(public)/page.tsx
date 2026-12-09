@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { auth, getActor } from "@/composition/auth";
 import { loadMatchCriteria } from "@/composition/criteria";
-import { getMatches } from "@/composition/discovery";
+import { getMatches, listLocalities } from "@/composition/discovery";
 import { DEFAULT_ANSWERS } from "@/domain/matching/criteria";
 import { PageGrid } from "@/ui/design-system/layout/PageGrid";
 import { DiscoverFilter } from "@/ui/features/discover/DiscoverFilter";
@@ -23,7 +23,10 @@ export default async function Home() {
     (await loadMatchCriteria(actor)) ??
     decodeCriteria(cookieStore.get(CRITERIA_COOKIE)?.value) ??
     DEFAULT_ANSWERS;
-  const matches = await getMatches({ criteria: answers, limit: 1 });
+  const [matches, localities] = await Promise.all([
+    getMatches({ criteria: answers, limit: 1 }),
+    listLocalities(),
+  ]);
 
   return (
     <PageGrid as="section">
@@ -35,8 +38,10 @@ export default async function Home() {
             ok: true,
             count: matches.value.total,
             locality: matches.value.locality.name,
+            localityId: matches.value.locality.id,
             radiusKm: matches.value.radiusKm,
           }}
+          localities={localities}
           update={updateCriteria}
         />
       ) : (

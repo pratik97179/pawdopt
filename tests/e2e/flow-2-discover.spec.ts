@@ -93,3 +93,49 @@ test("an adopter's choice is restored in a fresh browser context", async ({
   await other.close();
   await page.getByLabel("Household").selectOption("adults");
 });
+
+test("picking another area and radius updates the count and is remembered", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const count = page.getByRole("status").filter({ hasText: "fit your home" });
+  await expect(count).toContainText("within 10 km of Indiranagar");
+
+  await page.getByRole("button", { name: /^Area:/ }).click();
+  const sheet = page.getByRole("dialog", { name: "Choose your area" });
+  await expect(sheet).toBeVisible();
+  await expect(sheet.getByRole("combobox")).toBeFocused();
+  await expect(sheet.getByRole("radio", { name: "10 km" })).toBeChecked();
+
+  await sheet.getByRole("radio", { name: "25 km" }).click();
+  await expect(count).toContainText("within 25 km of Indiranagar");
+
+  await sheet.getByRole("combobox").fill("kora");
+  await expect(sheet.getByRole("option")).toHaveCount(1);
+  await sheet.getByRole("combobox").press("Enter");
+
+  await expect(sheet).toBeHidden();
+  await expect(count).toContainText("within 25 km of Koramangala");
+  await page.waitForLoadState("networkidle");
+  await expect
+    .poll(
+      async () =>
+        (await page.context().cookies()).find((c) => c.name === "pd_criteria")
+          ?.value,
+    )
+    .toContain("25");
+
+  await page.reload();
+  await expect(count).toContainText("within 25 km of Koramangala");
+
+  await page.getByRole("button", { name: /^Area:/ }).click();
+  const filter = page.getByRole("combobox", { name: "Find an area" });
+  await filter.press("ArrowDown");
+  await filter.press("Enter");
+  await expect(count).not.toContainText("Koramangala");
+
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(
+    violations.filter((v) => ["serious", "critical"].includes(v.impact ?? "")),
+  ).toEqual([]);
+});

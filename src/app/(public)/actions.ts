@@ -13,7 +13,7 @@ import type { CriteriaResult } from "@/ui/features/discover/criteriaResult";
 
 /**
  * Saves the sentence answers and re-runs the match count.
- * @param input the three answers from the sentence filter
+ * @param input the sentence answers with optional area and radius
  * @returns the new count and area, or an error message
  */
 export async function updateCriteria(input: unknown): Promise<CriteriaResult> {
@@ -39,6 +39,7 @@ export async function updateCriteria(input: unknown): Promise<CriteriaResult> {
     ok: true,
     count: matches.value.total,
     locality: matches.value.locality.name,
+    localityId: matches.value.locality.id,
     radiusKm: matches.value.radiusKm,
   };
 }

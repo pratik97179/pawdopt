@@ -12,7 +12,16 @@ describe("criteria cookie", () => {
     expect(decodeCriteria(encodeCriteria(answers))).toEqual(answers);
   });
 
-  it("drops anything beyond the three answers", () => {
+  it("round-trips the area and radius", () => {
+    const selection = {
+      ...DEFAULT_ANSWERS,
+      localityId: "7b6f2a52-1c1a-4f5e-9d4e-0a6f3a1b2c01",
+      radiusKm: 25,
+    };
+    expect(decodeCriteria(encodeCriteria(selection))).toEqual(selection);
+  });
+
+  it("drops anything beyond the known fields", () => {
     const raw = encodeCriteria({
       ...DEFAULT_ANSWERS,
       email: "a@b.c",
