@@ -38,6 +38,7 @@ it("keeps the total as the count and builds a card per item", () => {
       name: "Biscuit",
       announce: "Biscuit, beagle, 2 years",
       detail: "Beagle, 2 years, 3 km away",
+      distance: "3 km away",
       reasons: ["Fine in a flat", "Good with kids"],
       waitingDays: 41,
       photo: { pathBase: "/seed/biscuit", alt: "Biscuit the beagle" },

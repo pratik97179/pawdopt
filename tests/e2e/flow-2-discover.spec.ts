@@ -335,3 +335,28 @@ test("when nothing fits, one tap applies the loosest change that gives matches",
   const count = page.getByRole("status").filter({ hasText: "fit your home" });
   await expect(count).toContainText("within 10 km of Malleshwaram");
 });
+
+test("matches after the first four are listed as rows with a way to browse every pet", async ({
+  page,
+}) => {
+  await page.goto("/");
+
+  const section = page.getByRole("region", { name: "Also a good fit" });
+  await expect(section).toBeVisible();
+  const rows = section.getByRole("link").filter({ hasNotText: "Browse" });
+  const shown = await rows.count();
+  expect(shown).toBeGreaterThan(0);
+  expect(shown).toBeLessThanOrEqual(4);
+  await expect(rows.first()).toHaveAttribute("href", /^\/pets\/.+/);
+  await expect(
+    section.getByRole("link", { name: "Browse every pet" }),
+  ).toHaveAttribute(
+    "href",
+    /^\/pets\?home=flat&household=adults&away=few_hours/,
+  );
+
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(
+    violations.filter((v) => ["serious", "critical"].includes(v.impact ?? "")),
+  ).toEqual([]);
+});

@@ -2,6 +2,7 @@ import type { MatchPage } from "@/application/use-cases/discovery/GetMatches";
 import {
   cardAnnouncement,
   cardDetail,
+  distanceLabel,
 } from "@/ui/design-system/patterns/MatchDeck/deckCard.utils";
 import type { LoosenSuggestion, Summary } from "./criteriaResult";
 
@@ -34,6 +35,7 @@ export function toMatchSummary(
         item.pet.ageMonths,
       ),
       detail: cardDetail(item.pet.breed, item.pet.ageMonths, item.distanceKm),
+      distance: distanceLabel(item.distanceKm),
       reasons: item.reasons,
       waitingDays: item.waitingDays,
       photo: item.pet.photo,
