@@ -13,7 +13,7 @@ export const tabBarItems: readonly NavItem[] = [
   { label: "Shortlist", href: "/shortlist", icon: "heart" },
   { label: "Applications", href: "/applications", icon: "doc" },
   { label: "Messages", href: "/messages", icon: "message" },
-  { label: "Profile", href: "/profile", icon: "user" },
+  { label: "Profile", href: "/settings", icon: "user" },
 ];
 
 /**

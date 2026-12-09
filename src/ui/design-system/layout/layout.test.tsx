@@ -44,6 +44,20 @@ describe("TopNav", () => {
     );
   });
 
+  it("shows the account menu instead of Sign in when signed in", () => {
+    render(
+      <TopNav
+        account={{
+          name: "Asha Rao",
+          role: "adopter",
+          signOutAction: async () => {},
+        }}
+      />,
+    );
+    expect(screen.queryByRole("link", { name: "Sign in" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Account menu" })).toBeVisible();
+  });
+
   it("marks the current section", () => {
     pathname.current = "/pets/juniper";
     render(<TopNav />);
