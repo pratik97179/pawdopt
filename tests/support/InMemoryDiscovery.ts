@@ -3,6 +3,8 @@ import type {
   LocalityRepository,
 } from "@/application/ports/LocalityRepository";
 import type {
+  BrowseCandidate,
+  BrowseFilters,
   MatchCandidate,
   PetRepository,
 } from "@/application/ports/PetRepository";
@@ -32,5 +34,28 @@ export class InMemoryPets implements PetRepository {
     return this.rows
       .filter((row) => isMatch(row.traits, criteria))
       .sort((a, b) => b.traits.waitingDays - a.traits.waitingDays);
+  }
+
+  async browse(filters: BrowseFilters): Promise<readonly BrowseCandidate[]> {
+    const { species, goodWithKids, goodWithCats, goodWithDogs } = filters;
+    return this.rows
+      .filter(({ pet, traits }) => {
+        if (species && pet.species !== species) return false;
+        if (goodWithKids && traits.goodWithKids !== "yes") return false;
+        if (goodWithCats && traits.goodWithCats !== "yes") return false;
+        if (goodWithDogs && traits.goodWithDogs !== "yes") return false;
+        if (filters.flatFriendly && !traits.flatFriendly) return false;
+        return (
+          filters.radiusKm === undefined ||
+          traits.distanceKm <= filters.radiusKm
+        );
+      })
+      .map(({ pet, traits }) => ({
+        pet,
+        reserved: false,
+        distanceKm: traits.distanceKm,
+        waitingDays: traits.waitingDays,
+      }))
+      .sort((a, b) => b.waitingDays - a.waitingDays);
   }
 }

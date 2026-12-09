@@ -4,6 +4,7 @@ import {
   getMatches as getMatchesUseCase,
   type Viewer,
 } from "@/application/use-cases/discovery/GetMatches";
+import { browsePets as browseUseCase } from "@/application/use-cases/discovery/BrowsePets";
 import { suggestLoosening as suggestUseCase } from "@/application/use-cases/discovery/SuggestLoosening";
 import type { MatchSelection } from "@/domain/matching/criteria";
 import { DrizzleDismissalRepository } from "@/infrastructure/db/repositories/DrizzleDismissalRepository";
@@ -62,4 +63,16 @@ export function dismissPet(actor: Actor | null, input: unknown) {
  */
 export function listLocalities() {
   return listUseCase(new DrizzleLocalityRepository(getDb()));
+}
+
+/**
+ * Runs BrowsePets against the database.
+ * @param params raw URL query params
+ * @returns the page of pets or an error
+ */
+export function browsePets(
+  params: Readonly<Record<string, string | string[] | undefined>>,
+) {
+  const { pets, localities } = matchDeps();
+  return browseUseCase({ pets, localities }, params);
 }

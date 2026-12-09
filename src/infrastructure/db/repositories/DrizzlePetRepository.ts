@@ -1,8 +1,11 @@
-import { and, desc, eq, sql, type SQL } from "drizzle-orm";
+import { and, desc, eq, inArray, sql, type SQL } from "drizzle-orm";
 import type {
+  BrowseCandidate,
+  BrowseFilters,
   MatchCandidate,
   PetRepository,
 } from "@/application/ports/PetRepository";
+import type { GeoPoint } from "@/domain/geo/haversine";
 import type { MatchCriteria } from "@/domain/matching/criteria";
 import {
   ALONE_HOURS_FEW,
@@ -34,6 +37,24 @@ function constraints(criteria: MatchCriteria): SQL[] {
   const minHours =
     criteria.away === "most_of_day" ? ALONE_HOURS_MOST_OF_DAY : ALONE_HOURS_FEW;
   list.push(sql`${pets.maxAloneHours} >= ${minHours}`);
+  return list;
+}
+
+/** Column predicates for the browse filters. */
+function browseConstraints(filters: BrowseFilters): SQL[] {
+  const list: SQL[] = [
+    inArray(
+      pets.status,
+      filters.includeReserved ? ["available", "reserved"] : ["available"],
+    ),
+  ];
+  if (filters.species) list.push(eq(pets.species, filters.species));
+  if (filters.size) list.push(eq(pets.size, filters.size));
+  if (filters.sex) list.push(eq(pets.sex, filters.sex));
+  if (filters.goodWithKids) list.push(eq(pets.goodWithKids, "yes"));
+  if (filters.goodWithCats) list.push(eq(pets.goodWithCats, "yes"));
+  if (filters.goodWithDogs) list.push(eq(pets.goodWithDogs, "yes"));
+  if (filters.flatFriendly) list.push(eq(pets.flatFriendly, true));
   return list;
 }
 
@@ -102,6 +123,63 @@ export class DrizzlePetRepository implements PetRepository {
         waitingDays: row.waitingDays,
         distanceKm: row.distanceKm,
       },
+    }));
+  }
+
+  async browse(
+    filters: BrowseFilters,
+    origin: GeoPoint,
+  ): Promise<readonly BrowseCandidate[]> {
+    const distance = distanceKmSql(origin.lat, origin.lng);
+    const rows = await this.db
+      .select({
+        id: pets.id,
+        name: pets.name,
+        species: pets.species,
+        breed: pets.breed,
+        ageEstimateMonths: pets.ageEstimateMonths,
+        birthDate: pets.birthDate,
+        status: pets.status,
+        shelterName: shelters.name,
+        maxAloneHours: pets.maxAloneHours,
+        waitingDays: waitingDaysSql,
+        distanceKm: distance,
+        photoBase: petPhotos.pathBase,
+        photoAlt: petPhotos.alt,
+      })
+      .from(pets)
+      .innerJoin(shelters, eq(shelters.id, pets.shelterId))
+      .leftJoin(
+        petPhotos,
+        and(eq(petPhotos.petId, pets.id), eq(petPhotos.position, 0)),
+      )
+      .where(
+        and(
+          ...browseConstraints(filters),
+          eq(shelters.status, "verified"),
+          filters.radiusKm === undefined
+            ? undefined
+            : sql`${distance} <= ${filters.radiusKm}`,
+        ),
+      )
+      .orderBy(desc(waitingDaysSql), pets.id);
+
+    return rows.map((row) => ({
+      pet: {
+        id: row.id,
+        name: row.name,
+        species: row.species,
+        breed: row.breed,
+        ageMonths: ageInMonths(row.ageEstimateMonths, row.birthDate),
+        shelterName: row.shelterName,
+        maxAloneHours: row.maxAloneHours,
+        photo: row.photoBase
+          ? { pathBase: row.photoBase, alt: row.photoAlt ?? row.name }
+          : null,
+      },
+      reserved: row.status === "reserved",
+      distanceKm: row.distanceKm,
+      waitingDays: row.waitingDays,
     }));
   }
 }
