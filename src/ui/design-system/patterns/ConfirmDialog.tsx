@@ -1,0 +1,81 @@
+"use client";
+
+import { useId, useState } from "react";
+import { Button } from "../primitives/Button";
+import { TextField } from "../primitives/TextField";
+import styles from "./Dialog.module.css";
+import { useModalDialog } from "./useModalDialog";
+
+type Props = Readonly<{
+  open: boolean;
+  title: string;
+  description: string;
+  confirmLabel: string;
+  cancelLabel?: string;
+  destructive?: boolean;
+  typeToConfirm?: string;
+  onConfirm: () => void;
+  onCancel: () => void;
+}>;
+
+/**
+ * Modal confirmation on a native dialog; Esc cancels and focus returns to the trigger.
+ * @param typeToConfirm When set, the confirm button stays disabled until this text is typed.
+ */
+export function ConfirmDialog({
+  open,
+  title,
+  description,
+  confirmLabel,
+  cancelLabel = "Cancel",
+  destructive = false,
+  typeToConfirm,
+  onConfirm,
+  onCancel,
+}: Props) {
+  const ref = useModalDialog(open, onCancel);
+  const titleId = useId();
+  const descriptionId = useId();
+  const [typed, setTyped] = useState("");
+  const reset = (done: () => void) => () => {
+    setTyped("");
+    done();
+  };
+  const blocked = typeToConfirm !== undefined && typed !== typeToConfirm;
+
+  return (
+    <dialog
+      ref={ref}
+      className={styles.dialog}
+      aria-labelledby={titleId}
+      aria-describedby={descriptionId}
+    >
+      <h2 id={titleId} className="type-title-3">
+        {title}
+      </h2>
+      <p id={descriptionId} className={styles.description}>
+        {description}
+      </p>
+      {typeToConfirm !== undefined && (
+        <TextField
+          label={`Type ${typeToConfirm} to confirm`}
+          value={typed}
+          onChange={(e) => setTyped(e.target.value)}
+          autoComplete="off"
+        />
+      )}
+      <div className={styles.actions}>
+        <Button variant="secondary" onClick={reset(onCancel)}>
+          {cancelLabel}
+        </Button>
+        <Button
+          variant={destructive ? "danger" : "primary"}
+          disabled={blocked}
+          onClick={reset(onConfirm)}
+        >
+          {confirmLabel}
+        </Button>
+      </div>
+    </dialog>
+  );
+}

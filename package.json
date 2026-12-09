@@ -3,26 +3,54 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "tokens": "node scripts/build-tokens.mjs",
     "predev": "npm run tokens",
-    "prebuild": "npm run tokens",
     "dev": "next dev",
+    "prebuild": "npm run tokens",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --config src/vitest.config.ts",
+    "test:e2e": "playwright test --config src/playwright.config.ts",
+    "tokens": "node scripts/build-tokens.mjs",
+    "db:generate": "drizzle-kit generate && drizzle-kit generate --config drizzle.test.config.ts",
+    "db:migrate": "tsx --env-file=.env.local scripts/db-migrate.ts",
+    "db:seed": "tsx --env-file=.env.local src/infrastructure/db/seed/index.ts",
+    "shelter:verify": "tsx --env-file=.env.local scripts/shelter-verify.ts"
   },
   "dependencies": {
+    "@auth/drizzle-adapter": "^1.11.3",
+    "@neondatabase/serverless": "^1.2.2",
+    "drizzle-orm": "^0.45.4",
+    "mapbox-gl": "^3.36.1",
+    "next": "^15.5.29",
+    "next-auth": "^5.0.0-beta.32",
     "react": "19.1.0",
     "react-dom": "19.1.0",
-    "next": "15.5.4"
+    "resend": "^6.43.0",
+    "sharp": "^0.35.6",
+    "ws": "^8.23.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "typescript": "^5",
-    "@types/node": "^20",
+    "@axe-core/playwright": "^4.14.1",
+    "@eslint/eslintrc": "^3",
+    "@playwright/test": "^1.65.2",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^22.20.7",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/ws": "^8.18.2",
+    "@vitejs/plugin-react": "^6.3.1",
+    "drizzle-kit": "^0.31.11",
     "eslint": "^9",
-    "eslint-config-next": "15.5.4",
-    "@eslint/eslintrc": "^3"
+    "eslint-config-next": "^15.5.29",
+    "jsdom": "^31.0.1",
+    "prettier": "^3.10.2",
+    "tsx": "^4.23.15",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
   }
 }
