@@ -43,6 +43,10 @@ export default defineConfig({
     cwd: root,
     url: baseURL,
     reuseExistingServer: true,
-    env: { MAIL_DRIVER: "capture", DB_TARGET: "test" },
+    env: {
+      MAIL_DRIVER: "capture",
+      DB_TARGET: "test",
+      AUTH_URL: baseURL,
+    },
   },
 });

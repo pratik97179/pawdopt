@@ -1,0 +1,41 @@
+.card {
+  display: grid;
+  gap: var(--space-5);
+  max-width: 28rem;
+  width: 100%;
+  margin-inline: auto;
+  padding-block: var(--space-8);
+}
+
+.lead {
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.lead strong {
+  color: var(--color-text-primary);
+}
+
+.notice {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-ink);
+  font-weight: 600;
+}
+
+.google {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.divider {
+  text-align: center;
+  color: var(--color-text-secondary);
+}
+
+.form {
+  display: grid;
+  gap: var(--space-4);
+}
