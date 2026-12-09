@@ -1,7 +1,14 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { latestMailLink } from "../support/mail";
 import { signInAs, signInWithEmail, type TestRole } from "./fixtures/auth";
+
+async function expectNoSeriousAxeViolations(page: Page) {
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(
+    violations.filter((v) => ["serious", "critical"].includes(v.impact ?? "")),
+  ).toEqual([]);
+}
 
 const SEEDED_ROLE: Record<string, TestRole> = {
   desktop: "adopter",
@@ -174,4 +181,68 @@ test("adopter sees Sign out on the settings page", async ({
   await expect(page).toHaveURL(/\/settings/);
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
+});
+
+test("FLOW-1 happy path: new email signs in, chooses adopter, sees the account menu and signs out", async ({
+  page,
+}, testInfo) => {
+  const project = testInfo.project.name;
+  const email = `flow1-${project}-${Date.now()}-${Math.floor(Math.random() * 1e6)}@test.pawdopt.dev`;
+
+  await page.goto("/sign-in");
+  await expectNoSeriousAxeViolations(page);
+  await page.getByLabel("Email").fill(email);
+  await page.getByRole("button", { name: "Email me a sign-in link" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Check your inbox" }),
+  ).toBeVisible();
+  await page.goto(await latestMailLink(page.request, email));
+
+  await expect(page).toHaveURL(/\/$/);
+  await page.goto("/welcome");
+  await expectNoSeriousAxeViolations(page);
+  await page.getByLabel("Your name").fill("Maya Rao");
+  await page.getByRole("radio", { name: /I want to adopt/ }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
+
+  await expect(page).toHaveURL(/\/$/);
+  await expectNoSeriousAxeViolations(page);
+
+  if (project === "mobile") {
+    await page.getByRole("link", { name: "Profile" }).click();
+    await expect(page).toHaveURL(/\/settings/);
+    await page.getByRole("button", { name: "Sign out" }).click();
+  } else {
+    await page.getByRole("button", { name: "Account menu" }).click();
+    await expect(page.getByRole("menu")).toContainText("Maya Rao");
+    await page.getByRole("menuitem", { name: "Sign out" }).click();
+  }
+  await expect(page).toHaveURL("/");
+  await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
+});
+
+test("FLOW-1 error path: an already-used link shows the expired message on /sign-in", async ({
+  page,
+  browser,
+}, testInfo) => {
+  const email = `used-${testInfo.project.name}-${Date.now()}-${Math.floor(Math.random() * 1e6)}@test.pawdopt.dev`;
+  await page.goto("/sign-in");
+  await page.getByLabel("Email").fill(email);
+  await page.getByRole("button", { name: "Email me a sign-in link" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Check your inbox" }),
+  ).toBeVisible();
+  const link = await latestMailLink(page.request, email);
+  await page.goto(link);
+  await expect(page).toHaveURL(/\/$/);
+
+  const context = await browser.newContext(testInfo.project.use);
+  const other = await context.newPage();
+  await other.goto(link);
+  await expect(other).toHaveURL(/\/sign-in\?error=Verification/);
+  await expect(
+    other.getByText("That link has expired. Send a new one."),
+  ).toBeVisible();
+  await expectNoSeriousAxeViolations(other);
+  await context.close();
 });

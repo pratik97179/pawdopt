@@ -71,7 +71,7 @@ export function AccountMenu({ account }: Readonly<{ account: NavAccount }>) {
           }
         }}
       >
-        <Avatar name={account.name} size={40} />
+        <Avatar name={account.name} size={40} decorative />
       </button>
       {open && (
         <div
