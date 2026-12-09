@@ -189,3 +189,18 @@
   display: grid;
   gap: var(--space-4);
 }
+
+.cell {
+  display: grid;
+  place-items: center;
+  min-height: var(--space-16);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-subtle);
+  color: var(--color-text-muted);
+}
+
+.preview {
+  position: relative;
+  min-height: 5rem;
+  transform: translateZ(0);
+}

@@ -3,6 +3,7 @@ import { FeedbackSection } from "./FeedbackSection";
 import styles from "./gallery.module.css";
 import { FormsSection } from "./FormsSection";
 import { IconsSection } from "./IconsSection";
+import { LayoutSection } from "./LayoutSection";
 import { MotionSection } from "./MotionSection";
 import { PrimitivesSection } from "./PrimitivesSection";
 import { RadiusSection, ShadowSection, SpaceSection } from "./ScaleSections";
@@ -24,6 +25,7 @@ export function DesignSystemGallery() {
       <PrimitivesSection />
       <FormsSection />
       <FeedbackSection />
+      <LayoutSection />
       <ValueSection
         title="Layout and fonts"
         categories={["grid", "size", "bp", "font"]}
