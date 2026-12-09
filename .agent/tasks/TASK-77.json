@@ -1,0 +1,56 @@
+{
+  "id": "TASK-77",
+  "title": "FLOW-6 e2e: two-party round trip + send failure retry",
+  "category": "e2e",
+  "milestone": "M5",
+  "flows": [
+    "FLOW-6"
+  ],
+  "description": "Playwright spec tests/e2e/flow-6-messages.spec.ts covering FLOW-6: happy path (two browser contexts (adopter@ and staff@) exchange messages on the seeded application; each sees the other's message within 12 s and the bell count updates) and key error path (with the network route for the send action aborted once, the bubble shows \"Not sent. Retry\" and retry succeeds), at desktop (1280×800) and mobile (390×844) projects.",
+  "acceptanceCriteria": [
+    "tests/e2e/flow-6-messages.spec.ts has a happy-path test: two browser contexts (adopter@ and staff@) exchange messages on the seeded application; each sees the other's message within 12 s and the bell count updates",
+    "tests/e2e/flow-6-messages.spec.ts has an error-path test: with the network route for the send action aborted once, the bubble shows \"Not sent. Retry\" and retry succeeds",
+    "Both tests run in the desktop and mobile Playwright projects",
+    "Each test runs an @axe-core/playwright check with no serious or critical violations",
+    "Tests use the signInAs(role) fixture and seeded data, never real email or Google",
+    "Full suite `npm run test:e2e` passes three times in a row (no flakes)"
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "description": "Write the happy path",
+      "details": "In tests/e2e/flow-6-messages.spec.ts: two browser contexts (adopter@ and staff@) exchange messages on the seeded application; each sees the other's message within 12 s and the bell count updates. Use role-based locators (getByRole, getByLabel).",
+      "pass": false
+    },
+    {
+      "step": 2,
+      "description": "Write the error path",
+      "details": "with the network route for the send action aborted once, the bubble shows \"Not sent. Retry\" and retry succeeds. Assert the exact user-facing message from the PRD.",
+      "pass": false
+    },
+    {
+      "step": 3,
+      "description": "Add accessibility checks",
+      "details": "Run AxeBuilder on each page the test visits.",
+      "pass": false
+    },
+    {
+      "step": 4,
+      "description": "Run for flakiness",
+      "details": "npm run test:e2e -- tests/e2e/flow-6-messages.spec.ts --repeat-each=3, then the full suite.",
+      "pass": false
+    }
+  ],
+  "dependencies": [
+    "TASK-76"
+  ],
+  "prerequisites": [
+    "P-1",
+    "P-3",
+    "P-8",
+    "P-9",
+    "P-10"
+  ],
+  "estimatedComplexity": "medium",
+  "technicalNotes": []
+}

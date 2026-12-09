@@ -1,0 +1,87 @@
+{
+  "id": "TASK-13",
+  "title": "New user chooses adopter or shelter role on /welcome; routes are guarded by role",
+  "category": "feature",
+  "milestone": "M1",
+  "flows": [
+    "FLOW-1"
+  ],
+  "description": "FLOW-1 steps 3–4 and PRD §9.4/§11 middleware: the ChooseRole use case, the permission map and can() policy, /welcome UI, and route guards with ?next handling, including replaying a pending gated action after sign-in.",
+  "acceptanceCriteria": [
+    "application/auth/permissions.ts holds the role → permission map from PRD §9.4 (guest, adopter, shelter_staff, admin) and policies.ts exports can(actor, permission, resource?)",
+    "ChooseRole sets users.role and name once; a second call returns CONFLICT \"Your role is already set.\"",
+    "/welcome shows two large choices \"I want to adopt\" / \"I work at a shelter\" and a name field prefilled from the session",
+    "Adopter lands on ?next or /; shelter staff lands on /shelter/register (placeholder page until TASK-49)",
+    "middleware.ts: unauthenticated access to adopter or /shelter routes → /sign-in?next=<path>; signed in with null role → /welcome?next=; adopter on /shelter/* → /; shelter_staff on adopter-only routes → /shelter",
+    "A gated action requested while signed out is stored as ?next with an action param and replayed after sign-in (generic helper used later by shortlist)",
+    "Unit tests cover the permission map, can() with ownership callbacks, ChooseRole conflict, and the guard decision function",
+    "New unit tests pass with `npm test`",
+    "Playwright test for /welcome passes with no serious or critical axe violations",
+    "agent-browser smoke: console clean; screenshots .agent/screenshots/TASK-13-1.png and TASK-13-2.png saved and match PRD §7",
+    "`npm run lint && npx tsc --noEmit && npm test` all pass with zero errors"
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "description": "Permissions + policies",
+      "details": "application/auth/permissions.ts, policies.ts, Actor type.",
+      "pass": false
+    },
+    {
+      "step": 2,
+      "description": "ChooseRole use case",
+      "details": "application/use-cases/user/ChooseRole.ts + UserRepository port + Drizzle repo.",
+      "pass": false
+    },
+    {
+      "step": 3,
+      "description": "Welcome page",
+      "details": "app/(auth)/welcome/page.tsx with RadioTiles-style large choices and TextField.",
+      "pass": false
+    },
+    {
+      "step": 4,
+      "description": "Guard logic",
+      "details": "Pure function decideRoute(actor, path) in application/auth/routeGuard.ts, used by middleware.ts (session lookup via auth()).",
+      "pass": false
+    },
+    {
+      "step": 5,
+      "description": "Pending action replay",
+      "details": "ui/features/auth/pendingAction.ts: encode/decode next + action; replay hook on landing.",
+      "pass": false
+    },
+    {
+      "step": 6,
+      "description": "Write unit tests",
+      "details": "Vitest tests beside each new domain rule and use case, using in-memory adapters from tests/support/. Cover the happy path and every error code the task introduces.",
+      "pass": false
+    },
+    {
+      "step": 7,
+      "description": "Add a Playwright happy-path test",
+      "details": "Add a test case for this slice to tests/e2e/flow-1-sign-in.spec.ts (create the file if missing) that exercises /welcome and asserts the visible outcome; include an @axe-core/playwright check with no serious or critical violations. Run `npm run test:e2e`.",
+      "pass": false
+    },
+    {
+      "step": 8,
+      "description": "Smoke test with agent-browser",
+      "details": "Start the dev server, open http://localhost:3000/welcome at 1280px and 390px widths, exercise the change, confirm the console has no errors, save .agent/screenshots/TASK-13-1.png (desktop) and TASK-13-2.png (mobile), and check both against PRD §7 and the locked prototype.",
+      "pass": false
+    },
+    {
+      "step": 9,
+      "description": "Run quality gates",
+      "details": "npm run lint && npx tsc --noEmit && npm test. Fix every error before finishing.",
+      "pass": false
+    }
+  ],
+  "dependencies": [
+    "TASK-11"
+  ],
+  "prerequisites": [
+    "P-8"
+  ],
+  "estimatedComplexity": "high",
+  "technicalNotes": []
+}

@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pawdopt — direction prototype</title>
+<style>
+:root{
+  --bg:#FBF8F4;--card:#FFFFFF;--surface:#F3EEE7;--surface-2:#ECE5DC;
+  --ink:#231F1C;--ink-2:#4A433E;--muted:#7B726B;--faint:#A0968E;
+  --hair:rgba(35,31,28,.09);--hair-2:rgba(35,31,28,.16);
+  --accent:#EC6A3C;--accent-soft:#FCE6DC;--accent-ink:#A8411C;
+  --green:#2F6B4F;--green-soft:#E3EFE7;
+  --r-xl:32px;--r-lg:22px;--r-md:14px;--r-sm:10px;--r-pill:999px;
+  --shadow-float:0 1px 2px rgba(35,31,28,.05),0 10px 30px rgba(35,31,28,.08);
+  --shadow-pop:0 2px 6px rgba(35,31,28,.06),0 28px 64px -16px rgba(35,31,28,.28);
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --spring:cubic-bezier(.34,1.4,.5,1);
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,sans-serif;
+  --font-d:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter","Segoe UI",Roboto,sans-serif;
+  --wrap:80rem;--edge:clamp(1.25rem,4vw,3rem);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.47 var(--font);letter-spacing:-.011em;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+button,input,select{font:inherit;color:inherit}
+h1,h2,h3,p,dl,dd,ul,ol,figure{margin:0;padding:0}
+ul,ol{list-style:none}
+a{color:inherit;text-decoration:none}
+h1,h2,h3{text-wrap:balance}
+.wrap{width:min(100%,var(--wrap));margin-inline:auto;padding-inline:var(--edge)}
+.ico{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ico.sm{width:18px;height:18px}
+.ico.xs{width:14px;height:14px;stroke-width:2.2}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:8px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.muted{color:var(--muted)}
+.t-sm{font-size:.875rem;line-height:1.43}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:48px;padding:0 1.375rem;border-radius:var(--r-pill);border:0;cursor:pointer;font-weight:500;font-size:1rem;transition:transform .2s var(--ease),background .2s;white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--ink);color:#fff}
+.btn-primary:hover{background:#000}
+.btn-secondary{background:var(--surface);color:var(--ink)}
+.btn-secondary:hover{background:var(--surface-2)}
+.btn-lg{min-height:56px;padding:0 1.75rem;font-size:1.0625rem}
+.btn-block{width:100%}
+.icon-btn{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;border:0;background:transparent;cursor:pointer;transition:background .2s}
+.icon-btn:hover{background:var(--surface)}
+.pill{display:inline-flex;align-items:center;gap:.375rem;font-size:.8125rem;font-weight:500;padding:.3125rem .75rem;border-radius:var(--r-pill);background:var(--surface);color:var(--ink-2);white-space:nowrap}
+.pill.ok{background:var(--green-soft);color:var(--green)}
+.pill.warm{background:var(--accent-soft);color:var(--accent-ink)}
+
+/* prototype-only switcher */
+.proto{position:fixed;right:1rem;top:5rem;z-index:90;display:flex;gap:2px;padding:3px;background:rgba(35,31,28,.86);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-radius:var(--r-pill)}
+.proto button{border:0;background:transparent;color:rgba(255,255,255,.7);padding:.375rem .75rem;border-radius:var(--r-pill);cursor:pointer;font-size:.75rem;font-weight:500;white-space:nowrap}
+.proto button[aria-pressed=true]{background:#fff;color:var(--ink)}
+.view{display:none}.view.on{display:block}
+
+/* Nav */
+.nav{position:sticky;top:0;z-index:60;background:rgba(251,248,244,.8);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--hair)}
+.nav-in{display:flex;align-items:center;gap:2rem;height:68px}
+.brand{display:flex;align-items:center;gap:.5rem;font:600 1.25rem var(--font-d);letter-spacing:-.03em}
+.nav-links{display:flex;gap:.25rem;margin-left:1rem}
+.nav-links a{padding:.5rem .875rem;border-radius:var(--r-pill);color:var(--muted);font-size:.9375rem;font-weight:500;transition:color .2s}
+.nav-links a:hover{color:var(--ink)}
+.nav-links a[aria-current]{color:var(--ink);background:var(--surface)}
+.nav-end{margin-left:auto;display:flex;align-items:center;gap:.25rem}
+.avatar{width:36px;height:36px;border-radius:50%;background:url(img/1495360010541-f48722b34f7d.jpg) center/cover;margin-left:.375rem;box-shadow:0 0 0 2px var(--bg),0 0 0 3px var(--hair-2)}
+.badge-dot{position:relative}
+.badge-dot::after{content:"";position:absolute;top:10px;right:11px;width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px var(--bg)}
+
+/* ===== Discover: matcher ===== */
+.match{display:grid;grid-template-columns:repeat(12,1fr);column-gap:1.5rem;align-items:center;min-height:calc(100vh - 68px);padding-block:clamp(2rem,5vw,4rem)}
+.tuner{grid-column:1/6}
+.hello{font-size:.9375rem;color:var(--muted);margin-bottom:1.25rem;display:flex;align-items:center;gap:.5rem}
+.hello i{width:8px;height:8px;border-radius:50%;background:var(--green)}
+.sentence{font:600 clamp(2rem,3.6vw,3.125rem)/1.18 var(--font-d);letter-spacing:-.03em;color:var(--ink)}
+.sentence .q{color:var(--faint)}
+.slot{position:relative;display:inline-block}
+.slot select{appearance:none;-webkit-appearance:none;border:0;background:transparent;font:inherit;letter-spacing:inherit;color:var(--accent);cursor:pointer;padding:0 1.1em 0 0;margin:0;field-sizing:content;border-bottom:3px solid var(--accent-soft);border-radius:0;transition:border-color .2s;line-height:1.1}
+.slot select:hover,.slot select:focus-visible{border-color:var(--accent);outline:none}
+.slot::after{content:"";position:absolute;right:.15em;top:50%;width:.34em;height:.34em;border-right:3px solid var(--accent);border-bottom:3px solid var(--accent);transform:translateY(-75%) rotate(45deg);pointer-events:none}
+.result{display:flex;align-items:center;gap:1rem;margin-top:2.25rem;padding-top:1.75rem;border-top:1px solid var(--hair)}
+.count{font:600 2.75rem/1 var(--font-d);letter-spacing:-.04em;min-width:2ch;transition:transform .35s var(--spring)}
+.count.bump{transform:scale(1.12)}
+.result p{font-size:.9375rem;color:var(--muted);line-height:1.35}
+.result p b{color:var(--ink);font-weight:600}
+.result .btn{margin-left:auto}
+
+.deck-col{grid-column:7/13;display:flex;flex-direction:column;align-items:center}
+.deck{position:relative;width:min(100%,30rem);aspect-ratio:4/5;max-height:68vh}
+.card{position:absolute;inset:0;border-radius:var(--r-xl);overflow:hidden;background:var(--surface);transition:transform .45s var(--ease),opacity .45s var(--ease),box-shadow .45s}
+.card img{width:100%;height:100%;object-fit:cover}
+.card[data-pos="0"]{z-index:3;box-shadow:var(--shadow-pop)}
+.card[data-pos="1"]{z-index:2;transform:translate(2.25rem,-1.25rem) scale(.94);opacity:.9}
+.card[data-pos="2"]{z-index:1;transform:translate(4.25rem,-2.5rem) scale(.88);opacity:.6}
+.card[data-pos="hide"]{opacity:0;transform:translate(5rem,-3rem) scale(.84)}
+.card.out-left{transform:translate(-120%,2rem) rotate(-8deg)!important;opacity:0!important}
+.card.out-right{transform:translate(120%,2rem) rotate(8deg)!important;opacity:0!important}
+.card .over{position:absolute;inset:auto 0 0 0;padding:5rem 1.5rem 1.5rem;background:linear-gradient(to top,rgba(20,16,13,.78),rgba(20,16,13,0));color:#fff}
+.card h2{font:600 2.25rem/1 var(--font-d);letter-spacing:-.035em}
+.card .line{opacity:.85;margin-top:.375rem;font-size:.9375rem}
+.fits{display:flex;flex-wrap:wrap;gap:.375rem;margin-top:1rem}
+.fits span{display:inline-flex;align-items:center;gap:.3rem;font-size:.8125rem;font-weight:500;padding:.3rem .65rem;border-radius:var(--r-pill);background:rgba(255,255,255,.18);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.card .wait{position:absolute;top:1.25rem;left:1.25rem;background:rgba(255,255,255,.92);color:var(--ink);font-size:.8125rem;font-weight:600;padding:.375rem .75rem;border-radius:var(--r-pill)}
+.acts{display:flex;align-items:center;gap:1rem;margin-top:1.75rem}
+.round{width:60px;height:60px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;background:var(--card);box-shadow:var(--shadow-float),0 0 0 1px var(--hair);transition:transform .25s var(--spring)}
+.round:hover{transform:translateY(-2px)}
+.round:active{transform:scale(.9)}
+.round.save{color:var(--accent)}
+.round.save .ico{width:26px;height:26px}
+.acts .btn{min-height:60px;padding:0 1.75rem}
+.deck-meta{margin-top:1rem;font-size:.8125rem;color:var(--faint);display:flex;gap:1rem}
+.kbd{display:inline-grid;place-items:center;min-width:1.4rem;height:1.4rem;border-radius:5px;border:1px solid var(--hair-2);font-size:.6875rem;color:var(--muted);margin-right:.25rem}
+
+/* ===== Also fits ===== */
+.also{padding-block:clamp(3rem,6vw,5rem) 8rem;display:grid;grid-template-columns:repeat(12,1fr);gap:1.5rem;align-items:start}
+.also-head{grid-column:1/5}
+.also-head h2{font:600 clamp(1.625rem,2.6vw,2.125rem)/1.12 var(--font-d);letter-spacing:-.025em}
+.also-head p{margin:.75rem 0 1.5rem;color:var(--muted)}
+.also-list{grid-column:6/13;display:grid;grid-template-columns:1fr 1fr;gap:.5rem 2rem}
+.row{display:grid;grid-template-columns:72px 1fr auto;gap:1rem;align-items:center;padding:.75rem;margin:0 -.75rem;border-radius:var(--r-lg);transition:background .2s}
+.row:hover{background:var(--surface)}
+.row img{width:72px;height:72px;border-radius:18px;object-fit:cover;transition:transform .3s var(--ease)}
+.row:hover img{transform:scale(1.04)}
+.row b{display:block;font-weight:600}
+.row .why{font-size:.875rem;color:var(--muted);display:flex;align-items:center;gap:.3rem}
+.row .why .ico{color:var(--green)}
+.row .km{font-size:.875rem;color:var(--faint)}
+
+/* ===== Shortlist dock ===== */
+.dock{position:fixed;left:var(--edge);bottom:1.5rem;transform:none;z-index:80;display:flex;align-items:center;gap:.875rem;padding:.5rem .5rem .5rem .625rem;background:var(--ink);color:#fff;border-radius:var(--r-pill);box-shadow:var(--shadow-pop);transition:transform .4s var(--spring),opacity .3s}
+.dock[hidden]{display:flex;opacity:0;transform:translateY(150%);pointer-events:none}
+.faces{display:flex}
+.faces img{width:36px;height:36px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px var(--ink);margin-left:-10px;animation:pop .4s var(--spring)}
+.faces img:first-child{margin-left:0}
+@keyframes pop{from{transform:scale(.4)}to{transform:scale(1)}}
+.dock .lbl{font-size:.9375rem;font-weight:500;padding-right:.25rem}
+.dock .btn{min-height:40px;background:#fff;color:var(--ink);font-size:.875rem;padding:0 1.125rem}
+
+.tabbar,.mobile-cta{display:none}
+
+/* ===== Profile ===== */
+.crumbs{display:flex;align-items:center;gap:.375rem;padding-top:1.5rem;font-size:.875rem;color:var(--muted)}
+.crumbs a:hover{color:var(--ink)}
+.prof-head{display:flex;justify-content:space-between;align-items:end;gap:2rem;padding:.75rem 0 1.75rem}
+.prof-head h1{font:600 clamp(2.25rem,4.4vw,3.5rem)/1.05 var(--font-d);letter-spacing:-.03em}
+.prof-head .row-p{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1rem}
+.prof-actions{display:flex;gap:.25rem}
+.prof-actions .btn{min-height:40px;padding:0 1rem;font-size:.875rem;background:transparent;text-decoration:underline;text-underline-offset:3px}
+.prof-actions .btn:hover{background:var(--surface)}
+.gallery{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;gap:.5rem;height:clamp(22rem,40vw,34rem);border-radius:var(--r-xl);overflow:hidden;position:relative}
+.gallery figure{overflow:hidden;background:var(--surface)}
+.gallery figure:first-child{grid-row:span 2}
+.gallery img{width:100%;height:100%;object-fit:cover;transition:transform .6s var(--ease)}
+.gallery figure:hover img{transform:scale(1.03)}
+.gallery .all{position:absolute;right:1rem;bottom:1rem;background:#fff;min-height:40px;font-size:.875rem;box-shadow:0 0 0 1px var(--ink)}
+.prof{display:grid;grid-template-columns:repeat(12,1fr);gap:1.5rem;padding-top:3rem}
+.prof-main{grid-column:1/8}
+.prof-side{grid-column:9/13}
+.blk{padding-block:2.25rem;border-bottom:1px solid var(--hair)}
+.blk:first-child{padding-top:0}
+.blk h2{font:600 1.375rem/1.25 var(--font-d);letter-spacing:-.02em;margin-bottom:1.25rem}
+.traits{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem 2rem}
+.trait{display:grid;grid-template-columns:28px 1fr;gap:.875rem}
+.trait b{display:block;font-weight:600;font-size:1rem}
+.trait span{font-size:.9375rem;color:var(--muted)}
+.prose{color:var(--ink-2)}
+.prose p{max-width:38rem}
+.prose p+p{margin-top:1rem}
+.meter{display:grid;gap:1rem}
+.meter-row{display:grid;grid-template-columns:9rem 1fr 6.5rem;gap:1.25rem;align-items:center;font-size:.9375rem}
+.meter-row .bar{height:6px;border-radius:3px;background:var(--surface-2);overflow:hidden}
+.meter-row .bar i{display:block;height:100%;background:var(--ink);border-radius:3px}
+.meter-row .v{color:var(--muted);text-align:right}
+.host{display:grid;grid-template-columns:64px 1fr;gap:1.25rem;align-items:center}
+.mono{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font:600 1.25rem var(--font-d);background:var(--green-soft);color:var(--green)}
+.host-facts{display:flex;gap:2.5rem;margin-top:1.75rem;flex-wrap:wrap}
+.host-facts b{display:block;font:600 1.25rem var(--font-d);letter-spacing:-.02em}
+.host-facts span{font-size:.8125rem;color:var(--muted)}
+.panel{position:sticky;top:6rem;border-radius:var(--r-lg);padding:1.75rem;box-shadow:var(--shadow-pop),0 0 0 1px var(--hair);background:var(--card)}
+.panel .fee{display:flex;align-items:baseline;gap:.375rem}
+.panel .fee b{font:600 1.625rem var(--font-d);letter-spacing:-.03em}
+.panel .incl{font-size:.875rem;color:var(--muted);margin:.25rem 0 1.5rem}
+.slots{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--hair-2);border-radius:var(--r-md);margin-bottom:1rem;overflow:hidden}
+.slots button{all:unset;padding:.75rem 1rem;cursor:pointer}
+.slots button:hover{background:var(--surface)}
+.slots button+button{border-left:1px solid var(--hair-2)}
+.slots small{display:block;font-size:.6875rem;font-weight:700;letter-spacing:.02em}
+.slots span{font-size:.9375rem}
+.panel .btn+.btn{margin-top:.625rem}
+.panel .note{text-align:center;font-size:.8125rem;color:var(--muted);margin-top:1rem}
+.panel hr{border:0;border-top:1px solid var(--hair);margin:1.5rem 0}
+.timeline li{display:grid;grid-template-columns:24px 1fr;gap:1rem;position:relative;padding-bottom:1.25rem}
+.timeline li::before{content:"";position:absolute;left:11px;top:26px;bottom:2px;width:2px;background:var(--hair)}
+.timeline li:last-child{padding-bottom:0}
+.timeline li:last-child::before{display:none}
+.timeline .dot{width:24px;height:24px;border-radius:50%;border:2px solid var(--hair-2);background:var(--card);display:grid;place-items:center}
+.timeline .done .dot{background:var(--ink);border-color:var(--ink);color:#fff}
+.timeline .now .dot{border-color:var(--ink);box-shadow:0 0 0 4px rgba(35,31,28,.08)}
+.timeline .now .dot::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--ink)}
+.timeline b{display:block;font-weight:600;font-size:.9375rem}
+.timeline span{font-size:.8125rem;color:var(--muted)}
+.foot{padding-block:3rem 6rem;color:var(--muted);font-size:.875rem;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;border-top:1px solid var(--hair);margin-top:4rem}
+
+@media (max-width:64rem){
+  .nav-links{display:none}
+  .match{grid-template-columns:1fr;min-height:0;gap:3rem}
+  .tuner,.deck-col{grid-column:1/-1}
+  .deck{width:min(100%,26rem)}
+  .also-head,.also-list{grid-column:1/13}
+  .prof-main,.prof-side{grid-column:1/13}
+  .panel{position:static}
+}
+@media (max-width:47.5rem){
+  body{font-size:16px}
+  .nav-in{height:56px}
+  .nav-end .icon-btn:not(.keep){display:none}
+  .proto{top:4.25rem;right:.5rem}
+  .match{padding-top:1.5rem;gap:2.5rem}
+  .result{flex-wrap:wrap}
+  .result .btn{margin-left:0;width:100%}
+  .deck{width:calc(100% - 3.5rem);align-self:flex-start}
+  .card[data-pos="1"]{transform:translate(1.5rem,-1rem) scale(.94)}
+  .card[data-pos="2"]{transform:translate(2.75rem,-2rem) scale(.88)}
+  .card h2{font-size:1.875rem}
+  .acts{width:100%;justify-content:space-between}
+  .acts .btn{flex:1}
+  .deck-meta{display:none}
+  .also-list{grid-template-columns:1fr}
+  .tabbar{display:flex;position:fixed;inset:auto 0 0 0;z-index:70;justify-content:space-around;padding:.375rem .5rem calc(.5rem + env(safe-area-inset-bottom));background:rgba(251,248,244,.92);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-top:1px solid var(--hair)}
+  .tabbar a{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.6875rem;font-weight:500;color:var(--faint);min-width:56px;min-height:44px;justify-content:center}
+  .tabbar a[aria-current]{color:var(--ink)}
+  .dock{bottom:5.25rem;left:1rem;right:1rem}
+  .dock .btn{margin-left:auto}
+  .gallery{grid-template-columns:1fr;grid-template-rows:1fr;height:auto;aspect-ratio:4/3.6;margin-inline:calc(-1 * var(--edge));border-radius:0}
+  .gallery figure:not(:first-child),.gallery .all{display:none}
+  .prof-head{flex-direction:column;align-items:start}
+  .prof-actions{display:none}
+  .traits{grid-template-columns:1fr}
+  .meter-row{grid-template-columns:6rem 1fr 5.5rem;gap:.75rem}
+  .panel{display:none}
+  .mobile-cta{display:flex;position:fixed;inset:auto 0 0 0;z-index:75;align-items:center;justify-content:space-between;gap:1rem;padding:.875rem var(--edge) calc(.875rem + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--hair)}
+  .mobile-cta b{font:600 1.125rem var(--font-d)}
+  .proto-space{height:6rem}
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.2s-7.6-4.5-8.9-9.4C2.2 7.4 4.4 4.5 7.6 4.5c1.9 0 3.4 1 4.4 2.5 1-1.5 2.5-2.5 4.4-2.5 3.2 0 5.4 2.9 4.5 6.3-1.3 4.9-8.9 9.4-8.9 9.4z"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 7 4.5 11.5 9 16M4.5 11.5H15a4.5 4.5 0 0 1 0 9h-2"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3.5M7.5 8 12 3.5 16.5 8M5 12.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-6.5"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 10a6 6 0 0 1 12 0c0 5 2 7 2 7H4s2-2 2-7M10 20.5a2.2 2.2 0 0 0 4 0"/></symbol>
+  <symbol id="i-msg" viewBox="0 0 24 24"><path d="M20 12.5c0 4-3.6 7-8 7-1.2 0-2.3-.2-3.3-.6L4 20l1.3-3.6C4.5 15.3 4 14 4 12.5c0-4 3.6-7 8-7s8 3 8 7z"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-5-5 5 5-5 5"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5.5 12.5 4 4 9-9.5"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.5 5 6v5.5c0 4.4 3 7.7 7 9 4-1.3 7-4.6 7-9V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M7.5 3.5H14l4 4v11.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 19V5a1.5 1.5 0 0 1 1.5-1.5zM14 3.5V8h4M9.5 12.5h5M9.5 16h5"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.6 4.1-5.5 7.5-5.5s6.3 1.9 7.5 5.5"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="i-cat" viewBox="0 0 24 24"><path d="M5 4.5 8.2 8.6A8 8 0 0 1 12 8a8 8 0 0 1 3.8.6L19 4.5v9.3a7 7 0 0 1-14 0z"/><path d="M9.5 12.5v.01M14.5 12.5v.01M11 15.3h2l-1 1zM2.5 15.5l4 .5M2.5 18l4-1M21.5 15.5l-4 .5M21.5 18l-4-1"/></symbol>
+  <symbol id="i-kids" viewBox="0 0 24 24"><circle cx="8" cy="6" r="2.2"/><circle cx="16.5" cy="9" r="1.8"/><path d="M8 9.5v5.5m0 0-2 5m2-5 2 5M5 12h6M16.5 12v4m0 0-1.5 4m1.5-4 1.5 4M14 13.5h5"/></symbol>
+  <symbol id="i-syringe" viewBox="0 0 24 24"><path d="m16 4 4 4M18 6l-9.5 9.5M14.5 6.5l3 3M7 13l4 4-2.5 2.5-4-4zM4.5 19.5 3 21"/></symbol>
+  <symbol id="logo" viewBox="0 0 26 26"><rect width="26" height="26" rx="8" fill="#231F1C"/><circle cx="7.8" cy="11" r="1.9" fill="#FBF8F4"/><circle cx="11.2" cy="7.4" r="1.9" fill="#FBF8F4"/><circle cx="14.8" cy="7.4" r="1.9" fill="#FBF8F4"/><circle cx="18.2" cy="11" r="1.9" fill="#FBF8F4"/><path d="M13 12.2c-2.7 0-5 3.1-5 5.1 0 1.5 1.1 2.2 2.4 2.2.9 0 1.6-.6 2.6-.6s1.7.6 2.6.6c1.3 0 2.4-.7 2.4-2.2 0-2-2.3-5.1-5-5.1z" fill="#EC6A3C"/></symbol>
+</svg>
+
+<!-- ======================= DISCOVER ======================= -->
+<div class="view on" id="discover">
+  <header class="nav">
+    <div class="wrap nav-in">
+      <a class="brand" href="#"><svg width="26" height="26" aria-hidden="true"><use href="#logo"/></svg>pawdopt</a>
+      <nav class="nav-links" aria-label="Main"><a href="#" aria-current="page">Discover</a><a href="#">Shelters</a><a href="#">Events</a><a href="#">Applications</a></nav>
+      <div class="nav-end">
+        <button class="icon-btn" aria-label="Search"><svg class="ico"><use href="#i-search"/></svg></button>
+        <button class="icon-btn" aria-label="Messages"><svg class="ico"><use href="#i-msg"/></svg></button>
+        <button class="icon-btn badge-dot keep" aria-label="Notifications, 2 new"><svg class="ico"><use href="#i-bell"/></svg></button>
+        <span class="avatar" role="img" aria-label="Account"></span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="wrap match" aria-label="Find a pet that fits your home">
+      <div class="tuner">
+        <p class="hello"><i aria-hidden="true"></i>Good evening, Mira</p>
+        <form class="sentence" id="tuner" onsubmit="return false">
+          I live in
+          <span class="slot"><select name="home" aria-label="Home type"><option value="flat">a flat</option><option value="house">a house with a garden</option></select></span>
+          with
+          <span class="slot"><select name="who" aria-label="Who lives with you"><option value="adults">just adults</option><option value="kids">kids</option><option value="cats">a cat</option><option value="dogs">another dog</option></select></span>,
+          and I'm out
+          <span class="slot"><select name="away" aria-label="Time away from home"><option value="short">a few hours</option><option value="long">most of the day</option></select></span><span class="q">.</span>
+        </form>
+        <div class="result" aria-live="polite">
+          <span class="count" id="count">9</span>
+          <p><b>pets fit your home</b><br>within 10 km of Indiranagar</p>
+          <a class="btn btn-secondary" href="#">See them all</a>
+        </div>
+      </div>
+
+      <div class="deck-col">
+        <div class="deck" id="deck" aria-roledescription="carousel" aria-label="Pets that fit"></div>
+        <div class="acts">
+          <button class="round" id="pass" aria-label="Not for me"><svg class="ico"><use href="#i-x"/></svg></button>
+          <button class="round save" id="save" aria-label="Add to shortlist"><svg class="ico"><use href="#i-heart"/></svg></button>
+          <a class="btn btn-primary" href="#" id="meet" data-go="profile">Meet Juniper</a>
+        </div>
+        <p class="deck-meta"><span><span class="kbd">←</span>not for me</span><span><span class="kbd">→</span>shortlist</span></p>
+      </div>
+    </section>
+
+    <section class="wrap also">
+      <div class="also-head">
+        <h2>Also a good fit</h2>
+        <p>Ranked by how well they match your answers, not by who's newest.</p>
+        <a class="btn btn-secondary" href="#">Browse every pet</a>
+      </div>
+      <ul class="also-list">
+        <li><a class="row" href="#" data-go="profile"><img src="img/1561037404-61cd46aa615b.jpg" alt=""><span><b>Pip</b><span class="why"><svg class="ico xs"><use href="#i-check"/></svg>Fine alone for 5 hours</span></span><span class="km">5.0 km</span></a></li>
+        <li><a class="row" href="#" data-go="profile"><img src="img/1596854407944-bf87f6fdd49e.jpg" alt=""><span><b>Marmalade</b><span class="why"><svg class="ico xs"><use href="#i-check"/></svg>Made for flats</span></span><span class="km">2.7 km</span></a></li>
+        <li><a class="row" href="#" data-go="profile"><img src="img/1583511655857-d19b40a7a54e.jpg" alt=""><span><b>Bao</b><span class="why"><svg class="ico xs"><use href="#i-check"/></svg>Loves kids</span></span><span class="km">3.8 km</span></a></li>
+        <li><a class="row" href="#" data-go="profile"><img src="img/1574158622682-e40e69881006.jpg" alt=""><span><b>Ziggy</b><span class="why"><svg class="ico xs"><use href="#i-check"/></svg>Quiet indoors</span></span><span class="km">5.0 km</span></a></li>
+      </ul>
+    </section>
+  </main>
+
+  <div class="dock" id="dock" hidden>
+    <div class="faces" id="faces"></div>
+    <span class="lbl" id="dockLbl">1 on your shortlist</span>
+    <a class="btn" href="#">Compare</a>
+  </div>
+  <nav class="tabbar" aria-label="Main"><a href="#" aria-current="page"><svg class="ico"><use href="#i-search"/></svg>Discover</a><a href="#"><svg class="ico"><use href="#i-heart"/></svg>Shortlist</a><a href="#"><svg class="ico"><use href="#i-doc"/></svg>Applications</a><a href="#"><svg class="ico"><use href="#i-msg"/></svg>Messages</a><a href="#"><svg class="ico"><use href="#i-user"/></svg>Profile</a></nav>
+</div>
+
+<!-- ======================= PROFILE ======================= -->
+<div class="view" id="profile">
+  <header class="nav">
+    <div class="wrap nav-in">
+      <a class="brand" href="#" data-go="discover"><svg width="26" height="26" aria-hidden="true"><use href="#logo"/></svg>pawdopt</a>
+      <nav class="nav-links" aria-label="Main"><a href="#" aria-current="page" data-go="discover">Discover</a><a href="#">Shelters</a><a href="#">Events</a><a href="#">Applications</a></nav>
+      <div class="nav-end">
+        <button class="icon-btn" aria-label="Messages"><svg class="ico"><use href="#i-msg"/></svg></button>
+        <button class="icon-btn badge-dot keep" aria-label="Notifications, 2 new"><svg class="ico"><use href="#i-bell"/></svg></button>
+        <span class="avatar" role="img" aria-label="Account"></span>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="#" data-go="discover">Discover</a><svg class="ico sm"><use href="#i-right"/></svg><a href="#">Dogs</a><svg class="ico sm"><use href="#i-right"/></svg><span>Juniper</span></nav>
+    <div class="prof-head">
+      <div>
+        <h1>Juniper</h1>
+        <div class="row-p"><span class="pill">Golden retriever</span><span class="pill">6 years</span><span class="pill">Female, spayed</span><span class="pill">28 kg</span><span class="pill warm">Waiting 94 days</span></div>
+      </div>
+      <div class="prof-actions"><button class="btn"><svg class="ico sm"><use href="#i-share"/></svg>Share</button><button class="btn"><svg class="ico sm"><use href="#i-heart"/></svg>Shortlist</button></div>
+    </div>
+
+    <div class="gallery">
+      <figure><img src="img/1552053831-71594a27632d.jpg" alt="Juniper sitting in the park"></figure>
+      <figure><img src="img/1587300003388-59208cc962cb.jpg" alt="Juniper's walking friend at the beach"></figure>
+      <figure><img src="img/1548199973-03cce0bbc87b.jpg" alt="Juniper's shelter playmates"></figure>
+      <button class="btn all"><svg class="ico sm"><use href="#i-grid"/></svg>Show all photos</button>
+    </div>
+
+    <div class="prof">
+      <div class="prof-main">
+        <section class="blk">
+          <h2>Why she fits your home</h2>
+          <div class="traits">
+            <div class="trait"><svg class="ico"><use href="#i-kids"/></svg><div><b>Great with kids</b><span>Lived with two children under 8</span></div></div>
+            <div class="trait"><svg class="ico"><use href="#i-home"/></svg><div><b>Settles in flats</b><span>Crate-trained, sleeps through</span></div></div>
+            <div class="trait"><svg class="ico"><use href="#i-cat"/></svg><div><b>Unsure with cats</b><span>Curious, not tested at home</span></div></div>
+            <div class="trait"><svg class="ico"><use href="#i-syringe"/></svg><div><b>Health checked</b><span>Vaccinated, microchipped, spayed</span></div></div>
+          </div>
+        </section>
+        <section class="blk prose">
+          <h2>Her story</h2>
+          <p>Juniper came to Riverside Paws when her family moved abroad. She brings you a stick, then forgets about it because she'd rather lean on your legs.</p>
+          <p>She walks well on a lead, swims whenever there's water, and settles quickly indoors. A park nearby would suit her best.</p>
+        </section>
+        <section class="blk">
+          <h2>Energy and needs</h2>
+          <div class="meter">
+            <div class="meter-row"><span>Energy</span><span class="bar"><i style="width:55%"></i></span><span class="v">Medium</span></div>
+            <div class="meter-row"><span>Exercise</span><span class="bar"><i style="width:70%"></i></span><span class="v">1–2 h a day</span></div>
+            <div class="meter-row"><span>Alone time</span><span class="bar"><i style="width:40%"></i></span><span class="v">Up to 4 h</span></div>
+          </div>
+        </section>
+        <section class="blk" style="border-bottom:0">
+          <h2>Listed by</h2>
+          <div class="host"><span class="mono">RP</span><div><b style="font:600 1.3125rem var(--font-d);letter-spacing:-.02em">Riverside Paws Rescue</b><p class="muted t-sm" style="display:flex;align-items:center;gap:.5rem;margin-top:.25rem">Indiranagar, Bengaluru <span class="pill ok"><svg class="ico sm"><use href="#i-shield"/></svg>Verified</span></p></div></div>
+          <div class="host-facts"><div><b>2 days</b><span>Typical reply</span></div><div><b>312</b><span>Adoptions on Pawdopt</span></div></div>
+          <a class="btn btn-secondary" href="#" style="margin-top:1.75rem"><svg class="ico sm"><use href="#i-msg"/></svg>Message the shelter</a>
+        </section>
+      </div>
+      <aside class="prof-side">
+        <div class="panel">
+          <div class="fee"><b>₹3,500</b><span class="muted">adoption fee</span></div>
+          <p class="incl">Includes vaccinations, microchip and spay.</p>
+          <div class="slots"><button><small>VISIT</small><span>Sat, 12 Dec</span></button><button><small>TIME</small><span>11:30</span></button></div>
+          <a class="btn btn-primary btn-lg btn-block" href="#">Apply to adopt</a>
+          <a class="btn btn-secondary btn-lg btn-block" href="#">Book a visit only</a>
+          <p class="note">You won't pay anything until pickup.</p>
+          <hr>
+          <ol class="timeline" aria-label="What happens next">
+            <li class="done"><span class="dot"><svg class="ico xs"><use href="#i-check"/></svg></span><div><b>Adopter profile</b><span>Complete</span></div></li>
+            <li class="now"><span class="dot"></span><div><b>Application</b><span>Takes about a minute</span></div></li>
+            <li><span class="dot"></span><div><b>Shelter review</b><span>Usually 2 days</span></div></li>
+            <li><span class="dot"></span><div><b>Visit and pickup</b><span>At Riverside Paws</span></div></li>
+          </ol>
+        </div>
+      </aside>
+    </div>
+    <div class="proto-space"></div>
+    <footer class="foot"><span>© Pawdopt</span><span>Photos: Unsplash</span></footer>
+  </main>
+  <div class="mobile-cta"><div><b>₹3,500</b><div class="t-sm muted">Visit Sat 12 Dec, 11:30</div></div><a class="btn btn-primary" href="#">Apply to adopt</a></div>
+</div>
+
+<div class="proto" role="group" aria-label="Prototype view">
+  <button aria-pressed="true" data-view="discover">Discover</button>
+  <button aria-pressed="false" data-view="profile">Pet profile</button>
+</div>
+
+<script>
+const PETS=[
+ {n:'Juniper',l:'Golden retriever, 6 years, 3.1 km away',img:'1552053831-71594a27632d',wait:'Waiting 94 days',fits:['Good with kids','Settles in flats','4 h alone']},
+ {n:'Biscuit',l:'Beagle mix, 2 years, 1.2 km away',img:'1543466835-00a7907e9de1',fits:['Good with kids','Loves other dogs']},
+ {n:'Luna',l:'Shorthair cat, 1 year, 2.0 km away',img:'1514888286974-6c03e2ca1dba',fits:['Made for flats','Fine alone all day']},
+ {n:'Miso',l:'Corgi, 4 years, 4.4 km away',img:'1537151608828-ea2b11777ee8',wait:'Waiting 41 days',fits:['Good with kids','Short walks']},
+ {n:'Cloud',l:'Maltese mix, 1 year, 4.0 km away',img:'1534361960057-19889db9621e',fits:['Made for flats','Quiet']},
+ {n:'Bramble',l:'Retriever mix, 4 months, 1.9 km away',img:'1507146426996-ef05306b995a',fits:['Good with kids','Puppy training needed']},
+];
+const COUNTS={flat:{short:9,long:4},house:{short:14,long:6}};
+const deck=document.getElementById('deck');
+let order=PETS.map((_,i)=>i), shortlist=[];
+
+function cardHTML(p){return `<img src="img/${p.img}.jpg" alt="${p.n}">${p.wait?`<span class="wait">${p.wait}</span>`:''}<div class="over"><h2>${p.n}</h2><p class="line">${p.l}</p><div class="fits">${p.fits.map(f=>`<span><svg class="ico xs"><use href="#i-check"/></svg>${f}</span>`).join('')}</div></div>`}
+PETS.forEach((p,i)=>{const c=document.createElement('article');c.className='card';c.dataset.i=i;c.innerHTML=cardHTML(p);deck.appendChild(c)});
+function layout(){
+  order.forEach((idx,pos)=>{const c=deck.querySelector(`[data-i="${idx}"]`);c.dataset.pos=pos<3?pos:'hide';c.setAttribute('aria-hidden',pos!==0)});
+  document.getElementById('meet').textContent='Meet '+PETS[order[0]].n;
+}
+function advance(dir){
+  const top=deck.querySelector(`[data-i="${order[0]}"]`);
+  if(dir==='right'){const p=PETS[order[0]];if(!shortlist.includes(p)){shortlist.push(p);renderDock()}}
+  top.classList.add(dir==='right'?'out-right':'out-left');
+  setTimeout(()=>{top.classList.remove('out-right','out-left');order.push(order.shift());layout()},380);
+}
+function renderDock(){
+  const d=document.getElementById('dock');d.hidden=shortlist.length===0;
+  document.getElementById('faces').innerHTML=shortlist.slice(-4).map(p=>`<img src="img/${p.img}.jpg" alt="">`).join('');
+  document.getElementById('dockLbl').textContent=`${shortlist.length} on your shortlist`;
+}
+document.getElementById('pass').onclick=()=>advance('left');
+document.getElementById('save').onclick=()=>advance('right');
+document.addEventListener('keydown',e=>{if(!document.getElementById('discover').classList.contains('on')||e.target.closest('select'))return;if(e.key==='ArrowLeft')advance('left');if(e.key==='ArrowRight')advance('right')});
+layout();
+
+document.getElementById('tuner').addEventListener('change',e=>{
+  const f=e.currentTarget,c=document.getElementById('count');
+  let n=COUNTS[f.home.value][f.away.value];if(f.who.value==='cats')n=Math.max(2,n-3);if(f.who.value==='dogs')n=Math.max(2,n-1);
+  c.textContent=n;c.classList.add('bump');setTimeout(()=>c.classList.remove('bump'),250);
+  order.push(order.shift());layout();
+});
+
+function show(v){
+  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id===v));
+  document.querySelectorAll('.proto button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===v));
+  scrollTo(0,0);
+}
+document.querySelectorAll('.proto button').forEach(b=>b.onclick=()=>show(b.dataset.view));
+document.querySelectorAll('[data-go]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();show(a.dataset.go)}));
+</script>
+</body>
+</html>

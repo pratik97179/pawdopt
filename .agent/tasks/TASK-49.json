@@ -1,0 +1,88 @@
+{
+  "id": "TASK-49",
+  "title": "Shelter staff register their shelter, which starts as pending",
+  "category": "feature",
+  "milestone": "M4",
+  "flows": [
+    "FLOW-7"
+  ],
+  "description": "FLOW-7 step 1: RegisterShelter use case and /shelter/register form — name, registration number, locality, address, location (Mapbox geocode of the address with a draggable pin to adjust), phone, public email, description (≤ 1,200), logo upload. Introduces the FileStorage port with the local driver and the ImageProcessor port (sharp).",
+  "acceptanceCriteria": [
+    "Submitting creates shelters (status pending, unique slug from name) and shelter_members (owner) in one transaction",
+    "A user who already belongs to a shelter gets CONFLICT \"You already manage <shelter>.\"",
+    "Address geocoding uses the Mapbox Geocoding API with the public token, limited to India; the pin can be dragged and the lat/lng are saved",
+    "If Mapbox fails, lat/lng fall back to the chosen locality centroid with a note \"We used the area centre. You can adjust the pin later.\"",
+    "Logo: JPEG/PNG/WebP ≤ 5 MB, resized to 320px WebP via ImageProcessor, stored by FileStorage(local) under public/uploads/shelters/<id>/ with a random name",
+    "Validation: phone (Indian format), email, required fields inline",
+    "Unit tests cover RegisterShelter (slug collision suffix, conflict) with in-memory FileStorage",
+    "New unit tests pass with `npm test`",
+    "Playwright test for /shelter/register passes with no serious or critical axe violations",
+    "agent-browser smoke: console clean; screenshots .agent/screenshots/TASK-49-1.png and TASK-49-2.png saved and match PRD §7",
+    "`npm run lint && npx tsc --noEmit && npm test` all pass with zero errors"
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "description": "Ports",
+      "details": "FileStorage (put/delete/url), ImageProcessor (resize to WebP variants); LocalFileStorage and SharpImageProcessor.",
+      "pass": false
+    },
+    {
+      "step": 2,
+      "description": "Domain + use case",
+      "details": "domain/shelter/Shelter.ts, slug helper; RegisterShelter.",
+      "pass": false
+    },
+    {
+      "step": 3,
+      "description": "Location picker",
+      "details": "ui/features/shelter/LocationPicker.tsx (mapbox-gl dynamic import, client only).",
+      "pass": false
+    },
+    {
+      "step": 4,
+      "description": "Form",
+      "details": "app/(shelter)/shelter/register/page.tsx + RegisterForm.tsx.",
+      "pass": false
+    },
+    {
+      "step": 5,
+      "description": "Write unit tests",
+      "details": "Vitest tests beside each new domain rule and use case, using in-memory adapters from tests/support/. Cover the happy path and every error code the task introduces.",
+      "pass": false
+    },
+    {
+      "step": 6,
+      "description": "Add a Playwright happy-path test",
+      "details": "Add a test case for this slice to tests/e2e/flow-7-shelter-listing.spec.ts (create the file if missing) that exercises /shelter/register and asserts the visible outcome; include an @axe-core/playwright check with no serious or critical violations. Run `npm run test:e2e`.",
+      "pass": false
+    },
+    {
+      "step": 7,
+      "description": "Smoke test with agent-browser",
+      "details": "Start the dev server, open http://localhost:3000/shelter/register at 1280px and 390px widths, exercise the change, confirm the console has no errors, save .agent/screenshots/TASK-49-1.png (desktop) and TASK-49-2.png (mobile), and check both against PRD §7 and the locked prototype.",
+      "pass": false
+    },
+    {
+      "step": 8,
+      "description": "Run quality gates",
+      "details": "npm run lint && npx tsc --noEmit && npm test. Fix every error before finishing.",
+      "pass": false
+    }
+  ],
+  "dependencies": [
+    "TASK-17"
+  ],
+  "prerequisites": [
+    "P-1",
+    "P-3",
+    "P-8",
+    "P-10",
+    "P-7"
+  ],
+  "estimatedComplexity": "high",
+  "technicalNotes": [
+    "Check Mapbox GL JS and Geocoding v6 docs via Context7.",
+    "mapbox-gl must be imported dynamically with ssr: false."
+  ]
+}

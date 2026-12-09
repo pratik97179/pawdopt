@@ -1,0 +1,63 @@
+{
+  "id": "TASK-42",
+  "title": "Wire FLOW-4 adopter profile, apply and track end to end",
+  "category": "assembly",
+  "milestone": "M3",
+  "flows": [
+    "FLOW-4"
+  ],
+  "description": "Connect every FLOW-4 slice with real adapters (no mocks or stubs) and smoke-test the whole flow as one journey: new adopter clicks Apply on a pet → profile wizard (3 steps) → apply form with consent → application detail → applications list → withdraw with confirm",
+  "acceptanceCriteria": [
+    "No mock, stub or hard-coded data remains in FLOW-4 routes, components or use cases (grep for \"mock\", \"TODO\", \"fixture\" outside tests)",
+    "The whole journey works in the dev server with seeded data: new adopter clicks Apply on a pet → profile wizard (3 steps) → apply form with consent → application detail → applications list → withdraw with confirm",
+    "Every hand-off in PRD FLOW-4 lands on the right route",
+    "agent-browser walk-through saved as .agent/screenshots/TASK-42-1.png … TASK-42-N.png (one per step, desktop and 390px)",
+    "Full Playwright suite `npm run test:e2e` passes",
+    "`npm run lint && npx tsc --noEmit && npm test` all pass"
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "description": "Audit for leftovers",
+      "details": "Search FLOW-4 files for mocks, placeholder data and unwired handlers; replace each with the real use case through composition/container.ts.",
+      "pass": false
+    },
+    {
+      "step": 2,
+      "description": "Check navigation and hand-offs",
+      "details": "Follow every link, redirect and ?next hand-off named in PRD FLOW-4; fix any that land wrong.",
+      "pass": false
+    },
+    {
+      "step": 3,
+      "description": "Walk the flow with agent-browser",
+      "details": "Run the journey (new adopter clicks Apply on a pet → profile wizard (3 steps) → apply form with consent → application detail → applications list → withdraw with confirm) at 1280px and 390px, console clean, saving a screenshot per step as .agent/screenshots/TASK-42-<n>.png.",
+      "pass": false
+    },
+    {
+      "step": 4,
+      "description": "Check states",
+      "details": "Trigger the loading, empty and error states the PRD lists for this flow and confirm the copy matches PRD §7.7.",
+      "pass": false
+    },
+    {
+      "step": 5,
+      "description": "Run the full suites",
+      "details": "npm run test:e2e, then npm run lint && npx tsc --noEmit && npm test.",
+      "pass": false
+    }
+  ],
+  "dependencies": [
+    "TASK-38",
+    "TASK-40",
+    "TASK-41"
+  ],
+  "prerequisites": [
+    "P-1",
+    "P-3",
+    "P-8",
+    "P-10"
+  ],
+  "estimatedComplexity": "medium",
+  "technicalNotes": []
+}

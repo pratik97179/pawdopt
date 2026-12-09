@@ -1,0 +1,61 @@
+{
+  "id": "TASK-57",
+  "title": "Wire FLOW-7 shelter onboarding and pet listing end to end",
+  "category": "assembly",
+  "milestone": "M4",
+  "flows": [
+    "FLOW-7"
+  ],
+  "description": "Connect every FLOW-7 slice with real adapters (no mocks or stubs) and smoke-test the whole flow as one journey: new shelter user registers a shelter (pending), drafts a pet with photos, sees Publish blocked, operator runs shelter:verify, user publishes, pet appears on Discover for matching criteria",
+  "acceptanceCriteria": [
+    "No mock, stub or hard-coded data remains in FLOW-7 routes, components or use cases (grep for \"mock\", \"TODO\", \"fixture\" outside tests)",
+    "The whole journey works in the dev server with seeded data: new shelter user registers a shelter (pending), drafts a pet with photos, sees Publish blocked, operator runs shelter:verify, user publishes, pet appears on Discover for matching criteria",
+    "Every hand-off in PRD FLOW-7 lands on the right route",
+    "agent-browser walk-through saved as .agent/screenshots/TASK-57-1.png … TASK-57-N.png (one per step, desktop and 390px)",
+    "Full Playwright suite `npm run test:e2e` passes",
+    "`npm run lint && npx tsc --noEmit && npm test` all pass"
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "description": "Audit for leftovers",
+      "details": "Search FLOW-7 files for mocks, placeholder data and unwired handlers; replace each with the real use case through composition/container.ts.",
+      "pass": false
+    },
+    {
+      "step": 2,
+      "description": "Check navigation and hand-offs",
+      "details": "Follow every link, redirect and ?next hand-off named in PRD FLOW-7; fix any that land wrong.",
+      "pass": false
+    },
+    {
+      "step": 3,
+      "description": "Walk the flow with agent-browser",
+      "details": "Run the journey (new shelter user registers a shelter (pending), drafts a pet with photos, sees Publish blocked, operator runs shelter:verify, user publishes, pet appears on Discover for matching criteria) at 1280px and 390px, console clean, saving a screenshot per step as .agent/screenshots/TASK-57-<n>.png.",
+      "pass": false
+    },
+    {
+      "step": 4,
+      "description": "Check states",
+      "details": "Trigger the loading, empty and error states the PRD lists for this flow and confirm the copy matches PRD §7.7.",
+      "pass": false
+    },
+    {
+      "step": 5,
+      "description": "Run the full suites",
+      "details": "npm run test:e2e, then npm run lint && npx tsc --noEmit && npm test.",
+      "pass": false
+    }
+  ],
+  "dependencies": [
+    "TASK-56"
+  ],
+  "prerequisites": [
+    "P-1",
+    "P-3",
+    "P-8",
+    "P-10"
+  ],
+  "estimatedComplexity": "medium",
+  "technicalNotes": []
+}

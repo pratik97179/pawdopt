@@ -1,0 +1,79 @@
+{
+  "id": "TASK-63",
+  "title": "Shelter staff publish and manage visit slots",
+  "category": "feature",
+  "milestone": "M4",
+  "flows": [
+    "FLOW-8",
+    "FLOW-5"
+  ],
+  "description": "FLOW-8 step 4: /shelter/visits weekly list of slots and booked visits; \"Add slots\" Sheet (date range, weekdays, start times, duration 30/45/60, capacity 1–3) runs PublishVisitSlots; unbooked slots can be deleted; emits SlotsPublished.",
+  "acceptanceCriteria": [
+    "PublishVisitSlots generates slots for the chosen days/times, skipping duplicates and past times, max 200 per call",
+    "Preview line before saving: \"This adds 12 visit times.\"",
+    "Week view with previous/next week; booked slots show the adopter name and pet",
+    "DeleteVisitSlot only for slots with booked_count = 0; otherwise the button is absent",
+    "SlotsPublished event emitted with shelterId",
+    "Unit tests cover slot generation (timezone, duplicates, limit)",
+    "New unit tests pass with `npm test`",
+    "Playwright test for /shelter/visits passes with no serious or critical axe violations",
+    "agent-browser smoke: console clean; screenshots .agent/screenshots/TASK-63-1.png and TASK-63-2.png saved and match PRD §7",
+    "`npm run lint && npx tsc --noEmit && npm test` all pass with zero errors"
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "description": "Domain",
+      "details": "domain/visit/generateSlots.ts pure function.",
+      "pass": false
+    },
+    {
+      "step": 2,
+      "description": "Use cases",
+      "details": "PublishVisitSlots, DeleteVisitSlot, ListShelterVisits.",
+      "pass": false
+    },
+    {
+      "step": 3,
+      "description": "UI",
+      "details": "app/(shelter)/shelter/visits/page.tsx + AddSlotsSheet.tsx.",
+      "pass": false
+    },
+    {
+      "step": 4,
+      "description": "Write unit tests",
+      "details": "Vitest tests beside each new domain rule and use case, using in-memory adapters from tests/support/. Cover the happy path and every error code the task introduces.",
+      "pass": false
+    },
+    {
+      "step": 5,
+      "description": "Add a Playwright happy-path test",
+      "details": "Add a test case for this slice to tests/e2e/flow-8-shelter-review.spec.ts (create the file if missing) that exercises /shelter/visits and asserts the visible outcome; include an @axe-core/playwright check with no serious or critical violations. Run `npm run test:e2e`.",
+      "pass": false
+    },
+    {
+      "step": 6,
+      "description": "Smoke test with agent-browser",
+      "details": "Start the dev server, open http://localhost:3000/shelter/visits at 1280px and 390px widths, exercise the change, confirm the console has no errors, save .agent/screenshots/TASK-63-1.png (desktop) and TASK-63-2.png (mobile), and check both against PRD §7 and the locked prototype.",
+      "pass": false
+    },
+    {
+      "step": 7,
+      "description": "Run quality gates",
+      "details": "npm run lint && npx tsc --noEmit && npm test. Fix every error before finishing.",
+      "pass": false
+    }
+  ],
+  "dependencies": [
+    "TASK-51",
+    "TASK-44"
+  ],
+  "prerequisites": [
+    "P-1",
+    "P-3",
+    "P-8",
+    "P-10"
+  ],
+  "estimatedComplexity": "high",
+  "technicalNotes": []
+}

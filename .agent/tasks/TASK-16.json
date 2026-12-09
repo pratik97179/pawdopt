@@ -1,0 +1,64 @@
+{
+  "id": "TASK-16",
+  "title": "Wire FLOW-1 sign-in and role choice end to end",
+  "category": "assembly",
+  "milestone": "M1",
+  "flows": [
+    "FLOW-1"
+  ],
+  "description": "Connect every FLOW-1 slice with real adapters (no mocks or stubs) and smoke-test the whole flow as one journey: guest clicks a gated link → /sign-in?next → magic link → /welcome → choose adopter → back to next → account menu → sign out; repeat choosing shelter → /shelter/register",
+  "acceptanceCriteria": [
+    "No mock, stub or hard-coded data remains in FLOW-1 routes, components or use cases (grep for \"mock\", \"TODO\", \"fixture\" outside tests)",
+    "The whole journey works in the dev server with seeded data: guest clicks a gated link → /sign-in?next → magic link → /welcome → choose adopter → back to next → account menu → sign out; repeat choosing shelter → /shelter/register",
+    "Every hand-off in PRD FLOW-1 lands on the right route",
+    "agent-browser walk-through saved as .agent/screenshots/TASK-16-1.png … TASK-16-N.png (one per step, desktop and 390px)",
+    "Full Playwright suite `npm run test:e2e` passes",
+    "`npm run lint && npx tsc --noEmit && npm test` all pass"
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "description": "Audit for leftovers",
+      "details": "Search FLOW-1 files for mocks, placeholder data and unwired handlers; replace each with the real use case through composition/container.ts.",
+      "pass": false
+    },
+    {
+      "step": 2,
+      "description": "Check navigation and hand-offs",
+      "details": "Follow every link, redirect and ?next hand-off named in PRD FLOW-1; fix any that land wrong.",
+      "pass": false
+    },
+    {
+      "step": 3,
+      "description": "Walk the flow with agent-browser",
+      "details": "Run the journey (guest clicks a gated link → /sign-in?next → magic link → /welcome → choose adopter → back to next → account menu → sign out; repeat choosing shelter → /shelter/register) at 1280px and 390px, console clean, saving a screenshot per step as .agent/screenshots/TASK-16-<n>.png.",
+      "pass": false
+    },
+    {
+      "step": 4,
+      "description": "Check states",
+      "details": "Trigger the loading, empty and error states the PRD lists for this flow and confirm the copy matches PRD §7.7.",
+      "pass": false
+    },
+    {
+      "step": 5,
+      "description": "Run the full suites",
+      "details": "npm run test:e2e, then npm run lint && npx tsc --noEmit && npm test.",
+      "pass": false
+    }
+  ],
+  "dependencies": [
+    "TASK-12",
+    "TASK-13",
+    "TASK-14",
+    "TASK-15"
+  ],
+  "prerequisites": [
+    "P-1",
+    "P-3",
+    "P-8",
+    "P-10"
+  ],
+  "estimatedComplexity": "medium",
+  "technicalNotes": []
+}

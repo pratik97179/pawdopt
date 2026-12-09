@@ -1,0 +1,70 @@
+{
+  "id": "TASK-72",
+  "title": "Every important event creates an in-app notification for the right people",
+  "category": "feature",
+  "milestone": "M5",
+  "flows": [
+    "FLOW-6"
+  ],
+  "description": "FLOW-6 step 5–6: NotificationDispatcher subscribes to domain events on the EventBus and writes notifications rows using the event → recipients table from PRD FLOW-6 step 6. Includes ShortlistedPetUnavailable (from PetAdopted/reserved) and SlotsPublished to adopters waiting on that shelter.",
+  "acceptanceCriteria": [
+    "Dispatcher is registered once in composition/container.ts; use cases stay unaware of notifications",
+    "Recipients per event exactly match PRD FLOW-6 step 6; the actor who caused the event is never notified of their own action",
+    "notifications.payload holds what the UI needs (pet name, application id, link path)",
+    "Handlers run after the transaction commits (events collected in UnitOfWork and published on commit)",
+    "A failing handler logs and does not fail the originating request",
+    "Unit tests cover every event mapping with in-memory repositories",
+    "New unit tests pass with `npm test`",
+    "Smoke check: each event in PRD FLOW-6 step 6 produced notification rows for exactly the listed recipients",
+    "`npm run lint && npx tsc --noEmit && npm test` all pass with zero errors"
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "description": "Events on commit",
+      "details": "UnitOfWork collects events; publish after commit.",
+      "pass": false
+    },
+    {
+      "step": 2,
+      "description": "Dispatcher",
+      "details": "application/use-cases/notifications/NotificationDispatcher.ts with a mapping table per event.",
+      "pass": false
+    },
+    {
+      "step": 3,
+      "description": "Wire",
+      "details": "Register in container; NotificationRepository.",
+      "pass": false
+    },
+    {
+      "step": 4,
+      "description": "Write unit tests",
+      "details": "Vitest tests beside each new domain rule and use case, using in-memory adapters from tests/support/. Cover the happy path and every error code the task introduces.",
+      "pass": false
+    },
+    {
+      "step": 5,
+      "description": "Smoke test outside the browser",
+      "details": "With the dev DB, trigger each event via its use case in a tsx script (submit, status change, book, cancel, message, shortlisted pet adopted, slots published, shelter verified) and query notifications to confirm one row per expected recipient.",
+      "pass": false
+    },
+    {
+      "step": 6,
+      "description": "Run quality gates",
+      "details": "npm run lint && npx tsc --noEmit && npm test. Fix every error before finishing.",
+      "pass": false
+    }
+  ],
+  "dependencies": [
+    "TASK-69"
+  ],
+  "prerequisites": [
+    "P-1",
+    "P-3",
+    "P-8",
+    "P-10"
+  ],
+  "estimatedComplexity": "high",
+  "technicalNotes": []
+}

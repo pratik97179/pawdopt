@@ -1,0 +1,1307 @@
+[
+  {
+    "id": "TASK-1",
+    "title": "Verify prerequisites and sandbox tooling",
+    "category": "setup",
+    "milestone": "M1",
+    "flows": [],
+    "dependencies": [],
+    "specFilePath": ".agent/tasks/TASK-1.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-2",
+    "title": "Prepare repo: src test configs wired to npm scripts, dependencies, layer skeleton with boundary lint, old screens removed",
+    "category": "setup",
+    "milestone": "M1",
+    "flows": [],
+    "dependencies": [
+      "TASK-1"
+    ],
+    "specFilePath": ".agent/tasks/TASK-2.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-3",
+    "title": "Neon client, Drizzle migrations and idempotent seed with test users and pets",
+    "category": "setup",
+    "milestone": "M1",
+    "flows": [],
+    "dependencies": [
+      "TASK-2"
+    ],
+    "specFilePath": ".agent/tasks/TASK-3.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-4",
+    "title": "Design tokens v2 build and globals; /dev/design-system shows every token",
+    "category": "feature",
+    "milestone": "M1",
+    "flows": [
+      "FLOW-2",
+      "FLOW-3"
+    ],
+    "dependencies": [
+      "TASK-2"
+    ],
+    "specFilePath": ".agent/tasks/TASK-4.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-5",
+    "title": "Own line icon set rendered in the design-system gallery",
+    "category": "feature",
+    "milestone": "M1",
+    "flows": [
+      "FLOW-2",
+      "FLOW-3"
+    ],
+    "dependencies": [
+      "TASK-4"
+    ],
+    "specFilePath": ".agent/tasks/TASK-5.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-6",
+    "title": "Button, IconButton, RoundAction, Pill and Avatar primitives with all states",
+    "category": "feature",
+    "milestone": "M1",
+    "flows": [
+      "FLOW-2",
+      "FLOW-3"
+    ],
+    "dependencies": [
+      "TASK-5"
+    ],
+    "specFilePath": ".agent/tasks/TASK-6.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-7",
+    "title": "Form primitives: text fields, selects, sentence slot, checkbox, switch, radio tiles, segmented control",
+    "category": "feature",
+    "milestone": "M1",
+    "flows": [
+      "FLOW-2",
+      "FLOW-3"
+    ],
+    "dependencies": [
+      "TASK-6"
+    ],
+    "specFilePath": ".agent/tasks/TASK-7.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-8",
+    "title": "Feedback and overlay primitives: Meter, Spinner, Skeleton, Toast, ConfirmDialog, Sheet, EmptyState",
+    "category": "feature",
+    "milestone": "M1",
+    "flows": [
+      "FLOW-2",
+      "FLOW-3"
+    ],
+    "dependencies": [
+      "TASK-6"
+    ],
+    "specFilePath": ".agent/tasks/TASK-8.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-9",
+    "title": "Layout shell: TopNav, TabBar, PageGrid, StickyPanel, MobileActionBar, Breadcrumbs, and 404/500 pages",
+    "category": "feature",
+    "milestone": "M1",
+    "flows": [
+      "FLOW-2",
+      "FLOW-3"
+    ],
+    "dependencies": [
+      "TASK-7",
+      "TASK-8"
+    ],
+    "specFilePath": ".agent/tasks/TASK-9.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-10",
+    "title": "Mailer port with Resend, console and capture drivers plus test mail reader",
+    "category": "integration",
+    "milestone": "M1",
+    "flows": [
+      "FLOW-1",
+      "FLOW-6"
+    ],
+    "dependencies": [
+      "TASK-3"
+    ],
+    "specFilePath": ".agent/tasks/TASK-10.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-11",
+    "title": "Guest can sign in with an emailed magic link",
+    "category": "feature",
+    "milestone": "M1",
+    "flows": [
+      "FLOW-1"
+    ],
+    "dependencies": [
+      "TASK-9",
+      "TASK-10"
+    ],
+    "specFilePath": ".agent/tasks/TASK-11.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-12",
+    "title": "Guest can sign in with Google",
+    "category": "integration",
+    "milestone": "M1",
+    "flows": [
+      "FLOW-1"
+    ],
+    "dependencies": [
+      "TASK-11"
+    ],
+    "specFilePath": ".agent/tasks/TASK-12.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-13",
+    "title": "New user chooses adopter or shelter role on /welcome; routes are guarded by role",
+    "category": "feature",
+    "milestone": "M1",
+    "flows": [
+      "FLOW-1"
+    ],
+    "dependencies": [
+      "TASK-11"
+    ],
+    "specFilePath": ".agent/tasks/TASK-13.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-14",
+    "title": "Signed-in user sees an account menu and can sign out",
+    "category": "feature",
+    "milestone": "M1",
+    "flows": [
+      "FLOW-1",
+      "FLOW-10"
+    ],
+    "dependencies": [
+      "TASK-13"
+    ],
+    "specFilePath": ".agent/tasks/TASK-14.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-15",
+    "title": "Magic-link requests are rate limited to 5 per email per hour",
+    "category": "security",
+    "milestone": "M1",
+    "flows": [
+      "FLOW-1"
+    ],
+    "dependencies": [
+      "TASK-11"
+    ],
+    "specFilePath": ".agent/tasks/TASK-15.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-16",
+    "title": "Wire FLOW-1 sign-in and role choice end to end",
+    "category": "assembly",
+    "milestone": "M1",
+    "flows": [
+      "FLOW-1"
+    ],
+    "dependencies": [
+      "TASK-12",
+      "TASK-13",
+      "TASK-14",
+      "TASK-15"
+    ],
+    "specFilePath": ".agent/tasks/TASK-16.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-17",
+    "title": "FLOW-1 e2e: magic-link sign-in + expired link",
+    "category": "e2e",
+    "milestone": "M1",
+    "flows": [
+      "FLOW-1"
+    ],
+    "dependencies": [
+      "TASK-16"
+    ],
+    "specFilePath": ".agent/tasks/TASK-17.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-18",
+    "title": "Guest sees how many pets fit the default home description on Discover",
+    "category": "feature",
+    "milestone": "M2",
+    "flows": [
+      "FLOW-2"
+    ],
+    "dependencies": [
+      "TASK-17"
+    ],
+    "specFilePath": ".agent/tasks/TASK-18.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-19",
+    "title": "Changing the sentence filter updates the match count, and the choice is remembered",
+    "category": "feature",
+    "milestone": "M2",
+    "flows": [
+      "FLOW-2"
+    ],
+    "dependencies": [
+      "TASK-18"
+    ],
+    "specFilePath": ".agent/tasks/TASK-19.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-20",
+    "title": "Adopter can pick their area so matches use distance from that locality",
+    "category": "feature",
+    "milestone": "M2",
+    "flows": [
+      "FLOW-2"
+    ],
+    "dependencies": [
+      "TASK-19"
+    ],
+    "specFilePath": ".agent/tasks/TASK-20.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-21",
+    "title": "Discover shows a stacked match deck of the best-fitting pets with reasons",
+    "category": "feature",
+    "milestone": "M2",
+    "flows": [
+      "FLOW-2"
+    ],
+    "dependencies": [
+      "TASK-19"
+    ],
+    "specFilePath": ".agent/tasks/TASK-21.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-22",
+    "title": "Adopter can pass on a pet in the deck by button, keyboard or swipe, with zero and exhausted states",
+    "category": "feature",
+    "milestone": "M2",
+    "flows": [
+      "FLOW-2"
+    ],
+    "dependencies": [
+      "TASK-21"
+    ],
+    "specFilePath": ".agent/tasks/TASK-22.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-23",
+    "title": "Discover lists more good fits below the deck",
+    "category": "feature",
+    "milestone": "M2",
+    "flows": [
+      "FLOW-2"
+    ],
+    "dependencies": [
+      "TASK-21"
+    ],
+    "specFilePath": ".agent/tasks/TASK-23.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-24",
+    "title": "Visitor can browse every pet on /pets with filters kept in the URL",
+    "category": "feature",
+    "milestone": "M2",
+    "flows": [
+      "FLOW-2"
+    ],
+    "dependencies": [
+      "TASK-18"
+    ],
+    "specFilePath": ".agent/tasks/TASK-24.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-25",
+    "title": "Visitor can sort /pets and load more results",
+    "category": "feature",
+    "milestone": "M2",
+    "flows": [
+      "FLOW-2"
+    ],
+    "dependencies": [
+      "TASK-24"
+    ],
+    "specFilePath": ".agent/tasks/TASK-25.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-26",
+    "title": "Wire FLOW-2 Discover and browse end to end",
+    "category": "assembly",
+    "milestone": "M2",
+    "flows": [
+      "FLOW-2"
+    ],
+    "dependencies": [
+      "TASK-20",
+      "TASK-22",
+      "TASK-23",
+      "TASK-25"
+    ],
+    "specFilePath": ".agent/tasks/TASK-26.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-27",
+    "title": "FLOW-2 e2e: criteria change updates deck + zero-match loosen",
+    "category": "e2e",
+    "milestone": "M2",
+    "flows": [
+      "FLOW-2"
+    ],
+    "dependencies": [
+      "TASK-26"
+    ],
+    "specFilePath": ".agent/tasks/TASK-27.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-28",
+    "title": "Visitor sees a pet profile with photo gallery and lightbox",
+    "category": "feature",
+    "milestone": "M2",
+    "flows": [
+      "FLOW-3"
+    ],
+    "dependencies": [
+      "TASK-18"
+    ],
+    "specFilePath": ".agent/tasks/TASK-28.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-29",
+    "title": "Pet profile explains fit, story, needs and shelter, with the apply panel",
+    "category": "feature",
+    "milestone": "M2",
+    "flows": [
+      "FLOW-3"
+    ],
+    "dependencies": [
+      "TASK-28"
+    ],
+    "specFilePath": ".agent/tasks/TASK-29.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-30",
+    "title": "Adopter can shortlist a pet and sees the shortlist dock; guests are sent to sign in and come back",
+    "category": "feature",
+    "milestone": "M2",
+    "flows": [
+      "FLOW-3",
+      "FLOW-2"
+    ],
+    "dependencies": [
+      "TASK-22",
+      "TASK-29",
+      "TASK-13"
+    ],
+    "specFilePath": ".agent/tasks/TASK-30.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-31",
+    "title": "Adopter can review and remove shortlisted pets with undo",
+    "category": "feature",
+    "milestone": "M2",
+    "flows": [
+      "FLOW-3"
+    ],
+    "dependencies": [
+      "TASK-30"
+    ],
+    "specFilePath": ".agent/tasks/TASK-31.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-32",
+    "title": "Adopter can compare two to four shortlisted pets side by side",
+    "category": "feature",
+    "milestone": "M2",
+    "flows": [
+      "FLOW-3"
+    ],
+    "dependencies": [
+      "TASK-31"
+    ],
+    "specFilePath": ".agent/tasks/TASK-32.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-33",
+    "title": "Wire FLOW-3 pet profile, shortlist and compare end to end",
+    "category": "assembly",
+    "milestone": "M2",
+    "flows": [
+      "FLOW-3"
+    ],
+    "dependencies": [
+      "TASK-32"
+    ],
+    "specFilePath": ".agent/tasks/TASK-33.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-34",
+    "title": "FLOW-3 e2e: shortlist and compare + compare needs two",
+    "category": "e2e",
+    "milestone": "M2",
+    "flows": [
+      "FLOW-3"
+    ],
+    "dependencies": [
+      "TASK-33"
+    ],
+    "specFilePath": ".agent/tasks/TASK-34.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-35",
+    "title": "Adopter fills in the Home step of their adopter profile and can resume later",
+    "category": "feature",
+    "milestone": "M3",
+    "flows": [
+      "FLOW-4"
+    ],
+    "dependencies": [
+      "TASK-17"
+    ],
+    "specFilePath": ".agent/tasks/TASK-35.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-36",
+    "title": "Adopter completes the Household and Routine steps, finishing the profile",
+    "category": "feature",
+    "milestone": "M3",
+    "flows": [
+      "FLOW-4"
+    ],
+    "dependencies": [
+      "TASK-35"
+    ],
+    "specFilePath": ".agent/tasks/TASK-36.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-37",
+    "title": "Adopter applies for a pet in about a minute",
+    "category": "feature",
+    "milestone": "M3",
+    "flows": [
+      "FLOW-4"
+    ],
+    "dependencies": [
+      "TASK-36",
+      "TASK-29"
+    ],
+    "specFilePath": ".agent/tasks/TASK-37.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-38",
+    "title": "Visitor can read placeholder Terms, Privacy and Adoption agreement pages",
+    "category": "feature",
+    "milestone": "M3",
+    "flows": [
+      "FLOW-4"
+    ],
+    "dependencies": [
+      "TASK-9"
+    ],
+    "specFilePath": ".agent/tasks/TASK-38.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-39",
+    "title": "Adopter tracks an application and can withdraw it",
+    "category": "feature",
+    "milestone": "M3",
+    "flows": [
+      "FLOW-4"
+    ],
+    "dependencies": [
+      "TASK-37"
+    ],
+    "specFilePath": ".agent/tasks/TASK-39.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-40",
+    "title": "Adopter sees all their applications with status at a glance",
+    "category": "feature",
+    "milestone": "M3",
+    "flows": [
+      "FLOW-4"
+    ],
+    "dependencies": [
+      "TASK-39"
+    ],
+    "specFilePath": ".agent/tasks/TASK-40.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-41",
+    "title": "Application limits hold under double submits and abuse",
+    "category": "security",
+    "milestone": "M3",
+    "flows": [
+      "FLOW-4"
+    ],
+    "dependencies": [
+      "TASK-37",
+      "TASK-15"
+    ],
+    "specFilePath": ".agent/tasks/TASK-41.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-42",
+    "title": "Wire FLOW-4 adopter profile, apply and track end to end",
+    "category": "assembly",
+    "milestone": "M3",
+    "flows": [
+      "FLOW-4"
+    ],
+    "dependencies": [
+      "TASK-38",
+      "TASK-40",
+      "TASK-41"
+    ],
+    "specFilePath": ".agent/tasks/TASK-42.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-43",
+    "title": "FLOW-4 e2e: profile then apply + duplicate application",
+    "category": "e2e",
+    "milestone": "M3",
+    "flows": [
+      "FLOW-4"
+    ],
+    "dependencies": [
+      "TASK-42"
+    ],
+    "specFilePath": ".agent/tasks/TASK-43.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-44",
+    "title": "Adopter sees the shelter's open visit times once their application is in review",
+    "category": "feature",
+    "milestone": "M3",
+    "flows": [
+      "FLOW-5"
+    ],
+    "dependencies": [
+      "TASK-39"
+    ],
+    "specFilePath": ".agent/tasks/TASK-44.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-45",
+    "title": "Adopter books a visit slot without ever overbooking it",
+    "category": "feature",
+    "milestone": "M3",
+    "flows": [
+      "FLOW-5"
+    ],
+    "dependencies": [
+      "TASK-44"
+    ],
+    "specFilePath": ".agent/tasks/TASK-45.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-46",
+    "title": "Adopter can add a visit to their calendar, reschedule or cancel it",
+    "category": "feature",
+    "milestone": "M3",
+    "flows": [
+      "FLOW-5"
+    ],
+    "dependencies": [
+      "TASK-45"
+    ],
+    "specFilePath": ".agent/tasks/TASK-46.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-47",
+    "title": "Wire FLOW-5 visit booking end to end",
+    "category": "assembly",
+    "milestone": "M3",
+    "flows": [
+      "FLOW-5"
+    ],
+    "dependencies": [
+      "TASK-46"
+    ],
+    "specFilePath": ".agent/tasks/TASK-47.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-48",
+    "title": "FLOW-5 e2e: book a visit + slot taken",
+    "category": "e2e",
+    "milestone": "M3",
+    "flows": [
+      "FLOW-5"
+    ],
+    "dependencies": [
+      "TASK-47"
+    ],
+    "specFilePath": ".agent/tasks/TASK-48.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-49",
+    "title": "Shelter staff register their shelter, which starts as pending",
+    "category": "feature",
+    "milestone": "M4",
+    "flows": [
+      "FLOW-7"
+    ],
+    "dependencies": [
+      "TASK-17"
+    ],
+    "specFilePath": ".agent/tasks/TASK-49.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-50",
+    "title": "Operator verifies a pending shelter with npm run shelter:verify",
+    "category": "feature",
+    "milestone": "M4",
+    "flows": [
+      "FLOW-7"
+    ],
+    "dependencies": [
+      "TASK-49"
+    ],
+    "specFilePath": ".agent/tasks/TASK-50.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-51",
+    "title": "Shelter staff get a shelter workspace that reflects pending or verified status",
+    "category": "feature",
+    "milestone": "M4",
+    "flows": [
+      "FLOW-7",
+      "FLOW-8"
+    ],
+    "dependencies": [
+      "TASK-49"
+    ],
+    "specFilePath": ".agent/tasks/TASK-51.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-52",
+    "title": "Shelter staff see all their pets with status and can filter them",
+    "category": "feature",
+    "milestone": "M4",
+    "flows": [
+      "FLOW-7"
+    ],
+    "dependencies": [
+      "TASK-51"
+    ],
+    "specFilePath": ".agent/tasks/TASK-52.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-53",
+    "title": "Shelter staff create a pet listing as a draft with all details",
+    "category": "feature",
+    "milestone": "M4",
+    "flows": [
+      "FLOW-7"
+    ],
+    "dependencies": [
+      "TASK-52"
+    ],
+    "specFilePath": ".agent/tasks/TASK-53.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-54",
+    "title": "Shelter staff upload, order and remove pet photos",
+    "category": "feature",
+    "milestone": "M4",
+    "flows": [
+      "FLOW-7"
+    ],
+    "dependencies": [
+      "TASK-53"
+    ],
+    "specFilePath": ".agent/tasks/TASK-54.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-55",
+    "title": "Shelter staff publish, unpublish, reserve or archive a pet",
+    "category": "feature",
+    "milestone": "M4",
+    "flows": [
+      "FLOW-7"
+    ],
+    "dependencies": [
+      "TASK-54",
+      "TASK-50"
+    ],
+    "specFilePath": ".agent/tasks/TASK-55.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-56",
+    "title": "Shelter staff edit a pet listing without losing unsaved changes",
+    "category": "feature",
+    "milestone": "M4",
+    "flows": [
+      "FLOW-7"
+    ],
+    "dependencies": [
+      "TASK-55"
+    ],
+    "specFilePath": ".agent/tasks/TASK-56.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-57",
+    "title": "Wire FLOW-7 shelter onboarding and pet listing end to end",
+    "category": "assembly",
+    "milestone": "M4",
+    "flows": [
+      "FLOW-7"
+    ],
+    "dependencies": [
+      "TASK-56"
+    ],
+    "specFilePath": ".agent/tasks/TASK-57.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-58",
+    "title": "FLOW-7 e2e: register to published pet + pending cannot publish",
+    "category": "e2e",
+    "milestone": "M4",
+    "flows": [
+      "FLOW-7"
+    ],
+    "dependencies": [
+      "TASK-57"
+    ],
+    "specFilePath": ".agent/tasks/TASK-58.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-59",
+    "title": "Shelter dashboard shows what needs attention today",
+    "category": "feature",
+    "milestone": "M4",
+    "flows": [
+      "FLOW-8"
+    ],
+    "dependencies": [
+      "TASK-51",
+      "TASK-37"
+    ],
+    "specFilePath": ".agent/tasks/TASK-59.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-60",
+    "title": "Shelter staff see applications in a status pipeline",
+    "category": "feature",
+    "milestone": "M4",
+    "flows": [
+      "FLOW-8"
+    ],
+    "dependencies": [
+      "TASK-59"
+    ],
+    "specFilePath": ".agent/tasks/TASK-60.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-61",
+    "title": "Shelter staff review an application with a fit check against the pet",
+    "category": "feature",
+    "milestone": "M4",
+    "flows": [
+      "FLOW-8"
+    ],
+    "dependencies": [
+      "TASK-60"
+    ],
+    "specFilePath": ".agent/tasks/TASK-61.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-62",
+    "title": "Shelter staff move an application through review, approval or decline",
+    "category": "feature",
+    "milestone": "M4",
+    "flows": [
+      "FLOW-8"
+    ],
+    "dependencies": [
+      "TASK-61"
+    ],
+    "specFilePath": ".agent/tasks/TASK-62.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-63",
+    "title": "Shelter staff publish and manage visit slots",
+    "category": "feature",
+    "milestone": "M4",
+    "flows": [
+      "FLOW-8",
+      "FLOW-5"
+    ],
+    "dependencies": [
+      "TASK-51",
+      "TASK-44"
+    ],
+    "specFilePath": ".agent/tasks/TASK-63.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-64",
+    "title": "Shelter staff record whether a visit happened",
+    "category": "feature",
+    "milestone": "M4",
+    "flows": [
+      "FLOW-8",
+      "FLOW-5"
+    ],
+    "dependencies": [
+      "TASK-63",
+      "TASK-62"
+    ],
+    "specFilePath": ".agent/tasks/TASK-64.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-65",
+    "title": "Shelter staff mark a pet adopted, closing the other applications",
+    "category": "feature",
+    "milestone": "M4",
+    "flows": [
+      "FLOW-8"
+    ],
+    "dependencies": [
+      "TASK-62"
+    ],
+    "specFilePath": ".agent/tasks/TASK-65.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-66",
+    "title": "Ownership rules block access across shelters and adopters",
+    "category": "security",
+    "milestone": "M4",
+    "flows": [
+      "FLOW-8",
+      "FLOW-4",
+      "FLOW-7"
+    ],
+    "dependencies": [
+      "TASK-65",
+      "TASK-56"
+    ],
+    "specFilePath": ".agent/tasks/TASK-66.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-67",
+    "title": "Wire FLOW-8 application review, visits and adoption end to end",
+    "category": "assembly",
+    "milestone": "M4",
+    "flows": [
+      "FLOW-8"
+    ],
+    "dependencies": [
+      "TASK-64",
+      "TASK-66"
+    ],
+    "specFilePath": ".agent/tasks/TASK-67.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-68",
+    "title": "FLOW-8 e2e: review to adopted + illegal transition",
+    "category": "e2e",
+    "milestone": "M4",
+    "flows": [
+      "FLOW-8"
+    ],
+    "dependencies": [
+      "TASK-67"
+    ],
+    "specFilePath": ".agent/tasks/TASK-68.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-69",
+    "title": "Adopter and shelter staff exchange messages on an application",
+    "category": "feature",
+    "milestone": "M5",
+    "flows": [
+      "FLOW-6"
+    ],
+    "dependencies": [
+      "TASK-68",
+      "TASK-43"
+    ],
+    "specFilePath": ".agent/tasks/TASK-69.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-70",
+    "title": "New messages appear within about 10 seconds and show when they were seen",
+    "category": "feature",
+    "milestone": "M5",
+    "flows": [
+      "FLOW-6"
+    ],
+    "dependencies": [
+      "TASK-69"
+    ],
+    "specFilePath": ".agent/tasks/TASK-70.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-71",
+    "title": "Adopters and shelter staff see their conversations with unread counts",
+    "category": "feature",
+    "milestone": "M5",
+    "flows": [
+      "FLOW-6"
+    ],
+    "dependencies": [
+      "TASK-70"
+    ],
+    "specFilePath": ".agent/tasks/TASK-71.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-72",
+    "title": "Every important event creates an in-app notification for the right people",
+    "category": "feature",
+    "milestone": "M5",
+    "flows": [
+      "FLOW-6"
+    ],
+    "dependencies": [
+      "TASK-69"
+    ],
+    "specFilePath": ".agent/tasks/TASK-72.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-73",
+    "title": "Users see a notification bell and a notifications page",
+    "category": "feature",
+    "milestone": "M5",
+    "flows": [
+      "FLOW-6"
+    ],
+    "dependencies": [
+      "TASK-72"
+    ],
+    "specFilePath": ".agent/tasks/TASK-73.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-74",
+    "title": "Notifications are also sent by email, without flooding inboxes",
+    "category": "integration",
+    "milestone": "M5",
+    "flows": [
+      "FLOW-6"
+    ],
+    "dependencies": [
+      "TASK-72",
+      "TASK-10"
+    ],
+    "specFilePath": ".agent/tasks/TASK-74.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-75",
+    "title": "Message sending is rate limited",
+    "category": "security",
+    "milestone": "M5",
+    "flows": [
+      "FLOW-6"
+    ],
+    "dependencies": [
+      "TASK-69",
+      "TASK-15"
+    ],
+    "specFilePath": ".agent/tasks/TASK-75.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-76",
+    "title": "Wire FLOW-6 messages and notifications end to end",
+    "category": "assembly",
+    "milestone": "M5",
+    "flows": [
+      "FLOW-6"
+    ],
+    "dependencies": [
+      "TASK-71",
+      "TASK-73",
+      "TASK-74",
+      "TASK-75"
+    ],
+    "specFilePath": ".agent/tasks/TASK-76.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-77",
+    "title": "FLOW-6 e2e: two-party round trip + send failure retry",
+    "category": "e2e",
+    "milestone": "M5",
+    "flows": [
+      "FLOW-6"
+    ],
+    "dependencies": [
+      "TASK-76"
+    ],
+    "specFilePath": ".agent/tasks/TASK-77.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-78",
+    "title": "Visitor can browse verified shelters sorted by distance",
+    "category": "feature",
+    "milestone": "M6",
+    "flows": [
+      "FLOW-9"
+    ],
+    "dependencies": [
+      "TASK-77"
+    ],
+    "specFilePath": ".agent/tasks/TASK-78.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-79",
+    "title": "Visitor can find shelters on a map",
+    "category": "integration",
+    "milestone": "M6",
+    "flows": [
+      "FLOW-9"
+    ],
+    "dependencies": [
+      "TASK-78"
+    ],
+    "specFilePath": ".agent/tasks/TASK-79.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-80",
+    "title": "Visitor can view a shelter page with its available pets",
+    "category": "feature",
+    "milestone": "M6",
+    "flows": [
+      "FLOW-9"
+    ],
+    "dependencies": [
+      "TASK-78"
+    ],
+    "specFilePath": ".agent/tasks/TASK-80.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-81",
+    "title": "Wire FLOW-9 shelters directory and map end to end",
+    "category": "assembly",
+    "milestone": "M6",
+    "flows": [
+      "FLOW-9"
+    ],
+    "dependencies": [
+      "TASK-79",
+      "TASK-80"
+    ],
+    "specFilePath": ".agent/tasks/TASK-81.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-82",
+    "title": "FLOW-9 e2e: list to shelter page + map fallback",
+    "category": "e2e",
+    "milestone": "M6",
+    "flows": [
+      "FLOW-9"
+    ],
+    "dependencies": [
+      "TASK-81"
+    ],
+    "specFilePath": ".agent/tasks/TASK-82.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-83",
+    "title": "User can update their name, photo and area in Settings",
+    "category": "feature",
+    "milestone": "M6",
+    "flows": [
+      "FLOW-10"
+    ],
+    "dependencies": [
+      "TASK-77"
+    ],
+    "specFilePath": ".agent/tasks/TASK-83.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-84",
+    "title": "User chooses which notifications also come by email",
+    "category": "feature",
+    "milestone": "M6",
+    "flows": [
+      "FLOW-10",
+      "FLOW-6"
+    ],
+    "dependencies": [
+      "TASK-83",
+      "TASK-74"
+    ],
+    "specFilePath": ".agent/tasks/TASK-84.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-85",
+    "title": "User can delete their account, with applications anonymised",
+    "category": "feature",
+    "milestone": "M6",
+    "flows": [
+      "FLOW-10"
+    ],
+    "dependencies": [
+      "TASK-83"
+    ],
+    "specFilePath": ".agent/tasks/TASK-85.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-86",
+    "title": "Security headers protect every page",
+    "category": "security",
+    "milestone": "M6",
+    "flows": [
+      "FLOW-10",
+      "FLOW-9"
+    ],
+    "dependencies": [
+      "TASK-79"
+    ],
+    "specFilePath": ".agent/tasks/TASK-86.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-87",
+    "title": "Wire FLOW-10 account settings end to end",
+    "category": "assembly",
+    "milestone": "M6",
+    "flows": [
+      "FLOW-10"
+    ],
+    "dependencies": [
+      "TASK-84",
+      "TASK-85",
+      "TASK-86"
+    ],
+    "specFilePath": ".agent/tasks/TASK-87.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-88",
+    "title": "FLOW-10 e2e: email preference respected + delete needs confirmation",
+    "category": "e2e",
+    "milestone": "M6",
+    "flows": [
+      "FLOW-10"
+    ],
+    "dependencies": [
+      "TASK-87"
+    ],
+    "specFilePath": ".agent/tasks/TASK-88.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-89",
+    "title": "Document the design system and local setup",
+    "category": "docs",
+    "milestone": "M6",
+    "flows": [],
+    "dependencies": [
+      "TASK-88"
+    ],
+    "specFilePath": ".agent/tasks/TASK-89.json",
+    "passes": false
+  },
+  {
+    "id": "TASK-90",
+    "title": "Full app walkthrough across every flow on desktop and mobile",
+    "category": "e2e",
+    "milestone": "M6",
+    "flows": [
+      "FLOW-1",
+      "FLOW-2",
+      "FLOW-3",
+      "FLOW-4",
+      "FLOW-5",
+      "FLOW-6",
+      "FLOW-7",
+      "FLOW-8",
+      "FLOW-9",
+      "FLOW-10"
+    ],
+    "dependencies": [
+      "TASK-89"
+    ],
+    "specFilePath": ".agent/tasks/TASK-90.json",
+    "passes": false
+  }
+]

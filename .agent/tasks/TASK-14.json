@@ -1,0 +1,74 @@
+{
+  "id": "TASK-14",
+  "title": "Signed-in user sees an account menu and can sign out",
+  "category": "feature",
+  "milestone": "M1",
+  "flows": [
+    "FLOW-1",
+    "FLOW-10"
+  ],
+  "description": "FLOW-1 step 5: TopNav shows the avatar menu when signed in (name, Settings, Sign out); TabBar \"Profile\" opens the same options on compact screens.",
+  "acceptanceCriteria": [
+    "Signed in, TopNav replaces \"Sign in\" with an Avatar button that opens a menu (role=\"menu\") with the user name, \"Settings\" and \"Sign out\"",
+    "Menu supports Esc, arrow keys and click-outside; focus returns to the avatar",
+    "\"Sign out\" ends the session (sessions row deleted) and lands on /",
+    "Shelter staff see \"Shelter dashboard\" in the menu",
+    "On compact screens TabBar \"Profile\" opens /settings (placeholder until TASK-83) which shows \"Sign out\"",
+    "New unit tests pass with `npm test`",
+    "Playwright test for / passes with no serious or critical axe violations",
+    "agent-browser smoke: console clean; screenshots .agent/screenshots/TASK-14-1.png and TASK-14-2.png saved and match PRD §7",
+    "`npm run lint && npx tsc --noEmit && npm test` all pass with zero errors"
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "description": "Account menu",
+      "details": "ui/features/auth/AccountMenu.tsx with menu button pattern.",
+      "pass": false
+    },
+    {
+      "step": 2,
+      "description": "Sign out action",
+      "details": "Server action calling signOut({ redirectTo: \"/\" }).",
+      "pass": false
+    },
+    {
+      "step": 3,
+      "description": "Nav integration",
+      "details": "TopNav reads actor on the server and renders AccountMenu or the Sign in button.",
+      "pass": false
+    },
+    {
+      "step": 4,
+      "description": "Write unit tests",
+      "details": "Vitest tests beside each new domain rule and use case, using in-memory adapters from tests/support/. Cover the happy path and every error code the task introduces.",
+      "pass": false
+    },
+    {
+      "step": 5,
+      "description": "Add a Playwright happy-path test",
+      "details": "Add a test case for this slice to tests/e2e/flow-1-sign-in.spec.ts (create the file if missing) that exercises / and asserts the visible outcome; include an @axe-core/playwright check with no serious or critical violations. Run `npm run test:e2e`.",
+      "pass": false
+    },
+    {
+      "step": 6,
+      "description": "Smoke test with agent-browser",
+      "details": "Start the dev server, open http://localhost:3000/ at 1280px and 390px widths, exercise the change, confirm the console has no errors, save .agent/screenshots/TASK-14-1.png (desktop) and TASK-14-2.png (mobile), and check both against PRD §7 and the locked prototype.",
+      "pass": false
+    },
+    {
+      "step": 7,
+      "description": "Run quality gates",
+      "details": "npm run lint && npx tsc --noEmit && npm test. Fix every error before finishing.",
+      "pass": false
+    }
+  ],
+  "dependencies": [
+    "TASK-13"
+  ],
+  "prerequisites": [
+    "P-8"
+  ],
+  "estimatedComplexity": "low",
+  "technicalNotes": []
+}

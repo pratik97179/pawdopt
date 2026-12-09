@@ -1,0 +1,92 @@
+{
+  "id": "TASK-2",
+  "title": "Prepare repo: src test configs wired to npm scripts, dependencies, layer skeleton with boundary lint, old screens removed",
+  "category": "setup",
+  "milestone": "M1",
+  "flows": [],
+  "description": "Prepare the codebase for the PRD architecture (§4.1–4.3) using the Next.js src/ layout: code and the test configs stay in src/, commands run from the folder holding package.json. Fix src/vitest.config.ts and src/playwright.config.ts and expose them through npm scripts, install the stack and test tooling, create the layer folders with ESLint boundary rules, generate AUTH_SECRET, and remove superseded screens and design files so a blank app shell renders at /.",
+  "acceptanceCriteria": [
+    "src/vitest.config.ts and src/playwright.config.ts stay in src/ and are used through npm scripts: \"test\": \"vitest run --config src/vitest.config.ts\", \"test:e2e\": \"playwright test --config src/playwright.config.ts\"",
+    "Dependencies installed: drizzle-orm, drizzle-kit, @neondatabase/serverless, ws, next-auth@5, @auth/drizzle-adapter, zod, resend, sharp, mapbox-gl; dev: vitest, @vitejs/plugin-react, @testing-library/react, @testing-library/jest-dom, jsdom, @playwright/test, @axe-core/playwright, prettier",
+    "src/playwright.config.ts defines desktop (1280×800) and mobile (390×844) projects, baseURL http://localhost:3000, webServer `npm run dev` (cwd: repo root, the folder holding package.json), testDir ../tests/e2e",
+    "Folders src/domain, src/application, src/infrastructure, src/composition, src/ui/design-system, src/ui/features exist, each with a short README.md stating its import rule",
+    "ESLint no-restricted-imports enforces PRD §6.3; a deliberate violation file makes `npm run lint` fail, and removing it makes lint pass",
+    "tsconfig path alias @/* → src/*; TypeScript strict mode on",
+    "AUTH_SECRET in .env.local is a real generated value (via `npx auth secret`), never printed",
+    "Old routes, components, src/data/pets.ts, design/system/, design/prototype/ and DESIGN.md are deleted; design/directions/ is kept",
+    "GET / renders a blank shell page (no old content) with a clean console",
+    "package.json scripts: dev, build, start, lint, typecheck, test, test:e2e, tokens, db:generate, db:migrate, db:seed, shelter:verify",
+    "Sample tests pass: one Vitest unit test and one Playwright test that loads /"
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "description": "Fix the src test configs",
+      "details": "Keep src/vitest.config.ts: set root to the repo root (path.resolve(__dirname, \"..\")), alias @ → ./src, include src/**/*.test.{ts,tsx}, environment jsdom for .tsx, setupFiles tests/support/setup.ts. Keep src/playwright.config.ts with testDir ../tests/e2e. Add package.json scripts test and test:e2e pointing at them.",
+      "pass": false
+    },
+    {
+      "step": 2,
+      "description": "Install dependencies",
+      "details": "npm i the runtime packages and npm i -D the dev packages listed in the acceptance criteria; run `npx playwright install chromium`.",
+      "pass": false
+    },
+    {
+      "step": 3,
+      "description": "Configure Playwright",
+      "details": "In src/playwright.config.ts: desktop + mobile projects, webServer { command: \"npm run dev\", cwd: path.resolve(__dirname, \"..\"), url: \"http://localhost:3000\", reuseExistingServer: true, env: { MAIL_DRIVER: \"capture\" } }.",
+      "pass": false
+    },
+    {
+      "step": 4,
+      "description": "Create layer skeleton",
+      "details": "Create the folders from PRD §4.2 with README.md files; add src/domain/shared/Result.ts and DomainError.ts per PRD §5.2 with unit tests.",
+      "pass": false
+    },
+    {
+      "step": 5,
+      "description": "Add boundary lint",
+      "details": "In eslint.config.mjs add per-folder no-restricted-imports overrides from PRD §6.3; verify with a throwaway violating file, then delete it.",
+      "pass": false
+    },
+    {
+      "step": 6,
+      "description": "Generate AUTH_SECRET",
+      "details": "Run `npx auth secret` (writes to .env.local) or generate 32 random bytes base64 with Node and write it without echoing.",
+      "pass": false
+    },
+    {
+      "step": 7,
+      "description": "Remove superseded files",
+      "details": "Delete old app routes and components, src/data/pets.ts, design/system/, design/prototype/, DESIGN.md, old token script if replaced later; keep design/directions/. Replace src/app/page.tsx with a minimal shell and layout.tsx with a bare html/body.",
+      "pass": false
+    },
+    {
+      "step": 8,
+      "description": "Add scripts and sample tests",
+      "details": "Add the package.json scripts; write src/domain/shared/Result.test.ts and tests/e2e/smoke.spec.ts (loads /, expects status 200).",
+      "pass": false
+    },
+    {
+      "step": 9,
+      "description": "Verify",
+      "details": "npm run lint && npx tsc --noEmit && npm test && npm run test:e2e; agent-browser open / and save .agent/screenshots/TASK-2-1.png.",
+      "pass": false
+    }
+  ],
+  "dependencies": [
+    "TASK-1"
+  ],
+  "prerequisites": [
+    "P-1",
+    "P-4",
+    "P-10"
+  ],
+  "estimatedComplexity": "high",
+  "technicalNotes": [
+    "Bare `npx vitest` / `npx playwright test` will not find configs in src/; always use `npm test` and `npm run test:e2e`.",
+    "Stage removals with git rm so history is kept.",
+    "next-auth v5 is published under the `next-auth@beta` / `next-auth@5` tag; check current docs via Context7 before installing.",
+    "Do not touch .agent/PROMPT.md or ralph.sh."
+  ]
+}

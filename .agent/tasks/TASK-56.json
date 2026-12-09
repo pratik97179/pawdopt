@@ -1,0 +1,76 @@
+{
+  "id": "TASK-56",
+  "title": "Shelter staff edit a pet listing without losing unsaved changes",
+  "category": "feature",
+  "milestone": "M4",
+  "flows": [
+    "FLOW-7"
+  ],
+  "description": "FLOW-7 step 5 edit path: /shelter/pets/[id]/edit reuses PetForm prefilled; UpdatePet saves; leaving with unsaved changes asks for confirmation.",
+  "acceptanceCriteria": [
+    "Form is prefilled with current values; \"Save changes\" runs UpdatePet and shows toast \"Saved\"",
+    "Navigating away (link or browser back/close) with unsaved changes shows a confirm prompt",
+    "Staff of another shelter get 404 for the edit page",
+    "Changes to a live pet are visible on /pets/[id] immediately (revalidatePath)",
+    "Unit tests cover UpdatePet ownership and partial updates",
+    "New unit tests pass with `npm test`",
+    "Playwright test for /shelter/pets/[id]/edit passes with no serious or critical axe violations",
+    "agent-browser smoke: console clean; screenshots .agent/screenshots/TASK-56-1.png and TASK-56-2.png saved and match PRD §7",
+    "`npm run lint && npx tsc --noEmit && npm test` all pass with zero errors"
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "description": "Use case",
+      "details": "UpdatePet.",
+      "pass": false
+    },
+    {
+      "step": 2,
+      "description": "Page",
+      "details": "app/(shelter)/shelter/pets/[id]/edit/page.tsx.",
+      "pass": false
+    },
+    {
+      "step": 3,
+      "description": "Unsaved guard",
+      "details": "ui/features/shelter-pets/useUnsavedGuard.ts (beforeunload + link interception).",
+      "pass": false
+    },
+    {
+      "step": 4,
+      "description": "Write unit tests",
+      "details": "Vitest tests beside each new domain rule and use case, using in-memory adapters from tests/support/. Cover the happy path and every error code the task introduces.",
+      "pass": false
+    },
+    {
+      "step": 5,
+      "description": "Add a Playwright happy-path test",
+      "details": "Add a test case for this slice to tests/e2e/flow-7-shelter-listing.spec.ts (create the file if missing) that exercises /shelter/pets/[id]/edit and asserts the visible outcome; include an @axe-core/playwright check with no serious or critical violations. Run `npm run test:e2e`.",
+      "pass": false
+    },
+    {
+      "step": 6,
+      "description": "Smoke test with agent-browser",
+      "details": "Start the dev server, open http://localhost:3000/shelter/pets/[id]/edit at 1280px and 390px widths, exercise the change, confirm the console has no errors, save .agent/screenshots/TASK-56-1.png (desktop) and TASK-56-2.png (mobile), and check both against PRD §7 and the locked prototype.",
+      "pass": false
+    },
+    {
+      "step": 7,
+      "description": "Run quality gates",
+      "details": "npm run lint && npx tsc --noEmit && npm test. Fix every error before finishing.",
+      "pass": false
+    }
+  ],
+  "dependencies": [
+    "TASK-55"
+  ],
+  "prerequisites": [
+    "P-1",
+    "P-3",
+    "P-8",
+    "P-10"
+  ],
+  "estimatedComplexity": "medium",
+  "technicalNotes": []
+}

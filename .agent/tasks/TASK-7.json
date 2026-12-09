@@ -1,0 +1,98 @@
+{
+  "id": "TASK-7",
+  "title": "Form primitives: text fields, selects, sentence slot, checkbox, switch, radio tiles, segmented control",
+  "category": "feature",
+  "milestone": "M1",
+  "flows": [
+    "FLOW-2",
+    "FLOW-3"
+  ],
+  "description": "Build the form primitives from PRD §7.4 with visible labels, hint and error slots, and keyboard support. InlineSelect is the sentence-filter slot from the locked prototype (accent text, underline, chevron, field-sizing: content).",
+  "acceptanceCriteria": [
+    "TextField and TextArea render a visible <label>, optional hint, and error text linked with aria-describedby; error state sets aria-invalid",
+    "TextArea shows a character counter when maxLength is set (\"120 / 500\")",
+    "Select wraps a native <select> with the custom chevron",
+    "InlineSelect renders a native <select> sized to its content (field-sizing: content with a JS width fallback), accent colour, 2px underline and chevron, and an accessible label",
+    "Checkbox and Switch use native inputs; Switch has role=\"switch\" and aria-checked",
+    "RadioTiles is a radiogroup with arrow-key navigation; tiles show label + sublabel; selected state uses text-primary fill",
+    "SegmentedControl supports 2–4 options with a sliding indicator and arrow keys",
+    "All inputs are 16px or larger on compact screens (no iOS zoom)",
+    "Gallery shows default, focus, filled, error and disabled for each; component tests cover labels, errors and keyboard behaviour",
+    "New unit tests pass with `npm test`",
+    "Playwright test for /dev/design-system#forms passes with no serious or critical axe violations",
+    "agent-browser smoke: console clean; screenshots .agent/screenshots/TASK-7-1.png and TASK-7-2.png saved and match PRD §7",
+    "`npm run lint && npx tsc --noEmit && npm test` all pass with zero errors"
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "description": "Field base",
+      "details": "Shared Field wrapper (label, hint, error, ids via useId).",
+      "pass": false
+    },
+    {
+      "step": 2,
+      "description": "Text inputs",
+      "details": "TextField, TextArea with counter.",
+      "pass": false
+    },
+    {
+      "step": 3,
+      "description": "Selects",
+      "details": "Select and InlineSelect (port the prototype .slot styles to tokens).",
+      "pass": false
+    },
+    {
+      "step": 4,
+      "description": "Toggles",
+      "details": "Checkbox, Switch.",
+      "pass": false
+    },
+    {
+      "step": 5,
+      "description": "Choice groups",
+      "details": "RadioTiles and SegmentedControl with roving tabindex.",
+      "pass": false
+    },
+    {
+      "step": 6,
+      "description": "Gallery",
+      "details": "Forms section with all states.",
+      "pass": false
+    },
+    {
+      "step": 7,
+      "description": "Write unit tests",
+      "details": "Vitest tests beside each new domain rule and use case, using in-memory adapters from tests/support/. Cover the happy path and every error code the task introduces.",
+      "pass": false
+    },
+    {
+      "step": 8,
+      "description": "Add a Playwright happy-path test",
+      "details": "Add a test case for this slice to tests/e2e/smoke.spec.ts (create the file if missing) that exercises /dev/design-system#forms and asserts the visible outcome; include an @axe-core/playwright check with no serious or critical violations. Run `npm run test:e2e`.",
+      "pass": false
+    },
+    {
+      "step": 9,
+      "description": "Smoke test with agent-browser",
+      "details": "Start the dev server, open http://localhost:3000/dev/design-system#forms at 1280px and 390px widths, exercise the change, confirm the console has no errors, save .agent/screenshots/TASK-7-1.png (desktop) and TASK-7-2.png (mobile), and check both against PRD §7 and the locked prototype.",
+      "pass": false
+    },
+    {
+      "step": 10,
+      "description": "Run quality gates",
+      "details": "npm run lint && npx tsc --noEmit && npm test. Fix every error before finishing.",
+      "pass": false
+    }
+  ],
+  "dependencies": [
+    "TASK-6"
+  ],
+  "prerequisites": [
+    "P-1",
+    "P-10",
+    "P-12"
+  ],
+  "estimatedComplexity": "high",
+  "technicalNotes": []
+}

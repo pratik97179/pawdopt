@@ -1,0 +1,80 @@
+{
+  "id": "TASK-12",
+  "title": "Guest can sign in with Google",
+  "category": "integration",
+  "milestone": "M1",
+  "flows": [
+    "FLOW-1"
+  ],
+  "description": "FLOW-1 step 2a: add the Google provider to Auth.js, link to an existing user with the same verified email, and keep a cancelled OAuth on /sign-in without an error toast.",
+  "acceptanceCriteria": [
+    "\"Continue with Google\" starts OAuth at accounts.google.com with redirect_uri http://localhost:3000/api/auth/callback/google",
+    "A first-time Google user gets users + accounts rows with name and image from Google",
+    "A Google sign-in with an email that already exists via magic link signs into the same user (one users row)",
+    "Cancelling at Google returns to /sign-in with no error toast",
+    "The Playwright test asserts the Google button posts to /api/auth/signin/google and the response redirects to accounts.google.com (no real Google login in tests)",
+    "Manual check recorded in .agent/logs/LOG.md: real Google sign-in with the developer account succeeds (screenshot TASK-12-3.png)",
+    "New unit tests pass with `npm test`",
+    "Playwright test for /sign-in passes with no serious or critical axe violations",
+    "agent-browser smoke: console clean; screenshots .agent/screenshots/TASK-12-1.png and TASK-12-2.png saved and match PRD §7",
+    "`npm run lint && npx tsc --noEmit && npm test` all pass with zero errors"
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "description": "Add the provider",
+      "details": "Google provider with AUTH_GOOGLE_ID/SECRET, allowDangerousEmailAccountLinking: true.",
+      "pass": false
+    },
+    {
+      "step": 2,
+      "description": "Button",
+      "details": "SocialSignIn uses GoogleMark and signIn(\"google\", { redirectTo: next }).",
+      "pass": false
+    },
+    {
+      "step": 3,
+      "description": "Cancel handling",
+      "details": "Map error=OAuthCallbackError/AccessDenied to a quiet return.",
+      "pass": false
+    },
+    {
+      "step": 4,
+      "description": "Manual sign-in check",
+      "details": "Sign in with Google in agent-browser if the account is available; otherwise log as a manual check for the user.",
+      "pass": false
+    },
+    {
+      "step": 5,
+      "description": "Write unit tests",
+      "details": "Unit test the provider config (Google present, allowDangerousEmailAccountLinking only on Google) and the account-linking rule.",
+      "pass": false
+    },
+    {
+      "step": 6,
+      "description": "Add a Playwright happy-path test",
+      "details": "Add a test case for this slice to tests/e2e/flow-1-sign-in.spec.ts (create the file if missing) that exercises /sign-in and asserts the visible outcome; include an @axe-core/playwright check with no serious or critical violations. Run `npm run test:e2e`.",
+      "pass": false
+    },
+    {
+      "step": 7,
+      "description": "Smoke test with agent-browser",
+      "details": "Start the dev server, open http://localhost:3000/sign-in at 1280px and 390px widths, exercise the change, confirm the console has no errors, save .agent/screenshots/TASK-12-1.png (desktop) and TASK-12-2.png (mobile), and check both against PRD §7 and the locked prototype.",
+      "pass": false
+    },
+    {
+      "step": 8,
+      "description": "Run quality gates",
+      "details": "npm run lint && npx tsc --noEmit && npm test. Fix every error before finishing.",
+      "pass": false
+    }
+  ],
+  "dependencies": [
+    "TASK-11"
+  ],
+  "prerequisites": [
+    "P-5"
+  ],
+  "estimatedComplexity": "medium",
+  "technicalNotes": []
+}

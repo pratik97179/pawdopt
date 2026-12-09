@@ -1,0 +1,76 @@
+{
+  "id": "TASK-31",
+  "title": "Adopter can review and remove shortlisted pets with undo",
+  "category": "feature",
+  "milestone": "M2",
+  "flows": [
+    "FLOW-3"
+  ],
+  "description": "FLOW-3 step 3: /shortlist list (5 cols) with a compare tray (7 cols) on wide screens; remove with a 5-second undo toast; unavailable pets show their state.",
+  "acceptanceCriteria": [
+    "Rows show PetRow content plus a remove IconButton labelled \"Remove <name>\"",
+    "Remove hides the row immediately and shows toast \"Removed <name>\" with \"Undo\" (5 s); undo restores position",
+    "Adopted or reserved pets show an \"Adopted\" or \"Reserved\" pill and cannot be compared",
+    "Empty state: \"Your shortlist is empty. Save pets you like from Discover.\" with \"Go to Discover\"",
+    "Each row has a checkbox \"Compare <name>\" (max 4); the tray shows selected faces and \"Compare (n)\"",
+    "New unit tests pass with `npm test`",
+    "Playwright test for /shortlist passes with no serious or critical axe violations",
+    "agent-browser smoke: console clean; screenshots .agent/screenshots/TASK-31-1.png and TASK-31-2.png saved and match PRD §7",
+    "`npm run lint && npx tsc --noEmit && npm test` all pass with zero errors"
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "description": "Page",
+      "details": "app/(adopter)/shortlist/page.tsx calling ListShortlist.",
+      "pass": false
+    },
+    {
+      "step": 2,
+      "description": "Undo",
+      "details": "Optimistic remove; delay server delete until the toast expires or call add on undo.",
+      "pass": false
+    },
+    {
+      "step": 3,
+      "description": "Compare tray",
+      "details": "ui/features/shortlist/CompareTray.tsx.",
+      "pass": false
+    },
+    {
+      "step": 4,
+      "description": "Write unit tests",
+      "details": "Vitest tests beside each new domain rule and use case, using in-memory adapters from tests/support/. Cover the happy path and every error code the task introduces.",
+      "pass": false
+    },
+    {
+      "step": 5,
+      "description": "Add a Playwright happy-path test",
+      "details": "Add a test case for this slice to tests/e2e/flow-3-pet-profile.spec.ts (create the file if missing) that exercises /shortlist and asserts the visible outcome; include an @axe-core/playwright check with no serious or critical violations. Run `npm run test:e2e`.",
+      "pass": false
+    },
+    {
+      "step": 6,
+      "description": "Smoke test with agent-browser",
+      "details": "Start the dev server, open http://localhost:3000/shortlist at 1280px and 390px widths, exercise the change, confirm the console has no errors, save .agent/screenshots/TASK-31-1.png (desktop) and TASK-31-2.png (mobile), and check both against PRD §7 and the locked prototype.",
+      "pass": false
+    },
+    {
+      "step": 7,
+      "description": "Run quality gates",
+      "details": "npm run lint && npx tsc --noEmit && npm test. Fix every error before finishing.",
+      "pass": false
+    }
+  ],
+  "dependencies": [
+    "TASK-30"
+  ],
+  "prerequisites": [
+    "P-1",
+    "P-3",
+    "P-8",
+    "P-10"
+  ],
+  "estimatedComplexity": "medium",
+  "technicalNotes": []
+}
