@@ -46,6 +46,18 @@ describe("decideRoute", () => {
     expect(decideRoute(fresh, "/welcome")).toEqual(allow);
   });
 
+  it("lets every signed-in role open /settings and sends guests to sign-in", () => {
+    for (const actor of [adopter, staff, admin]) {
+      expect(decideRoute(actor, "/settings")).toEqual(allow);
+    }
+    expect(decideRoute(fresh, "/settings")).toEqual(
+      to("/welcome?next=%2Fsettings"),
+    );
+    expect(decideRoute(null, "/settings")).toEqual(
+      to("/sign-in?next=%2Fsettings"),
+    );
+  });
+
   it("keeps adopters out of /shelter", () => {
     expect(decideRoute(adopter, "/shelter/register")).toEqual(to("/"));
     expect(decideRoute(adopter, "/shortlist")).toEqual(allow);

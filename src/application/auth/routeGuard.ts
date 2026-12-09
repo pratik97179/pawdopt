@@ -4,7 +4,7 @@ import type { Actor } from "../Actor";
 export type RouteDecision =
   { kind: "allow" } | { kind: "redirect"; to: string };
 
-type RouteArea = "public" | "welcome" | "adopter" | "shelter";
+type RouteArea = "public" | "welcome" | "account" | "adopter" | "shelter";
 
 const ADOPTER_ROUTES = [
   /^\/shortlist(\/|$)/,
@@ -13,7 +13,6 @@ const ADOPTER_ROUTES = [
   /^\/applications(\/|$)/,
   /^\/messages(\/|$)/,
   /^\/notifications(\/|$)/,
-  /^\/settings(\/|$)/,
 ];
 
 const ALLOW: RouteDecision = { kind: "allow" };
@@ -25,6 +24,9 @@ const ALLOW: RouteDecision = { kind: "allow" };
  */
 function areaOf(pathname: string): RouteArea {
   if (pathname === "/welcome") return "welcome";
+  if (pathname === "/settings" || pathname.startsWith("/settings/")) {
+    return "account";
+  }
   if (pathname === "/shelter" || pathname.startsWith("/shelter/")) {
     return "shelter";
   }
