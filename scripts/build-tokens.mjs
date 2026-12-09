@@ -1,56 +1,77 @@
-// Generates src/styles/tokens.css from the design system's tokens.json.
-// tokens.json is the single source of truth; never edit tokens.css by hand.
-// Runs automatically before `npm run dev` and `npm run build`.
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+// Writes src/styles/tokens.css from tokens.json, the single source of truth.
+import { readFileSync, writeFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import {
+  listTokens,
+  replaceAliases,
+  resolveTokens,
+} from "../src/ui/design-system/tokens/flatten.mjs";
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const src = resolve(root, 'design/system/project/tokens.json');
-const out = resolve(root, 'src/styles/tokens.css');
-const tokens = JSON.parse(readFileSync(src, 'utf8'));
-
-// next/font exposes each Google font as a CSS variable; put it first in the stack.
-const NEXT_FONT_VAR = { display: '--font-fredoka', body: '--font-nunito' };
-
-const alias = (v) => {
-  const m = typeof v === 'string' && v.match(/^\{(.+)\}$/);
-  return m ? `var(--${m[1]})` : v;
+const TYPE_PROPERTIES = {
+  family: "font-family",
+  size: "font-size",
+  line: "line-height",
+  weight: "font-weight",
+  tracking: "letter-spacing",
+  numeric: "font-variant-numeric",
 };
-// Colours may be per theme; the first theme is the default.
-const colourValue = (v, theme) => (typeof v === 'object' ? v[theme] ?? Object.values(v)[0] : v);
 
-const lines = [`/* Pawdopt — generated from design/system/project/tokens.json. Do not edit. */`, ':root {'];
+/**
+ * Renders one CSS rule.
+ * @param {string} selector
+ * @param {string[]} declarations
+ * @returns {string}
+ */
+const rule = (selector, declarations) =>
+  `${selector} {\n${declarations.map((d) => `  ${d};`).join("\n")}\n}\n`;
 
-const firstTheme = tokens.color.themes?.[0]?.id ?? 'light';
-for (const t of tokens.color.tokens) lines.push(`  --${t.name}: ${alias(colourValue(t.value, firstTheme))};`);
-
-for (const [family, def] of Object.entries(tokens)) {
-  if (['name', 'version', 'color', 'type', 'meta'].includes(family)) continue;
-  if (!def || !Array.isArray(def.tokens)) continue;
-  for (const t of def.tokens) lines.push(`  --${t.name}: ${t.value};`);
-}
-
-for (const [key, stack] of Object.entries(tokens.type.families)) {
-  const nf = NEXT_FONT_VAR[key];
-  lines.push(`  --font-${key}: ${nf ? `var(${nf}), ` : ''}${stack};`);
-}
-lines.push('}', '');
-
-for (const group of tokens.type.groups) {
-  for (const s of group.styles) {
-    const decl = [
-      `font-family: var(--font-${group.family})`,
-      `font-size: ${s.fontSize}`,
-      `line-height: ${s.lineHeight}`,
-      `font-weight: ${s.fontWeight}`,
-    ];
-    if (s.letterSpacing) decl.push(`letter-spacing: ${s.letterSpacing}`);
-    if (s.fontStyle) decl.push(`font-style: ${s.fontStyle}`);
-    lines.push(`.${s.name} { ${decl.join('; ')}; }`);
+/**
+ * Builds the `.type-*` classes from the type tokens.
+ * @param {string[]} names type token names
+ * @returns {string[]} one rule per text style
+ */
+function typeClasses(names) {
+  const styles = new Map();
+  for (const name of names) {
+    const [, style, part] = name.match(/^(type-.+)-([a-z]+)$/);
+    const declaration = `${TYPE_PROPERTIES[part]}: var(--${name})`;
+    styles.set(style, [...(styles.get(style) ?? []), declaration]);
   }
+  return [...styles].map(([style, decls]) => rule(`.${style}`, decls));
 }
 
-mkdirSync(dirname(out), { recursive: true });
-writeFileSync(out, lines.join('\n') + '\n');
-console.log(`tokens.css written (${lines.length} lines)`);
+/**
+ * Turns the token source into a stylesheet.
+ * @param {Record<string, any>} source parsed tokens.json
+ * @returns {string} CSS text
+ */
+export function buildCss(source) {
+  const tokens = listTokens(source);
+  // Fails on an alias that points nowhere.
+  resolveTokens(source);
+  const root = tokens.map(
+    (t) =>
+      `--${t.name}: ${replaceAliases(t.value, (name) => `var(--${name})`)}`,
+  );
+  const compact = Object.entries(source.compact).map(
+    ([name, value]) => `--${name}: ${value}`,
+  );
+  const compactRule = rule(":root", compact).replace(/^(?=.)/gm, "  ");
+  return [
+    "/* Generated from src/ui/design-system/tokens/tokens.json. Do not edit. */\n",
+    rule(":root", root),
+    `@media (width < ${source.semantic.bp.compact}) {\n${compactRule}}\n`,
+    ...typeClasses(
+      tokens.filter((t) => t.category === "type").map((t) => t.name),
+    ),
+  ].join("\n");
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+  const source = resolve(root, "src/ui/design-system/tokens/tokens.json");
+  const target = resolve(root, "src/styles/tokens.css");
+  writeFileSync(target, buildCss(JSON.parse(readFileSync(source, "utf8"))));
+  console.log("src/styles/tokens.css written");
+}

@@ -1,0 +1,29 @@
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--color-bg-subtle);
+  color: var(--color-text-secondary);
+  font-size: var(--type-footnote-size);
+  line-height: var(--type-footnote-line);
+  font-weight: var(--type-footnote-weight);
+  white-space: nowrap;
+}
+
+.pill[data-variant="positive"] {
+  background: var(--color-positive-soft);
+  color: var(--color-positive);
+}
+
+.pill[data-variant="warm"] {
+  background: var(--color-accent-soft);
+  color: var(--color-accent-ink);
+}
+
+.pill[data-variant="glass"] {
+  background: rgba(255, 255, 255, 0.18);
+  color: var(--color-bg-raised);
+  backdrop-filter: blur(12px);
+}

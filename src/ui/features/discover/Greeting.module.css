@@ -1,0 +1,4 @@
+.greeting {
+  color: var(--color-text-primary);
+  text-wrap: balance;
+}

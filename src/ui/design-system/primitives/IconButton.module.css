@@ -1,0 +1,41 @@
+.button {
+  display: grid;
+  place-items: center;
+  width: var(--space-11);
+  height: var(--space-11);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-text-primary);
+  cursor: pointer;
+  transition:
+    transform var(--motion-fast) var(--ease-out),
+    background var(--motion-fast) var(--ease-out);
+}
+
+.button:active,
+.button[data-state="pressed"] {
+  transform: scale(var(--motion-press-scale));
+}
+
+.button[data-state="hover"] {
+  background: var(--color-bg-subtle);
+}
+
+.button[data-state="focus"] {
+  outline: 2px solid var(--color-text-primary);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .button:hover {
+    background: var(--color-bg-subtle);
+  }
+}
+
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+  transform: none;
+}

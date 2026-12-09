@@ -6,7 +6,7 @@ A responsive web app for adopting dogs and cats from verified shelters. It start
 - **Shelter staff:** list pets with photos, review applications, publish visit slots and mark pets adopted.
 - **Fees:** paid at pickup, outside the app.
 
-> **Status:** planning is done and the rebuild is starting. The code in `src/` is the earlier mock-data scaffold, which the build plan replaces. See [.agent/prd/PRD.md](.agent/prd/PRD.md).
+> **Status:** planning is done and the rebuild is starting. The code in `src/` is an empty app shell and layer skeleton that the build plan fills in. See [.agent/prd/PRD.md](.agent/prd/PRD.md).
 
 ## Docs
 
@@ -60,9 +60,11 @@ Open http://localhost:3000.
 
 | Script | What it does |
 |---|---|
-| `npm run dev` | Builds tokens, then starts the dev server on port 3000 |
+| `npm run dev` | Starts the dev server on port 3000 |
 | `npm run build` / `npm start` | Production build and server |
 | `npm run lint` | ESLint |
-| `npm run tokens` | Generates `src/styles/tokens.css` from the design tokens |
+| `npm run typecheck` | TypeScript check |
+| `npm test` | Vitest unit tests (`src/vitest.config.ts`) |
+| `npm run test:e2e` | Playwright tests (`src/playwright.config.ts`); run `npx playwright install chromium` once |
 
-The build plan adds `test`, `test:e2e`, `typecheck`, `db:migrate`, `db:seed`, `shelter:verify` and `jobs:emails` (TASK-2, TASK-3, TASK-50 and TASK-74). This README is expanded in TASK-89.
+The `tokens`, `db:*` and `shelter:verify` scripts are declared but their code arrives with TASK-3, TASK-4 and TASK-50; `jobs:emails` is added by TASK-74. This README is expanded in TASK-89.

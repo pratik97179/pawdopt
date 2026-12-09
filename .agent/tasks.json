@@ -7,7 +7,7 @@
     "flows": [],
     "dependencies": [],
     "specFilePath": ".agent/tasks/TASK-1.json",
-    "passes": false
+    "passes": true
   },
   {
     "id": "TASK-2",
@@ -19,7 +19,7 @@
       "TASK-1"
     ],
     "specFilePath": ".agent/tasks/TASK-2.json",
-    "passes": false
+    "passes": true
   },
   {
     "id": "TASK-3",
@@ -31,7 +31,7 @@
       "TASK-2"
     ],
     "specFilePath": ".agent/tasks/TASK-3.json",
-    "passes": false
+    "passes": true
   },
   {
     "id": "TASK-4",
@@ -46,7 +46,7 @@
       "TASK-2"
     ],
     "specFilePath": ".agent/tasks/TASK-4.json",
-    "passes": false
+    "passes": true
   },
   {
     "id": "TASK-5",
@@ -61,7 +61,7 @@
       "TASK-4"
     ],
     "specFilePath": ".agent/tasks/TASK-5.json",
-    "passes": false
+    "passes": true
   },
   {
     "id": "TASK-6",
@@ -76,7 +76,7 @@
       "TASK-5"
     ],
     "specFilePath": ".agent/tasks/TASK-6.json",
-    "passes": false
+    "passes": true
   },
   {
     "id": "TASK-7",
@@ -91,7 +91,7 @@
       "TASK-6"
     ],
     "specFilePath": ".agent/tasks/TASK-7.json",
-    "passes": false
+    "passes": true
   },
   {
     "id": "TASK-8",
@@ -106,7 +106,7 @@
       "TASK-6"
     ],
     "specFilePath": ".agent/tasks/TASK-8.json",
-    "passes": false
+    "passes": true
   },
   {
     "id": "TASK-9",
@@ -122,7 +122,7 @@
       "TASK-8"
     ],
     "specFilePath": ".agent/tasks/TASK-9.json",
-    "passes": false
+    "passes": true
   },
   {
     "id": "TASK-10",
@@ -137,7 +137,7 @@
       "TASK-3"
     ],
     "specFilePath": ".agent/tasks/TASK-10.json",
-    "passes": false
+    "passes": true
   },
   {
     "id": "TASK-11",
@@ -152,7 +152,7 @@
       "TASK-10"
     ],
     "specFilePath": ".agent/tasks/TASK-11.json",
-    "passes": false
+    "passes": true
   },
   {
     "id": "TASK-12",
@@ -166,7 +166,7 @@
       "TASK-11"
     ],
     "specFilePath": ".agent/tasks/TASK-12.json",
-    "passes": false
+    "passes": true
   },
   {
     "id": "TASK-13",
@@ -180,7 +180,7 @@
       "TASK-11"
     ],
     "specFilePath": ".agent/tasks/TASK-13.json",
-    "passes": false
+    "passes": true
   },
   {
     "id": "TASK-14",
@@ -195,7 +195,7 @@
       "TASK-13"
     ],
     "specFilePath": ".agent/tasks/TASK-14.json",
-    "passes": false
+    "passes": true
   },
   {
     "id": "TASK-15",
@@ -209,7 +209,7 @@
       "TASK-11"
     ],
     "specFilePath": ".agent/tasks/TASK-15.json",
-    "passes": false
+    "passes": true
   },
   {
     "id": "TASK-16",
@@ -226,7 +226,7 @@
       "TASK-15"
     ],
     "specFilePath": ".agent/tasks/TASK-16.json",
-    "passes": false
+    "passes": true
   },
   {
     "id": "TASK-17",
@@ -240,7 +240,7 @@
       "TASK-16"
     ],
     "specFilePath": ".agent/tasks/TASK-17.json",
-    "passes": false
+    "passes": true
   },
   {
     "id": "TASK-18",
@@ -254,7 +254,7 @@
       "TASK-17"
     ],
     "specFilePath": ".agent/tasks/TASK-18.json",
-    "passes": false
+    "passes": true
   },
   {
     "id": "TASK-19",
@@ -268,7 +268,7 @@
       "TASK-18"
     ],
     "specFilePath": ".agent/tasks/TASK-19.json",
-    "passes": false
+    "passes": true
   },
   {
     "id": "TASK-20",
@@ -282,7 +282,7 @@
       "TASK-19"
     ],
     "specFilePath": ".agent/tasks/TASK-20.json",
-    "passes": false
+    "passes": true
   },
   {
     "id": "TASK-21",
@@ -296,7 +296,7 @@
       "TASK-19"
     ],
     "specFilePath": ".agent/tasks/TASK-21.json",
-    "passes": false
+    "passes": true
   },
   {
     "id": "TASK-22",
@@ -310,7 +310,7 @@
       "TASK-21"
     ],
     "specFilePath": ".agent/tasks/TASK-22.json",
-    "passes": false
+    "passes": true
   },
   {
     "id": "TASK-23",
@@ -324,7 +324,7 @@
       "TASK-21"
     ],
     "specFilePath": ".agent/tasks/TASK-23.json",
-    "passes": false
+    "passes": true
   },
   {
     "id": "TASK-24",
@@ -338,7 +338,7 @@
       "TASK-18"
     ],
     "specFilePath": ".agent/tasks/TASK-24.json",
-    "passes": false
+    "passes": true
   },
   {
     "id": "TASK-25",
