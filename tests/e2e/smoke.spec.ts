@@ -25,7 +25,9 @@ test("home renders the app shell without errors", async ({ page }) => {
   const response = await page.goto("/");
 
   expect(response?.status()).toBe(200);
-  await expect(page.getByRole("heading", { name: "Pawdopt" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Find a pet that fits your home" }),
+  ).toBeVisible();
   const compact = (page.viewportSize()?.width ?? 0) < 760;
   await expect(
     page.getByRole("navigation", { name: "Main" }).getByRole("link"),
