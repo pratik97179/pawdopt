@@ -23,6 +23,7 @@ import type { CriteriaResult, Summary } from "./criteriaResult";
  * @param summary count and area for those answers
  * @param localities every locality, sorted by name
  * @param update server action that saves answers and returns the new count
+ * @param dismiss server action that hides a pet and returns the refreshed deck
  */
 export function DiscoverHero({
   greeting,
@@ -30,12 +31,17 @@ export function DiscoverHero({
   summary,
   localities,
   update,
+  dismiss,
 }: Readonly<{
   greeting: ReactNode;
   initial: MatchSelection;
   summary: Summary;
   localities: readonly Locality[];
   update: (selection: MatchSelection) => Promise<CriteriaResult>;
+  dismiss: (
+    petId: string,
+    selection: MatchSelection,
+  ) => Promise<CriteriaResult>;
 }>) {
   const [answers, setAnswers] = useState<MatchSelection>({
     ...initial,
@@ -50,6 +56,12 @@ export function DiscoverHero({
 
   const latest = useRef(answers);
   const request = useRef(0);
+  const dismissed = useRef(new Set<string>());
+
+  const withoutDismissed = (result: Summary): Summary => ({
+    ...result,
+    cards: result.cards.filter((card) => !dismissed.current.has(card.id)),
+  });
 
   const change = (patch: Partial<MatchSelection>) => {
     const next = { ...latest.current, ...patch };
@@ -63,10 +75,26 @@ export function DiscoverHero({
         setAnswers(next);
         setError(null);
         setBump(result.count !== shown.count);
-        setShown(result);
+        setShown(withoutDismissed(result));
       } else {
         setError(result.message);
       }
+    });
+  };
+
+  const pass = (petId: string) => {
+    dismissed.current.add(petId);
+    setShown((current) => ({
+      ...current,
+      count: Math.max(0, current.count - 1),
+      hidden: current.hidden + 1,
+      cards: current.cards.filter((card) => card.id !== petId),
+    }));
+    const mine = request.current;
+    void dismiss(petId, latest.current).then((result) => {
+      if (mine !== request.current) return;
+      if (result.ok) setShown(withoutDismissed(result));
+      else setError(result.message);
     });
   };
 
@@ -93,7 +121,15 @@ export function DiscoverHero({
           </p>
         ) : null}
       </div>
-      <MatchDeck cards={shown.cards} busy={pending} />
+      <MatchDeck
+        cards={shown.cards}
+        count={shown.count}
+        hidden={shown.hidden}
+        loosen={shown.loosen}
+        busy={pending}
+        onDismiss={pass}
+        onLoosen={change}
+      />
     </PageGrid>
   );
 }

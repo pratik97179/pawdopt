@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { clearRateLimits } from "../global-setup";
 import { latestMailLink } from "../../support/mail";
 
 export const TEST_EMAILS = {
@@ -21,6 +22,7 @@ export async function signInWithEmail(
   email: string,
   next = "/",
 ): Promise<void> {
+  await clearRateLimits();
   await page.goto(`/sign-in?next=${encodeURIComponent(next)}`);
   await page.getByLabel("Email").fill(email);
   await page.getByRole("button", { name: "Email me a sign-in link" }).click();

@@ -112,3 +112,56 @@
     transition: none;
   }
 }
+
+.card[data-pos="0"] {
+  touch-action: pan-y;
+  cursor: grab;
+  transition:
+    transform var(--motion-base) var(--ease-spring),
+    opacity var(--motion-slow) var(--ease-out);
+}
+
+.card[data-dragging] {
+  transition: none;
+  cursor: grabbing;
+  user-select: none;
+}
+
+.card[data-leaving="left"] {
+  transform: translateX(calc(-1 * var(--deck-exit-translate)))
+    rotate(calc(-1 * var(--deck-exit-rotate)));
+  opacity: 0;
+  transition:
+    transform var(--motion-base) var(--ease-out),
+    opacity var(--motion-base) var(--ease-out);
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-5);
+  margin-top: var(--space-6);
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card[data-pos="0"],
+  .card[data-leaving="left"] {
+    transition: opacity var(--motion-fast) linear;
+  }
+
+  .card[data-leaving="left"] {
+    transform: none;
+  }
+}

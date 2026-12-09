@@ -5,7 +5,7 @@ import { createTestDb } from "../support/db";
  * Clears sign-in rate limit counters so repeated runs never hit the hourly cap.
  * @returns when the counters are gone
  */
-export default async function globalSetup(): Promise<void> {
+export async function clearRateLimits(): Promise<void> {
   const db = createTestDb();
   try {
     await db.execute(sql`delete from rate_limits`);
@@ -13,3 +13,5 @@ export default async function globalSetup(): Promise<void> {
     await db.$client.end();
   }
 }
+
+export default clearRateLimits;
