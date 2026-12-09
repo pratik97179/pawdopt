@@ -1,4 +1,10 @@
+import type { MatchSelection } from "@/domain/matching/criteria";
 import type { DeckCardData } from "@/ui/design-system/patterns/MatchDeck/deckCard.utils";
+
+export type LoosenSuggestion = Readonly<{
+  label: string;
+  selection: MatchSelection;
+}>;
 
 export type CriteriaResult =
   | {
@@ -7,6 +13,8 @@ export type CriteriaResult =
       locality: string;
       localityId: string;
       radiusKm: number;
+      hidden: number;
+      loosen: LoosenSuggestion | null;
       cards: readonly DeckCardData[];
     }
   | { ok: false; message: string };

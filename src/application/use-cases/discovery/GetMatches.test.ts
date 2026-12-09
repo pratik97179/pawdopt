@@ -6,6 +6,7 @@ import {
 import type { MatchCandidate } from "../../ports/PetRepository";
 import { pet as traits } from "@/domain/matching/fixtures";
 import type { MatchablePet } from "@/domain/matching/MatchablePet";
+import { InMemoryDismissals } from "../../../../tests/support/InMemoryDismissals";
 import { getMatches } from "./GetMatches";
 
 const locality = {
@@ -143,5 +144,45 @@ describe("getMatches", () => {
       },
     });
     expect(result).toMatchObject({ ok: false, error: { code: "NOT_FOUND" } });
+  });
+
+  describe("dismissals", () => {
+    const rows = [candidate("a"), candidate("b"), candidate("c")];
+    const now = new Date("2026-12-09T00:00:00Z");
+    const deps = (dismissals: InMemoryDismissals) => ({
+      pets: new InMemoryPets(rows),
+      localities: new InMemoryLocalities([locality]),
+      dismissals,
+    });
+
+    it("leaves out an adopter's active dismissals and counts them as hidden", async () => {
+      const dismissals = new InMemoryDismissals(["a", "b", "c"]);
+      await dismissals.dismiss("u1", "a", new Date("2027-01-01T00:00:00Z"));
+      await dismissals.dismiss("u1", "b", new Date("2026-12-01T00:00:00Z"));
+
+      const result = await getMatches(
+        deps(dismissals),
+        { criteria: answers },
+        { userId: "u1", now },
+      );
+
+      expect(result.ok && result.value.items.map((i) => i.pet.id)).toEqual([
+        "b",
+        "c",
+      ]);
+      expect(result.ok && result.value.total).toBe(2);
+      expect(result.ok && result.value.hidden).toBe(1);
+    });
+
+    it("leaves out ids a guest remembers", async () => {
+      const result = await getMatches(
+        deps(new InMemoryDismissals()),
+        { criteria: answers },
+        { dismissedPetIds: ["a", "b", "c"] },
+      );
+
+      expect(result.ok && result.value.total).toBe(0);
+      expect(result.ok && result.value.hidden).toBe(3);
+    });
   });
 });

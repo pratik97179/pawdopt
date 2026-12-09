@@ -1,5 +1,5 @@
 import { PageGrid } from "@/ui/design-system/layout/PageGrid";
-import { DeckSkeleton } from "@/ui/design-system/patterns/MatchDeck/MatchDeck";
+import { DeckSkeleton } from "@/ui/design-system/patterns/MatchDeck/DeckSkeleton";
 
 /** Discover placeholder while the first matches load. */
 export default function Loading() {

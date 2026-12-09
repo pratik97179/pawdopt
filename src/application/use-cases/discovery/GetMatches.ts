@@ -8,6 +8,7 @@ import { score } from "@/domain/matching/score";
 import { domainError } from "@/domain/shared/DomainError";
 import { err, ok, type Result } from "@/domain/shared/Result";
 import { getMatchesSchema } from "../../dto/getMatches";
+import type { DismissalRepository } from "../../ports/DismissalRepository";
 import type {
   Locality,
   LocalityRepository,
@@ -30,24 +31,39 @@ export type MatchItem = Readonly<{
 
 export type MatchPage = Readonly<{
   total: number;
+  hidden: number;
   items: readonly MatchItem[];
   nextCursor: string | null;
   locality: Locality;
   radiusKm: number;
 }>;
 
-type Deps = Readonly<{ pets: PetRepository; localities: LocalityRepository }>;
+type Deps = Readonly<{
+  pets: PetRepository;
+  localities: LocalityRepository;
+  dismissals?: DismissalRepository;
+}>;
+
+/** Who is looking: an adopter's stored dismissals and a guest's remembered ones. */
+export type Viewer = Readonly<{
+  userId?: string;
+  dismissedPetIds?: readonly string[];
+  now?: Date;
+}>;
 
 /**
  * Finds available pets that fit a home description, best fit first.
  * Scoring lives in the domain; the repository only filters.
  * @param deps pet and locality stores
  * @param input criteria, optional cursor and page size
- * @returns the page with the total match count, or VALIDATION / NOT_FOUND
+ * @param viewer pets to leave out because they were dismissed
+ * @returns the page with the total match count and how many matches were
+ * hidden by dismissals, or VALIDATION / NOT_FOUND
  */
 export async function getMatches(
-  { pets, localities }: Deps,
+  { pets, localities, dismissals }: Deps,
   input: unknown,
+  viewer: Viewer = {},
 ): Promise<Result<MatchPage>> {
   const parsed = getMatchesSchema.safeParse(input);
   if (!parsed.success) {
@@ -75,8 +91,18 @@ export async function getMatches(
     radiusKm,
   };
 
+  const hiddenIds = new Set(viewer.dismissedPetIds);
+  if (viewer.userId && dismissals) {
+    const stored = await dismissals.activePetIds(
+      viewer.userId,
+      viewer.now ?? new Date(),
+    );
+    stored.forEach((id) => hiddenIds.add(id));
+  }
+
   const candidates = await pets.findMatches(criteria);
-  const ranked = candidates
+  const visible = candidates.filter(({ pet }) => !hiddenIds.has(pet.id));
+  const ranked = visible
     .map(({ pet, traits }) => ({
       pet,
       score: score(traits, criteria),
@@ -99,7 +125,14 @@ export async function getMatches(
   const nextCursor =
     last && after.length > limit ? encodeCursor(position(last)) : null;
 
-  return ok({ total: ranked.length, items, nextCursor, locality, radiusKm });
+  return ok({
+    total: ranked.length,
+    hidden: candidates.length - visible.length,
+    items,
+    nextCursor,
+    locality,
+    radiusKm,
+  });
 }
 
 function position(item: MatchItem): MatchPosition {

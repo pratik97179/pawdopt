@@ -3,14 +3,20 @@
 import { cookies } from "next/headers";
 import { getActor } from "@/composition/auth";
 import { saveMatchCriteria } from "@/composition/criteria";
-import { getMatches } from "@/composition/discovery";
+import { dismissPet } from "@/composition/discovery";
+import { matchAnswersSchema } from "@/application/dto/matchAnswers";
 import {
   CRITERIA_COOKIE,
   CRITERIA_COOKIE_MAX_AGE,
   encodeCriteria,
 } from "@/ui/features/discover/criteriaCookie";
-import { DECK_SIZE, toMatchSummary } from "@/ui/features/discover/matchSummary";
+import {
+  DISMISSED_COOKIE,
+  decodeDismissed,
+  encodeDismissed,
+} from "@/ui/features/discover/dismissedCookie";
 import type { CriteriaResult } from "@/ui/features/discover/criteriaResult";
+import { loadSummary } from "./loadSummary";
 
 /**
  * Saves the sentence answers and re-runs the match count.
@@ -34,10 +40,38 @@ export async function updateCriteria(input: unknown): Promise<CriteriaResult> {
     );
   }
 
-  const matches = await getMatches({
-    criteria: saved.value.answers,
-    limit: DECK_SIZE,
-  });
-  if (!matches.ok) return { ok: false, message: matches.error.message };
-  return toMatchSummary(matches.value);
+  return loadSummary(await getActor(), saved.value.answers);
+}
+
+/**
+ * Hides a pet for 30 days (stored for adopters, session memory for guests)
+ * and returns the refreshed deck.
+ * @param petId the pet passed on
+ * @param selection the answers the deck was built from
+ * @returns the new count and cards, or an error message
+ */
+export async function dismissFromDeck(
+  petId: string,
+  selection: unknown,
+): Promise<CriteriaResult> {
+  const answers = matchAnswersSchema.safeParse(selection);
+  if (!answers.success) {
+    return { ok: false, message: "Check your answers and try again." };
+  }
+  const actor = await getActor();
+  const dismissed = await dismissPet(actor, { petId });
+  if (!dismissed.ok) return { ok: false, message: dismissed.error.message };
+
+  if (!dismissed.value.stored) {
+    const store = await cookies();
+    store.set(
+      DISMISSED_COOKIE,
+      encodeDismissed(
+        decodeDismissed(store.get(DISMISSED_COOKIE)?.value),
+        petId,
+      ),
+      { httpOnly: true, sameSite: "lax", path: "/" },
+    );
+  }
+  return loadSummary(actor, answers.data);
 }
