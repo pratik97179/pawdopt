@@ -34,6 +34,7 @@ export function SignInForm({ next, linkExpired, action }: Props) {
 
   useEffect(() => {
     if (state.status === "failed") toast.show(SEND_FAILED_COPY);
+    if (state.status === "limited") toast.show(state.message);
   }, [state, toast]);
 
   if (state.status === "sent" && !dismissed) {

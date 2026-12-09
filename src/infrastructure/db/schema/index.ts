@@ -4,6 +4,7 @@ export * from "./localities";
 export * from "./messaging";
 export * from "./notifications";
 export * from "./pets";
+export * from "./rateLimits";
 export * from "./shelters";
 export * from "./shortlist";
 export * from "./users";

@@ -63,6 +63,32 @@ test("emailed link signs in once, then reads as expired", async ({
   await second.close();
 });
 
+test("the sixth link request for one email is refused and sends no email", async ({
+  page,
+}, testInfo) => {
+  const email = `limit-${testInfo.project.name}-${Date.now()}@test.pawdopt.dev`;
+  await page.goto("/sign-in");
+
+  for (let i = 0; i < 5; i++) {
+    await page.getByLabel("Email").fill(i % 2 ? email.toUpperCase() : email);
+    await page.getByRole("button", { name: "Email me a sign-in link" }).click();
+    await page.getByRole("button", { name: "Use a different email" }).click();
+  }
+  await page.getByLabel("Email").fill(email);
+  await page.getByRole("button", { name: "Email me a sign-in link" }).click();
+
+  await expect(
+    page.getByText("Too many sign-in links. Try again in an hour."),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Check your inbox" }),
+  ).toHaveCount(0);
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(
+    violations.filter((v) => ["serious", "critical"].includes(v.impact ?? "")),
+  ).toEqual([]);
+});
+
 test("signInAs signs a seeded user in", async ({ page }, testInfo) => {
   await signInAs(page, SEEDED_ROLE[testInfo.project.name]);
 
