@@ -18,9 +18,10 @@ type Props = Readonly<{
   defaultValue?: string;
   onChange?: (value: string) => void;
   error?: string;
+  size?: "md" | "lg";
 }>;
 
-/** Radiogroup of large tiles with label and sublabel; arrow keys move the selection. */
+/** Radiogroup of large tiles with label and sublabel; `size="lg"` stacks taller tiles. Arrow keys move the selection. */
 export function RadioTiles({
   label,
   tiles,
@@ -28,6 +29,7 @@ export function RadioTiles({
   defaultValue,
   onChange,
   error,
+  size = "md",
 }: Props) {
   const id = useId();
   const [own, setOwn] = useState(defaultValue ?? "");
@@ -60,6 +62,7 @@ export function RadioTiles({
         aria-describedby={error ? `${id}-error` : undefined}
         aria-invalid={error ? true : undefined}
         className={styles.tiles}
+        data-size={size}
         onKeyDown={group.onKeyDown}
       >
         {tiles.map((tile, i) => (
