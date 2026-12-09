@@ -3,6 +3,7 @@ export type DeckCardData = Readonly<{
   name: string;
   announce: string;
   detail: string;
+  distance: string;
   reasons: readonly string[];
   waitingDays: number;
   photo: Readonly<{ pathBase: string; alt: string }> | null;
@@ -25,10 +26,19 @@ export function cardDetail(
 ): string {
   const parts = [breed];
   if (ageMonths !== null) parts.push(ageLabel(ageMonths));
-  parts.push(
-    distanceKm < 1 ? "under 1 km away" : `${Math.round(distanceKm)} km away`,
-  );
+  parts.push(distanceLabel(distanceKm));
   return parts.join(", ");
+}
+
+/**
+ * Describes how far a pet is from the chosen area.
+ * @param distanceKm distance in kilometres
+ * @returns text such as "3 km away" or "under 1 km away"
+ */
+export function distanceLabel(distanceKm: number): string {
+  return distanceKm < 1
+    ? "under 1 km away"
+    : `${Math.round(distanceKm)} km away`;
 }
 
 /**
