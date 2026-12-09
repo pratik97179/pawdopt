@@ -45,7 +45,6 @@ export function useFilterParams() {
       replace((params) => {
         if (value === undefined) params.delete(key);
         else params.set(key, value);
-        params.delete("limit");
       }),
     [replace],
   );
@@ -54,13 +53,12 @@ export function useFilterParams() {
     () =>
       replace((params) => {
         FILTER_KEYS.forEach((key) => params.delete(key));
-        params.delete("limit");
       }),
     [replace],
   );
 
-  const showMore = useCallback(
-    (limit: number) => replace((params) => params.set("limit", String(limit))),
+  const setSort = useCallback(
+    (sort: string) => replace((params) => params.set("sort", sort)),
     [replace],
   );
 
@@ -70,6 +68,6 @@ export function useFilterParams() {
     pending,
     setFilter,
     clear,
-    showMore,
+    setSort,
   };
 }

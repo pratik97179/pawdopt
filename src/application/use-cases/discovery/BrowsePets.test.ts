@@ -77,8 +77,18 @@ describe("toBrowseFilters", () => {
 });
 
 describe("browsePets", () => {
-  it("lists everything, longest waiting first, with no filters", async () => {
+  it("lists everything, newest first, with no filters", async () => {
     expect(await ids({})).toEqual([
+      "pup",
+      "unknown",
+      "senior",
+      "young",
+      "adult",
+    ]);
+  });
+
+  it("lists longest waiting first when asked", async () => {
+    expect(await ids({ sort: "waiting" })).toEqual([
       "adult",
       "young",
       "senior",
@@ -110,24 +120,12 @@ describe("browsePets", () => {
     ).toHaveLength(5);
   });
 
-  it("reports the total and whether more exist", async () => {
-    const result = await browsePets(deps(rows), { limit: "24" });
+  it("reports the total and no cursor when everything fits", async () => {
+    const result = await browsePets(deps(rows), {});
     expect(result).toMatchObject({
       ok: true,
-      value: { total: 5, hasMore: false },
+      value: { total: 5, nextCursor: null },
     });
-  });
-
-  it("pages by limit", async () => {
-    const many = Array.from({ length: 30 }, (_, i) =>
-      candidate(`p${i}`, 24, "dog", { waitingDays: i }),
-    );
-    const result = await browsePets(deps(many), {});
-    expect(result).toMatchObject({
-      ok: true,
-      value: { total: 30, hasMore: true },
-    });
-    if (result.ok) expect(result.value.items).toHaveLength(24);
   });
 
   it("returns NOT_FOUND for an unknown area", async () => {
@@ -135,5 +133,121 @@ describe("browsePets", () => {
       locality: "11111111-1111-4111-8111-111111111111",
     });
     expect(result).toMatchObject({ ok: false, error: { code: "NOT_FOUND" } });
+  });
+});
+
+const many = (n: number, over: (i: number) => Partial<MatchablePet>) =>
+  Array.from({ length: n }, (_, i) =>
+    candidate(`p${String(i).padStart(2, "0")}`, 24, "dog", over(i)),
+  );
+
+const pageThrough = async (
+  rowset: readonly MatchCandidate[],
+  params: Record<string, string> = {},
+) => {
+  const seen: string[] = [];
+  let cursor: string | undefined;
+  let pages = 0;
+  do {
+    const result = await browsePets(deps(rowset), { ...params, cursor });
+    if (!result.ok) throw new Error(result.error.message);
+    seen.push(...result.value.items.map((item) => item.pet.id));
+    cursor = result.value.nextCursor ?? undefined;
+    pages += 1;
+  } while (cursor);
+  return { seen, pages };
+};
+
+describe("browsePets sorting and paging", () => {
+  it("returns 24 per page and a cursor while more remain", async () => {
+    const result = await browsePets(
+      deps(many(30, (i) => ({ waitingDays: i }))),
+      {},
+    );
+    expect(result).toMatchObject({ ok: true, value: { total: 30 } });
+    if (!result.ok) return;
+    expect(result.value.items).toHaveLength(24);
+    expect(result.value.nextCursor).toEqual(expect.any(String));
+  });
+
+  it("has no duplicates or gaps when every pet shares a sort key", async () => {
+    const rowset = many(60, () => ({ waitingDays: 4, distanceKm: 2 }));
+    for (const sort of ["nearest", "waiting", "newest", "best"]) {
+      const { seen, pages } = await pageThrough(rowset, {
+        sort,
+        home: "flat",
+        household: "adults",
+        away: "few_hours",
+      });
+      expect(pages).toBe(3);
+      expect(new Set(seen).size).toBe(60);
+      expect(seen).toEqual(rowset.map(({ pet }) => pet.id));
+    }
+  });
+
+  it("keeps ties stable across a page boundary", async () => {
+    const rowset = many(50, (i) => ({ waitingDays: i < 30 ? 9 : 1 }));
+    const { seen } = await pageThrough(rowset, { sort: "waiting" });
+    expect(new Set(seen).size).toBe(50);
+    expect(seen.slice(0, 30)).toEqual(rowset.slice(0, 30).map((r) => r.pet.id));
+  });
+
+  it("sorts nearest first", async () => {
+    const rowset = [
+      candidate("far", 24, "dog", { distanceKm: 8 }),
+      candidate("near", 24, "dog", { distanceKm: 1 }),
+    ];
+    const result = await browsePets(deps(rowset), { sort: "nearest" });
+    expect(result.ok && result.value.items.map((i) => i.pet.id)).toEqual([
+      "near",
+      "far",
+    ]);
+  });
+
+  it("sorts newest and longest waiting in opposite orders", async () => {
+    const newest = await pageThrough(rows, { sort: "newest" });
+    const waiting = await pageThrough(rows, { sort: "waiting" });
+    expect(newest.seen).toEqual([...waiting.seen].reverse());
+    expect(waiting.seen[0]).toBe("adult");
+  });
+
+  it("sorts best fit by score", async () => {
+    const rowset = [
+      candidate("plain", 24, "dog", { goodWithCats: "no", goodWithDogs: "no" }),
+      candidate("friendly", 24, "dog", { goodWithKids: "yes" }),
+    ];
+    const result = await browsePets(deps(rowset), {
+      sort: "best",
+      home: "house",
+      household: "adults",
+      away: "few_hours",
+    });
+    expect(result.ok && result.value.items[0].pet.id).toBe("friendly");
+  });
+
+  it("defaults to best fit when answers are in the URL or saved", async () => {
+    const answers = { home: "flat", household: "adults", away: "few_hours" };
+    const fromUrl = await browsePets(deps(rows), answers);
+    const saved = await browsePets(deps(rows), {}, answers as never);
+    expect(fromUrl).toMatchObject({
+      value: { sort: "best", fitAvailable: true },
+    });
+    expect(saved).toMatchObject({
+      value: { sort: "best", fitAvailable: true },
+    });
+  });
+
+  it("defaults to newest and refuses best fit without answers", async () => {
+    expect(await browsePets(deps(rows), {})).toMatchObject({
+      value: { sort: "newest", fitAvailable: false },
+    });
+    expect(await browsePets(deps(rows), { sort: "best" })).toMatchObject({
+      value: { sort: "newest", fitAvailable: false },
+    });
+  });
+
+  it("rejects a cursor it cannot read", async () => {
+    const result = await browsePets(deps(rows), { cursor: "garbage" });
+    expect(result).toMatchObject({ ok: false, error: { code: "VALIDATION" } });
   });
 });

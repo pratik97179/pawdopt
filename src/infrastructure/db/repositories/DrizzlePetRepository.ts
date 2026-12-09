@@ -141,7 +141,14 @@ export class DrizzlePetRepository implements PetRepository {
         birthDate: pets.birthDate,
         status: pets.status,
         shelterName: shelters.name,
+        flatFriendly: pets.flatFriendly,
+        goodWithKids: pets.goodWithKids,
+        goodWithCats: pets.goodWithCats,
+        goodWithDogs: pets.goodWithDogs,
         maxAloneHours: pets.maxAloneHours,
+        energy: pets.energy,
+        listedAt: pets.listedAt,
+        createdAt: pets.createdAt,
         waitingDays: waitingDaysSql,
         distanceKm: distance,
         photoBase: petPhotos.pathBase,
@@ -180,6 +187,17 @@ export class DrizzlePetRepository implements PetRepository {
       reserved: row.status === "reserved",
       distanceKm: row.distanceKm,
       waitingDays: row.waitingDays,
+      listedAt: (row.listedAt ?? row.createdAt).getTime(),
+      traits: {
+        flatFriendly: row.flatFriendly,
+        goodWithKids: row.goodWithKids,
+        goodWithCats: row.goodWithCats,
+        goodWithDogs: row.goodWithDogs,
+        maxAloneHours: row.maxAloneHours,
+        energy: row.energy,
+        waitingDays: row.waitingDays,
+        distanceKm: row.distanceKm,
+      },
     }));
   }
 }

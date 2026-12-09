@@ -36,6 +36,8 @@ export type BrowseCandidate = Readonly<{
   reserved: boolean;
   distanceKm: number;
   waitingDays: number;
+  listedAt: number;
+  traits: MatchablePet;
 }>;
 
 export interface PetRepository {

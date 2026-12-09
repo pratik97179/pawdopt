@@ -67,12 +67,14 @@ export function listLocalities() {
 
 /**
  * Runs BrowsePets against the database.
- * @param params raw URL query params
+ * @param params raw URL query params, including an optional cursor
+ * @param saved the viewer's saved sentence answers, or null
  * @returns the page of pets or an error
  */
 export function browsePets(
   params: Readonly<Record<string, string | string[] | undefined>>,
+  saved: MatchSelection | null = null,
 ) {
   const { pets, localities } = matchDeps();
-  return browseUseCase({ pets, localities }, params);
+  return browseUseCase({ pets, localities }, params, saved);
 }
