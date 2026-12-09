@@ -1,0 +1,91 @@
+{
+  "id": "TASK-6",
+  "title": "Button, IconButton, RoundAction, Pill and Avatar primitives with all states",
+  "category": "feature",
+  "milestone": "M1",
+  "flows": [
+    "FLOW-2",
+    "FLOW-3"
+  ],
+  "description": "Build the action and label primitives from PRD §7.4 using tokens only, with every state (default, hover, pressed, focus-visible, disabled, loading) shown in the gallery.",
+  "acceptanceCriteria": [
+    "Button variants primary, secondary, ghost, danger; sizes md (48px) and lg (56px); loading shows a spinner, keeps width and sets aria-busy",
+    "Button renders <a> when href is given and <button type=\"button\"> otherwise",
+    "IconButton requires an aria-label prop (TypeScript error without it); 44px minimum target",
+    "RoundAction is a 60px circle used for deck actions with pressed scale .97 and motion-fast ease-out",
+    "Pill variants neutral, positive, warm, glass; optional leading icon",
+    "Avatar shows image or initials fallback; AvatarStack overlaps with a ring of color-bg-page and shows \"+N\" beyond max",
+    "Hover styles apply only under @media (hover: hover)",
+    "Gallery shows every variant × state; component tests cover loading, disabled and the a11y props",
+    "New unit tests pass with `npm test`",
+    "Playwright test for /dev/design-system#primitives passes with no serious or critical axe violations",
+    "agent-browser smoke: console clean; screenshots .agent/screenshots/TASK-6-1.png and TASK-6-2.png saved and match PRD §7",
+    "`npm run lint && npx tsc --noEmit && npm test` all pass with zero errors"
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "description": "Build Button",
+      "details": "src/ui/design-system/primitives/Button.tsx + .module.css; variants via data attributes.",
+      "pass": false
+    },
+    {
+      "step": 2,
+      "description": "Build IconButton and RoundAction",
+      "details": "Shared base styles; aria-label required in the props type.",
+      "pass": false
+    },
+    {
+      "step": 3,
+      "description": "Build Pill",
+      "details": "Variants and optional icon.",
+      "pass": false
+    },
+    {
+      "step": 4,
+      "description": "Build Avatar and AvatarStack",
+      "details": "next/image with sizes; initials from name.",
+      "pass": false
+    },
+    {
+      "step": 5,
+      "description": "Add to gallery",
+      "details": "Primitives section, state matrix with forced states via data-state for screenshots.",
+      "pass": false
+    },
+    {
+      "step": 6,
+      "description": "Write unit tests",
+      "details": "Vitest tests beside each new domain rule and use case, using in-memory adapters from tests/support/. Cover the happy path and every error code the task introduces.",
+      "pass": false
+    },
+    {
+      "step": 7,
+      "description": "Add a Playwright happy-path test",
+      "details": "Add a test case for this slice to tests/e2e/smoke.spec.ts (create the file if missing) that exercises /dev/design-system#primitives and asserts the visible outcome; include an @axe-core/playwright check with no serious or critical violations. Run `npm run test:e2e`.",
+      "pass": false
+    },
+    {
+      "step": 8,
+      "description": "Smoke test with agent-browser",
+      "details": "Start the dev server, open http://localhost:3000/dev/design-system#primitives at 1280px and 390px widths, exercise the change, confirm the console has no errors, save .agent/screenshots/TASK-6-1.png (desktop) and TASK-6-2.png (mobile), and check both against PRD §7 and the locked prototype.",
+      "pass": false
+    },
+    {
+      "step": 9,
+      "description": "Run quality gates",
+      "details": "npm run lint && npx tsc --noEmit && npm test. Fix every error before finishing.",
+      "pass": false
+    }
+  ],
+  "dependencies": [
+    "TASK-5"
+  ],
+  "prerequisites": [
+    "P-1",
+    "P-10",
+    "P-12"
+  ],
+  "estimatedComplexity": "medium",
+  "technicalNotes": []
+}

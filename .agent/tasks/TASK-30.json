@@ -1,0 +1,93 @@
+{
+  "id": "TASK-30",
+  "title": "Adopter can shortlist a pet and sees the shortlist dock; guests are sent to sign in and come back",
+  "category": "feature",
+  "milestone": "M2",
+  "flows": [
+    "FLOW-3",
+    "FLOW-2"
+  ],
+  "description": "FLOW-3 step 2 and FLOW-2 ♥ action: AddToShortlist / RemoveFromShortlist use cases, heart on deck, profile, tiles and rows (optimistic), the ShortlistDock pattern (stacked faces, \"N on your shortlist\", \"Compare\"), and guest redirect to sign in with the action replayed.",
+  "acceptanceCriteria": [
+    "Heart toggles optimistically, fills with the accent colour, has aria-pressed and label \"Save <name>\" / \"Remove <name>\"",
+    "Deck ♥ (button, ArrowRight, swipe right) saves the top pet and animates it out right",
+    "Dock springs in at bottom-left ≥ bp-compact and full width above the TabBar on compact; it shows up to 3 faces + count and a \"Compare\" link; hidden when empty",
+    "Shortlist maximum 30: the 31st returns CONFLICT \"Your shortlist is full. Remove a pet to add another.\"",
+    "Guest heart → /sign-in?next=<current>&action=shortlist:<petId>; after sign-in the pet is saved and a toast \"Saved <name>\" shows",
+    "Shelter staff do not see hearts",
+    "Unit tests cover add/remove/idempotency/limit",
+    "New unit tests pass with `npm test`",
+    "Playwright test for / passes with no serious or critical axe violations",
+    "agent-browser smoke: console clean; screenshots .agent/screenshots/TASK-30-1.png and TASK-30-2.png saved and match PRD §7",
+    "`npm run lint && npx tsc --noEmit && npm test` all pass with zero errors"
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "description": "Use cases + repo",
+      "details": "AddToShortlist, RemoveFromShortlist, ListShortlist; ShortlistRepository.",
+      "pass": false
+    },
+    {
+      "step": 2,
+      "description": "Heart control",
+      "details": "ui/features/shortlist/SaveButton.tsx with useOptimistic and server action.",
+      "pass": false
+    },
+    {
+      "step": 3,
+      "description": "Dock",
+      "details": "design-system/patterns/ShortlistDock.tsx mounted in the public layout for adopters.",
+      "pass": false
+    },
+    {
+      "step": 4,
+      "description": "Deck right action",
+      "details": "Wire ArrowRight/swipe right in MatchDeck.",
+      "pass": false
+    },
+    {
+      "step": 5,
+      "description": "Guest replay",
+      "details": "Use the pendingAction helper from TASK-13.",
+      "pass": false
+    },
+    {
+      "step": 6,
+      "description": "Write unit tests",
+      "details": "Vitest tests beside each new domain rule and use case, using in-memory adapters from tests/support/. Cover the happy path and every error code the task introduces.",
+      "pass": false
+    },
+    {
+      "step": 7,
+      "description": "Add a Playwright happy-path test",
+      "details": "Add a test case for this slice to tests/e2e/flow-3-pet-profile.spec.ts (create the file if missing) that exercises / and asserts the visible outcome; include an @axe-core/playwright check with no serious or critical violations. Run `npm run test:e2e`.",
+      "pass": false
+    },
+    {
+      "step": 8,
+      "description": "Smoke test with agent-browser",
+      "details": "Start the dev server, open http://localhost:3000/ at 1280px and 390px widths, exercise the change, confirm the console has no errors, save .agent/screenshots/TASK-30-1.png (desktop) and TASK-30-2.png (mobile), and check both against PRD §7 and the locked prototype.",
+      "pass": false
+    },
+    {
+      "step": 9,
+      "description": "Run quality gates",
+      "details": "npm run lint && npx tsc --noEmit && npm test. Fix every error before finishing.",
+      "pass": false
+    }
+  ],
+  "dependencies": [
+    "TASK-22",
+    "TASK-29",
+    "TASK-13"
+  ],
+  "prerequisites": [
+    "P-1",
+    "P-3",
+    "P-8",
+    "P-10"
+  ],
+  "estimatedComplexity": "high",
+  "technicalNotes": []
+}

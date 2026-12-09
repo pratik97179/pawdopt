@@ -1,0 +1,76 @@
+{
+  "id": "TASK-46",
+  "title": "Adopter can add a visit to their calendar, reschedule or cancel it",
+  "category": "feature",
+  "milestone": "M3",
+  "flows": [
+    "FLOW-5"
+  ],
+  "description": "FLOW-5 step 3 actions: \"Add to calendar\" downloads an .ics file; \"Reschedule\" cancels and reopens the picker; \"Cancel visit\" (ConfirmDialog, warning if < 12 h away) runs CancelVisit (visit cancelled, slot count decremented, application → in_review, VisitCancelled emitted).",
+  "acceptanceCriteria": [
+    ".ics has correct DTSTART/DTEND in UTC, summary \"Meet <pet> at <shelter>\", location = shelter address",
+    "Cancel within 12 h shows \"This visit is soon. The shelter may have set time aside for you.\" before confirming",
+    "CancelVisit decrements booked_count and sets application back to in_review in one transaction",
+    "Reschedule keeps the user on the page with the picker open and the old slot released",
+    "Unit tests cover CancelVisit and the ics builder",
+    "New unit tests pass with `npm test`",
+    "Playwright test for /applications/[id] passes with no serious or critical axe violations",
+    "agent-browser smoke: console clean; screenshots .agent/screenshots/TASK-46-1.png and TASK-46-2.png saved and match PRD §7",
+    "`npm run lint && npx tsc --noEmit && npm test` all pass with zero errors"
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "description": "ICS builder",
+      "details": "domain/visit/ics.ts pure function with tests; route app/api/visits/[id]/ics/route.ts (owner only).",
+      "pass": false
+    },
+    {
+      "step": 2,
+      "description": "CancelVisit",
+      "details": "Use case with UnitOfWork.",
+      "pass": false
+    },
+    {
+      "step": 3,
+      "description": "UI",
+      "details": "Actions in the booked state.",
+      "pass": false
+    },
+    {
+      "step": 4,
+      "description": "Write unit tests",
+      "details": "Vitest tests beside each new domain rule and use case, using in-memory adapters from tests/support/. Cover the happy path and every error code the task introduces.",
+      "pass": false
+    },
+    {
+      "step": 5,
+      "description": "Add a Playwright happy-path test",
+      "details": "Add a test case for this slice to tests/e2e/flow-5-visit.spec.ts (create the file if missing) that exercises /applications/[id] and asserts the visible outcome; include an @axe-core/playwright check with no serious or critical violations. Run `npm run test:e2e`.",
+      "pass": false
+    },
+    {
+      "step": 6,
+      "description": "Smoke test with agent-browser",
+      "details": "Start the dev server, open http://localhost:3000/applications/[id] at 1280px and 390px widths, exercise the change, confirm the console has no errors, save .agent/screenshots/TASK-46-1.png (desktop) and TASK-46-2.png (mobile), and check both against PRD §7 and the locked prototype.",
+      "pass": false
+    },
+    {
+      "step": 7,
+      "description": "Run quality gates",
+      "details": "npm run lint && npx tsc --noEmit && npm test. Fix every error before finishing.",
+      "pass": false
+    }
+  ],
+  "dependencies": [
+    "TASK-45"
+  ],
+  "prerequisites": [
+    "P-1",
+    "P-3",
+    "P-8",
+    "P-10"
+  ],
+  "estimatedComplexity": "medium",
+  "technicalNotes": []
+}

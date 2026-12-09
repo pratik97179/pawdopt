@@ -1,0 +1,84 @@
+{
+  "id": "TASK-10",
+  "title": "Mailer port with Resend, console and capture drivers plus test mail reader",
+  "category": "integration",
+  "milestone": "M1",
+  "flows": [
+    "FLOW-1",
+    "FLOW-6"
+  ],
+  "description": "Create the Mailer port and three drivers selected by MAIL_DRIVER (resend | console | capture), an email layout template in the brand style, and the test-only route that returns the latest captured mail for an address.",
+  "acceptanceCriteria": [
+    "src/application/ports/Mailer.ts defines send({ to, subject, html, text }): Promise<Result<{ id: string }>>",
+    "ResendMailer uses RESEND_API_KEY and EMAIL_FROM; ConsoleMailer logs subject + recipient only (never full links in production logs); CaptureMailer inserts into test_mail",
+    "composition/container.ts picks the driver: MAIL_DRIVER if set, else resend when RESEND_API_KEY is set, else console",
+    "GET /api/test/mail?to= returns { subject, html, text, links: string[] } for the latest mail and 404 when none; the route returns 404 for every request unless MAIL_DRIVER=capture",
+    "Email layout template (src/infrastructure/mail/templates/layout.ts) renders a plain, warm HTML email with text fallback using brand colours",
+    "Unit tests cover driver selection and CaptureMailer; route test confirms 404 outside capture mode",
+    "New unit tests pass with `npm test`",
+    "Smoke check: captured mail is returned by /api/test/mail; one real Resend send to the account owner returns an id",
+    "`npm run lint && npx tsc --noEmit && npm test` all pass with zero errors"
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "description": "Define the port",
+      "details": "Mailer.ts in application/ports.",
+      "pass": false
+    },
+    {
+      "step": 2,
+      "description": "Write drivers",
+      "details": "infrastructure/mail/ResendMailer.ts, ConsoleMailer.ts, CaptureMailer.ts.",
+      "pass": false
+    },
+    {
+      "step": 3,
+      "description": "Template",
+      "details": "layout.ts producing html + text; extract links helper for the test route.",
+      "pass": false
+    },
+    {
+      "step": 4,
+      "description": "Wire the container",
+      "details": "Driver selection in composition/container.ts.",
+      "pass": false
+    },
+    {
+      "step": 5,
+      "description": "Test route",
+      "details": "app/api/test/mail/route.ts guarded by MAIL_DRIVER === \"capture\".",
+      "pass": false
+    },
+    {
+      "step": 6,
+      "description": "Write unit tests",
+      "details": "Vitest tests beside each new domain rule and use case, using in-memory adapters from tests/support/. Cover the happy path and every error code the task introduces.",
+      "pass": false
+    },
+    {
+      "step": 7,
+      "description": "Smoke test outside the browser",
+      "details": "With MAIL_DRIVER=capture, call the mailer from a small script (tsx), then curl \"http://localhost:3000/api/test/mail?to=adopter%40test.pawdopt.dev\" and confirm subject and link appear. With MAIL_DRIVER=resend, send one mail to the Resend account owner address only (onboarding@resend.dev restriction) and confirm a 200 with an id.",
+      "pass": false
+    },
+    {
+      "step": 8,
+      "description": "Run quality gates",
+      "details": "npm run lint && npx tsc --noEmit && npm test. Fix every error before finishing.",
+      "pass": false
+    }
+  ],
+  "dependencies": [
+    "TASK-3"
+  ],
+  "prerequisites": [
+    "P-6",
+    "P-9"
+  ],
+  "estimatedComplexity": "medium",
+  "technicalNotes": [
+    "onboarding@resend.dev only delivers to the Resend account owner; e2e tests always use capture.",
+    "Never log API keys or full magic links."
+  ]
+}

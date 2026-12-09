@@ -1,0 +1,61 @@
+{
+  "id": "TASK-50",
+  "title": "Operator verifies a pending shelter with npm run shelter:verify",
+  "category": "feature",
+  "milestone": "M4",
+  "flows": [
+    "FLOW-7"
+  ],
+  "description": "FLOW-7 step 3: VerifyShelter use case called by scripts/shelter-verify.ts with a system admin actor, setting status verified and verified_at, writing a ShelterVerified event for the notification system (delivered in M5). The same use case is what a future admin console will call.",
+  "acceptanceCriteria": [
+    "VerifyShelter requires permission shelter.verify (admin); the CLI builds a system actor with role admin",
+    "Pending → verified sets verified_at; already verified returns CONFLICT and the CLI prints \"<name> is already verified\" (exit 0)",
+    "Unknown slug prints \"No shelter with slug <slug>\" and exits 1",
+    "ShelterVerified event published",
+    "Unit tests cover permission denial for shelter_staff and the transitions",
+    "New unit tests pass with `npm test`",
+    "Smoke check: `npm run shelter:verify -- <slug>` prints \"Verified <name>\" and exits 0; unknown slug exits 1",
+    "`npm run lint && npx tsc --noEmit && npm test` all pass with zero errors"
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "description": "Use case",
+      "details": "application/use-cases/shelter/VerifyShelter.ts.",
+      "pass": false
+    },
+    {
+      "step": 2,
+      "description": "CLI",
+      "details": "scripts/shelter-verify.ts run with tsx; package.json script shelter:verify.",
+      "pass": false
+    },
+    {
+      "step": 3,
+      "description": "Write unit tests",
+      "details": "Vitest tests beside each new domain rule and use case, using in-memory adapters from tests/support/. Cover the happy path and every error code the task introduces.",
+      "pass": false
+    },
+    {
+      "step": 4,
+      "description": "Smoke test outside the browser",
+      "details": "Run `npm run shelter:verify -- <pending-slug>` against DATABASE_URL and check the output and that the shelter row is verified; run it again and check the \"already verified\" message; run with an unknown slug and check the exit code is 1.",
+      "pass": false
+    },
+    {
+      "step": 5,
+      "description": "Run quality gates",
+      "details": "npm run lint && npx tsc --noEmit && npm test. Fix every error before finishing.",
+      "pass": false
+    }
+  ],
+  "dependencies": [
+    "TASK-49"
+  ],
+  "prerequisites": [
+    "P-2",
+    "P-3"
+  ],
+  "estimatedComplexity": "low",
+  "technicalNotes": []
+}

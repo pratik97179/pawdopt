@@ -1,0 +1,92 @@
+{
+  "id": "TASK-4",
+  "title": "Design tokens v2 build and globals; /dev/design-system shows every token",
+  "category": "feature",
+  "milestone": "M1",
+  "flows": [
+    "FLOW-2",
+    "FLOW-3"
+  ],
+  "description": "Implement the three-tier token system from PRD §7.2 as src/ui/design-system/tokens/tokens.json, a build script that emits src/styles/tokens.css, base globals (reset, type, focus ring, reduced motion), and the dev-only gallery route showing colour, type, space, radius, shadow and motion tokens.",
+  "acceptanceCriteria": [
+    "tokens.json has ref, semantic and component tiers; every value in PRD §7.2 tables is present with the exact name and value",
+    "`npm run tokens` regenerates src/styles/tokens.css deterministically (running twice gives no diff)",
+    "globals.css sets the system font stack with Inter via next/font as fallback, type-body on body, color-bg-page background, focus-visible ring (2px text-primary, 3px offset), and a prefers-reduced-motion block that disables transitions and animations",
+    "/dev/design-system renders swatches with name + value + contrast ratio vs color-bg-page, the full type scale, space, radius, shadow and motion samples",
+    "/dev/design-system returns 404 when NODE_ENV=production",
+    "A unit test asserts every semantic colour token used for text meets 4.5:1 on color-bg-page except color-text-faint",
+    "New unit tests pass with `npm test`",
+    "Playwright test for /dev/design-system passes with no serious or critical axe violations",
+    "agent-browser smoke: console clean; screenshots .agent/screenshots/TASK-4-1.png and TASK-4-2.png saved and match PRD §7",
+    "`npm run lint && npx tsc --noEmit && npm test` all pass with zero errors"
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "description": "Write tokens.json",
+      "details": "Encode PRD §7.2 exactly; component tier starts with button.* and deck.* only.",
+      "pass": false
+    },
+    {
+      "step": 2,
+      "description": "Write the build script",
+      "details": "scripts/build-tokens.mjs: flatten to CSS custom properties (--color-text-muted etc.), fluid values kept as clamp() strings, semantic vars referencing ref vars.",
+      "pass": false
+    },
+    {
+      "step": 3,
+      "description": "Write globals",
+      "details": "src/styles/globals.css imports tokens.css; reset, base type, focus ring, reduced motion; load Inter via next/font in app/layout.tsx.",
+      "pass": false
+    },
+    {
+      "step": 4,
+      "description": "Build the gallery shell",
+      "details": "src/app/dev/design-system/page.tsx with sections (Tokens now; Icons, Primitives, Patterns, Layout added by later tasks); notFound() in production.",
+      "pass": false
+    },
+    {
+      "step": 5,
+      "description": "Contrast test",
+      "details": "src/ui/design-system/tokens/contrast.test.ts computes WCAG contrast from tokens.json.",
+      "pass": false
+    },
+    {
+      "step": 6,
+      "description": "Write unit tests",
+      "details": "Vitest tests beside each new domain rule and use case, using in-memory adapters from tests/support/. Cover the happy path and every error code the task introduces.",
+      "pass": false
+    },
+    {
+      "step": 7,
+      "description": "Add a Playwright happy-path test",
+      "details": "Add a test case for this slice to tests/e2e/smoke.spec.ts (create the file if missing) that exercises /dev/design-system and asserts the visible outcome; include an @axe-core/playwright check with no serious or critical violations. Run `npm run test:e2e`.",
+      "pass": false
+    },
+    {
+      "step": 8,
+      "description": "Smoke test with agent-browser",
+      "details": "Start the dev server, open http://localhost:3000/dev/design-system at 1280px and 390px widths, exercise the change, confirm the console has no errors, save .agent/screenshots/TASK-4-1.png (desktop) and TASK-4-2.png (mobile), and check both against PRD §7 and the locked prototype.",
+      "pass": false
+    },
+    {
+      "step": 9,
+      "description": "Run quality gates",
+      "details": "npm run lint && npx tsc --noEmit && npm test. Fix every error before finishing.",
+      "pass": false
+    }
+  ],
+  "dependencies": [
+    "TASK-2"
+  ],
+  "prerequisites": [
+    "P-1",
+    "P-10",
+    "P-12"
+  ],
+  "estimatedComplexity": "medium",
+  "technicalNotes": [
+    "No raw hex in components after this task; tokens only (PRD §5.1).",
+    "Avoid the AI-default traps: no serif display, no all-caps eyebrows, no violet."
+  ]
+}

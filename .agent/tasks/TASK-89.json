@@ -1,0 +1,42 @@
+{
+  "id": "TASK-89",
+  "title": "Document the design system and local setup",
+  "category": "docs",
+  "milestone": "M6",
+  "flows": [],
+  "description": "Write docs/design-system.md (principles, tokens, components with when-to-use, adaptive rules, voice) generated from the real code, and update README.md with setup (env names only, never values), scripts, test commands, the shelter:verify and jobs:emails commands, and the architecture overview.",
+  "acceptanceCriteria": [
+    "docs/design-system.md covers every token group and every component in ui/design-system with purpose, variants and states, and links to /dev/design-system",
+    "README.md lists required env var names with where to get each, never values",
+    "README explains layers and the dependency rule with the folder map from PRD §4.2",
+    "All commands in the README run successfully as written"
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "description": "Design system doc",
+      "details": "Write from the code and gallery; include do/don't for the asymmetric layout and no-card rule.",
+      "pass": false
+    },
+    {
+      "step": 2,
+      "description": "README",
+      "details": "Setup, scripts, testing, operations, architecture.",
+      "pass": false
+    },
+    {
+      "step": 3,
+      "description": "Verify commands",
+      "details": "Run each documented command.",
+      "pass": false
+    }
+  ],
+  "dependencies": [
+    "TASK-88"
+  ],
+  "prerequisites": [
+    "P-1"
+  ],
+  "estimatedComplexity": "low",
+  "technicalNotes": []
+}

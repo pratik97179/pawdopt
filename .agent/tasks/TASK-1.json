@@ -1,0 +1,75 @@
+{
+  "id": "TASK-1",
+  "title": "Verify prerequisites and sandbox tooling",
+  "category": "setup",
+  "milestone": "M1",
+  "flows": [],
+  "description": "Re-verify the user-owned rows of .agent/prd/PREREQUISITES.md inside the sandbox, confirm the existing app boots (Next.js src/ layout, command run beside src/ where package.json is), confirm agent-browser can open it, and seed .agent/STRUCTURE.md from the real repo. Playwright itself is installed by TASK-2.",
+  "acceptanceCriteria": [
+    "P-2, P-5, P-6 and P-7 pass their \"How to verify\" check (P-2 via @neondatabase/serverless over HTTPS, not raw psql on 5432)",
+    "Every agent-owned row is `planned` and names a task that exists in .agent/tasks.json",
+    ".env.local contains every env var name listed in PRD §14; missing names added as TODO_FILL_MANUALLY; no value printed, logged or committed",
+    "`node -v` prints v22 or later",
+    "`npm run dev` (run from the folder holding package.json) serves http://localhost:3000 with a clean console",
+    "agent-browser opens http://localhost:3000 and saves .agent/screenshots/TASK-1-1.png",
+    ".agent/STRUCTURE.md lists the real top-level directories, one short line each"
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "description": "Read the ledger",
+      "details": "Open .agent/prd/PREREQUISITES.md; list each row with owner, tier, status and verify command.",
+      "pass": false
+    },
+    {
+      "step": 2,
+      "description": "Verify env var names",
+      "details": "Parse .env.local with a small Node script (values may contain & and must not be shell-sourced). Confirm every name in PRD §14 exists; add missing ones as TODO_FILL_MANUALLY (MAIL_DRIVER, AUTH_SECRET may be added here as placeholders). Print only names and set/missing.",
+      "pass": false
+    },
+    {
+      "step": 3,
+      "description": "Check user-owned rows",
+      "details": "P-2: run a one-off Node script with @neondatabase/serverless (npx-installed into a temp dir, not the project) that runs `select 1` on DATABASE_URL and TEST_DATABASE_URL. P-5: GET the Google authorize URL with the client id and redirect URI; the redirect must not contain invalid_client. P-6: GET https://api.resend.com/domains with the key; 200 or 401 restricted_api_key both mean valid. P-7: GET the Mapbox light-v11 style with Referer http://localhost:3000/; expect 200. Any failure that is not an approved-gap → output BLOCKED with the row ID.",
+      "pass": false
+    },
+    {
+      "step": 4,
+      "description": "Check agent-owned rows",
+      "details": "Confirm each agent-owned row is `planned` and the task it names exists in .agent/tasks.json.",
+      "pass": false
+    },
+    {
+      "step": 5,
+      "description": "Boot the dev server",
+      "details": "Run `npm install` if node_modules is missing, then `npm run dev` in the background from the folder holding package.json; curl http://localhost:3000 until 200.",
+      "pass": false
+    },
+    {
+      "step": 6,
+      "description": "Verify agent-browser",
+      "details": "Open http://localhost:3000, read console messages, save .agent/screenshots/TASK-1-1.png.",
+      "pass": false
+    },
+    {
+      "step": 7,
+      "description": "Seed STRUCTURE.md",
+      "details": "Replace the template entries in .agent/STRUCTURE.md with the real top-level directories, one short \"what it is\" line each.",
+      "pass": false
+    }
+  ],
+  "dependencies": [],
+  "prerequisites": [
+    "P-2",
+    "P-5",
+    "P-6",
+    "P-7"
+  ],
+  "estimatedComplexity": "low",
+  "technicalNotes": [
+    "Gates implementation: if no smoke option can open the app for environmental reasons, output BLOCKED.",
+    "Raw Postgres on port 5432 stalled from the local shell during PRD verification; use the Neon serverless driver (HTTPS/WebSocket on 443).",
+    "Secrets stay in .env.local; never copy them into PRD, task files, logs or chat.",
+    "Code lives in src/ but package.json does not, so `npm run dev` inside src/ fails. If .agent/PROMPT.md still says to run it in src, run it beside src/ instead, do not edit Ralph config, and note it in .agent/logs/LOG.md."
+  ]
+}

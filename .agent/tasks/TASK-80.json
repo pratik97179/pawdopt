@@ -1,0 +1,71 @@
+{
+  "id": "TASK-80",
+  "title": "Visitor can view a shelter page with its available pets",
+  "category": "feature",
+  "milestone": "M6",
+  "flows": [
+    "FLOW-9"
+  ],
+  "description": "FLOW-9 step 3: GetShelter and /shelters/[slug] — header (logo, name, Verified, about, hours, address with a small static Mapbox image), available pets as PetTiles, and contact rule (message only after an application).",
+  "acceptanceCriteria": [
+    "Unknown or unverified slug → 404",
+    "Static map image via the Mapbox Static Images API with a marker; alt \"Map showing <shelter> in <locality>\"",
+    "Pets section lists available pets (reserved with pill) linking to profiles",
+    "Contact area: adopters with an application see \"Open conversation\"; others see \"Apply for a pet to message this shelter\"",
+    "Phone and email shown as tel: and mailto: links",
+    "Unit tests cover GetShelter visibility",
+    "New unit tests pass with `npm test`",
+    "Playwright test for /shelters/[slug] passes with no serious or critical axe violations",
+    "agent-browser smoke: console clean; screenshots .agent/screenshots/TASK-80-1.png and TASK-80-2.png saved and match PRD §7",
+    "`npm run lint && npx tsc --noEmit && npm test` all pass with zero errors"
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "description": "Use case",
+      "details": "GetShelter.",
+      "pass": false
+    },
+    {
+      "step": 2,
+      "description": "Page",
+      "details": "app/(public)/shelters/[slug]/page.tsx.",
+      "pass": false
+    },
+    {
+      "step": 3,
+      "description": "Write unit tests",
+      "details": "Vitest tests beside each new domain rule and use case, using in-memory adapters from tests/support/. Cover the happy path and every error code the task introduces.",
+      "pass": false
+    },
+    {
+      "step": 4,
+      "description": "Add a Playwright happy-path test",
+      "details": "Add a test case for this slice to tests/e2e/flow-9-shelters-map.spec.ts (create the file if missing) that exercises /shelters/[slug] and asserts the visible outcome; include an @axe-core/playwright check with no serious or critical violations. Run `npm run test:e2e`.",
+      "pass": false
+    },
+    {
+      "step": 5,
+      "description": "Smoke test with agent-browser",
+      "details": "Start the dev server, open http://localhost:3000/shelters/[slug] at 1280px and 390px widths, exercise the change, confirm the console has no errors, save .agent/screenshots/TASK-80-1.png (desktop) and TASK-80-2.png (mobile), and check both against PRD §7 and the locked prototype.",
+      "pass": false
+    },
+    {
+      "step": 6,
+      "description": "Run quality gates",
+      "details": "npm run lint && npx tsc --noEmit && npm test. Fix every error before finishing.",
+      "pass": false
+    }
+  ],
+  "dependencies": [
+    "TASK-78"
+  ],
+  "prerequisites": [
+    "P-1",
+    "P-3",
+    "P-8",
+    "P-10"
+  ],
+  "estimatedComplexity": "medium",
+  "technicalNotes": []
+}

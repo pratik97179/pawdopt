@@ -1,0 +1,71 @@
+{
+  "id": "TASK-90",
+  "title": "Full app walkthrough across every flow on desktop and mobile",
+  "category": "e2e",
+  "milestone": "M6",
+  "flows": [
+    "FLOW-1",
+    "FLOW-2",
+    "FLOW-3",
+    "FLOW-4",
+    "FLOW-5",
+    "FLOW-6",
+    "FLOW-7",
+    "FLOW-8",
+    "FLOW-9",
+    "FLOW-10"
+  ],
+  "description": "One Playwright spec tests/e2e/full-walkthrough.spec.ts following the PRD app map end to end, plus final quality gates: axe on every visited page, Lighthouse mobile scores, and layer-boundary lint.",
+  "acceptanceCriteria": [
+    "Walkthrough: new shelter registers and is verified by CLI, lists a pet with a photo; new adopter signs in by magic link, sets the sentence, finds that pet in the deck, shortlists, compares, completes the profile, applies; staff starts review and publishes slots; adopter books; they exchange messages; staff records the visit, approves and marks adopted; adopter sees Adopted and a notification; adopter checks /shelters map and settings",
+    "Runs green in both desktop and mobile projects",
+    "Every visited page has no serious or critical axe violations",
+    "Lighthouse mobile on / and /pets/[id]: Performance ≥ 85, Accessibility ≥ 95 (recorded in .agent/logs/LOG.md)",
+    "Unit coverage for src/domain and src/application ≥ 90% lines (`npm test -- --coverage`)",
+    "npm run lint && npx tsc --noEmit && npm test && npm run test:e2e all pass"
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "description": "Write the walkthrough",
+      "details": "tests/e2e/full-walkthrough.spec.ts with test.step per flow, using two browser contexts (shelter, adopter) and the CLI for verification.",
+      "pass": false
+    },
+    {
+      "step": 2,
+      "description": "Accessibility",
+      "details": "AxeBuilder after each navigation.",
+      "pass": false
+    },
+    {
+      "step": 3,
+      "description": "Lighthouse",
+      "details": "Run Lighthouse CLI (npx lighthouse --preset=perf --form-factor=mobile) against a production build (`npm run build && npm start`).",
+      "pass": false
+    },
+    {
+      "step": 4,
+      "description": "Coverage",
+      "details": "Enable v8 coverage for src/domain and src/application; fix gaps below 90%.",
+      "pass": false
+    },
+    {
+      "step": 5,
+      "description": "Final gates",
+      "details": "Run every suite three times; record results and screenshots .agent/screenshots/TASK-90-<n>.png.",
+      "pass": false
+    }
+  ],
+  "dependencies": [
+    "TASK-89"
+  ],
+  "prerequisites": [
+    "P-1",
+    "P-3",
+    "P-8",
+    "P-9",
+    "P-10"
+  ],
+  "estimatedComplexity": "high",
+  "technicalNotes": []
+}

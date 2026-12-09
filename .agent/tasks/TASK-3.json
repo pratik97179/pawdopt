@@ -1,0 +1,90 @@
+{
+  "id": "TASK-3",
+  "title": "Neon client, Drizzle migrations and idempotent seed with test users and pets",
+  "category": "setup",
+  "milestone": "M1",
+  "flows": [],
+  "description": "Create the database layer: Drizzle schema for every table in PRD §10, a Neon WebSocket client, migrations, a test-database reset helper, and an idempotent seed with localities, shelters, pets with photos, visit slots, sample applications and the four test users (P-8).",
+  "acceptanceCriteria": [
+    "src/infrastructure/db/schema/ has one file per aggregate covering every table and enum in PRD §10, plus Auth.js adapter tables",
+    "src/infrastructure/db/client.ts exports a Drizzle instance over @neondatabase/serverless Pool (ws) that supports transactions",
+    "`npm run db:generate` creates SQL migrations in src/infrastructure/db/migrations; `npm run db:migrate` applies them to DATABASE_URL and, with DB_TARGET=test, to TEST_DATABASE_URL",
+    "Unique partial index on applications(adopter_id, pet_id) where status is open; check booked_count <= capacity on visit_slots",
+    "`npm run db:seed` exits 0 and running it twice leaves the same row counts (idempotent)",
+    "Seed creates 12 Bengaluru localities, 3 verified shelters + 1 pending, 24 pets (mixed species, fit attributes, waiting days), 1–4 photos each copied from design/directions/img to public/seed, visit slots for the next 14 days, and 2 sample applications (one in_review)",
+    "Seed creates adopter@test.pawdopt.dev (complete adopter profile), new-adopter@test.pawdopt.dev (role adopter, no profile), staff@test.pawdopt.dev (owner of a verified shelter), pending@test.pawdopt.dev (owner of the pending shelter)",
+    "tests/support/db.ts exposes resetTestDb() that truncates all tables on TEST_DATABASE_URL and reseeds",
+    "scripts/check-db.mjs prints ok for both URLs without printing the URLs"
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "description": "Write the schema",
+      "details": "One file per aggregate in src/infrastructure/db/schema (users/auth, localities, adopter, shelters, pets, shortlist, applications, visits, messaging, notifications, test_mail). Use pgEnum mirrored from `as const` arrays in src/domain.",
+      "pass": false
+    },
+    {
+      "step": 2,
+      "description": "Create the client",
+      "details": "client.ts: Pool from @neondatabase/serverless with neonConfig.webSocketConstructor = ws; drizzle(pool, { schema }). Choose URL from DB_TARGET (test → TEST_DATABASE_URL).",
+      "pass": false
+    },
+    {
+      "step": 3,
+      "description": "Configure drizzle-kit",
+      "details": "drizzle.config.ts at root; scripts db:generate, db:migrate (uses drizzle-orm migrator so it works over the serverless driver).",
+      "pass": false
+    },
+    {
+      "step": 4,
+      "description": "Generate and apply migrations",
+      "details": "npm run db:generate; npm run db:migrate; DB_TARGET=test npm run db:migrate.",
+      "pass": false
+    },
+    {
+      "step": 5,
+      "description": "Write the seed",
+      "details": "src/infrastructure/db/seed/*.ts split by entity; upsert on natural keys (email, slug, pet name + shelter) so reruns are safe; copy photos to public/seed/ and insert pet_photos rows.",
+      "pass": false
+    },
+    {
+      "step": 6,
+      "description": "Add test helpers",
+      "details": "tests/support/db.ts resetTestDb(); scripts/check-db.mjs.",
+      "pass": false
+    },
+    {
+      "step": 7,
+      "description": "Repository integration test",
+      "details": "One Vitest integration test (tagged, runs against TEST_DATABASE_URL) that resets, seeds and counts rows per table.",
+      "pass": false
+    },
+    {
+      "step": 8,
+      "description": "Smoke",
+      "details": "Run db:seed twice and compare counts; run scripts/check-db.mjs.",
+      "pass": false
+    },
+    {
+      "step": 9,
+      "description": "Run gates",
+      "details": "npm run lint && npx tsc --noEmit && npm test.",
+      "pass": false
+    }
+  ],
+  "dependencies": [
+    "TASK-2"
+  ],
+  "prerequisites": [
+    "P-2",
+    "P-3",
+    "P-8",
+    "P-11"
+  ],
+  "estimatedComplexity": "high",
+  "technicalNotes": [
+    "Port 5432 stalled from the local shell; the WebSocket driver uses 443.",
+    "Seed photos are Unsplash stand-ins; add \"Photos: Unsplash\" credit only where seed images show (PRD §17).",
+    "public/uploads/ and public/seed/ belong in .gitignore except a .gitkeep; seed copies photos at run time."
+  ]
+}

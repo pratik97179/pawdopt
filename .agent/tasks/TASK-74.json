@@ -1,0 +1,71 @@
+{
+  "id": "TASK-74",
+  "title": "Notifications are also sent by email, without flooding inboxes",
+  "category": "integration",
+  "milestone": "M5",
+  "flows": [
+    "FLOW-6"
+  ],
+  "description": "FLOW-6 step 5–6 email channel: an email handler on the dispatcher renders a template per notification type and sends via the Mailer. MessageSent emails go only if still unread after 10 minutes, max one per thread per hour (scheduled check via a pending_emails table processed by a CLI job).",
+  "acceptanceCriteria": [
+    "Templates per type with subject lines (e.g. \"Your application for Juniper was approved\") and a button link to the app",
+    "Message emails: a pending_emails row with send_after = now + 10 min; a sender job run by `npm run jobs:emails` (scripts/jobs-emails.ts) sends those still unread and not sent for that thread in the last hour",
+    "Emails respect notification_prefs (defaults true; full UI in TASK-84)",
+    "Mailer failures are retried up to 3 times by the job and never break the user request",
+    "Unit tests cover template rendering, debounce rules and prefs filtering",
+    "New unit tests pass with `npm test`",
+    "Smoke check: captured emails exist for the status change and the unread message, with correct subjects and links",
+    "`npm run lint && npx tsc --noEmit && npm test` all pass with zero errors"
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "description": "Templates",
+      "details": "infrastructure/mail/templates/<type>.ts using the layout.",
+      "pass": false
+    },
+    {
+      "step": 2,
+      "description": "Email handler",
+      "details": "EmailNotificationHandler registered with the dispatcher.",
+      "pass": false
+    },
+    {
+      "step": 3,
+      "description": "Debounce job",
+      "details": "pending_emails table + migration; job runner and script.",
+      "pass": false
+    },
+    {
+      "step": 4,
+      "description": "Write unit tests",
+      "details": "Vitest tests beside each new domain rule and use case, using in-memory adapters from tests/support/. Cover the happy path and every error code the task introduces.",
+      "pass": false
+    },
+    {
+      "step": 5,
+      "description": "Smoke test outside the browser",
+      "details": "With MAIL_DRIVER=capture, trigger ApplicationStatusChanged and a MessageSent left unread past the delay (fake clock or reduced delay env), then read /api/test/mail for the recipient and confirm subject, text and link.",
+      "pass": false
+    },
+    {
+      "step": 6,
+      "description": "Run quality gates",
+      "details": "npm run lint && npx tsc --noEmit && npm test. Fix every error before finishing.",
+      "pass": false
+    }
+  ],
+  "dependencies": [
+    "TASK-72",
+    "TASK-10"
+  ],
+  "prerequisites": [
+    "P-6",
+    "P-9",
+    "P-3"
+  ],
+  "estimatedComplexity": "medium",
+  "technicalNotes": [
+    "Locally the job is triggered by `npm run jobs:emails`; production scheduling (cron) is out of scope and noted in the Backlog with deployment."
+  ]
+}

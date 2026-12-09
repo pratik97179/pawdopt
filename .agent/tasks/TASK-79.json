@@ -1,0 +1,84 @@
+{
+  "id": "TASK-79",
+  "title": "Visitor can find shelters on a map",
+  "category": "integration",
+  "milestone": "M6",
+  "flows": [
+    "FLOW-9"
+  ],
+  "description": "FLOW-9 step 2: MapView pattern with Mapbox GL (warm custom style derived from light-v11 using token colours, pitch 45°), HTML markers with shelter logos, a \"You are here\" marker at the locality centroid, and PlacePeek (bottom sheet on compact, popover card on wide) with \"See pets\" and \"Directions\". Wide layout map 8 cols + list 4 cols; compact full-bleed map with a draggable list Sheet.",
+  "acceptanceCriteria": [
+    "Map loads with NEXT_PUBLIC_MAPBOX_TOKEN and fits bounds to visible shelters",
+    "Markers are buttons with accessible names; keyboard users can tab through markers and open PlacePeek",
+    "PlacePeek shows logo, name, pets available, \"See pets\" → /shelters/[slug], \"Directions\" → Google Maps URL in a new tab",
+    "No WebGL or Mapbox error → list view with notice \"Map unavailable, showing the list\" (Playwright test forces failure via route abort)",
+    "mapbox-gl is loaded dynamically only on the map view (not in the main bundle)",
+    "Map respects reduced motion (no flyTo animation)",
+    "New unit tests pass with `npm test`",
+    "Playwright test for /shelters?view=map passes with no serious or critical axe violations",
+    "agent-browser smoke: console clean; screenshots .agent/screenshots/TASK-79-1.png and TASK-79-2.png saved and match PRD §7",
+    "`npm run lint && npx tsc --noEmit && npm test` all pass with zero errors"
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "description": "Style",
+      "details": "ui/features/map/mapStyle.ts adjusting light-v11 layers to brand colours at runtime.",
+      "pass": false
+    },
+    {
+      "step": 2,
+      "description": "MapView",
+      "details": "design-system/patterns/MapView.tsx (client, dynamic import).",
+      "pass": false
+    },
+    {
+      "step": 3,
+      "description": "PlacePeek",
+      "details": "design-system/patterns/PlacePeek.tsx using Sheet on compact.",
+      "pass": false
+    },
+    {
+      "step": 4,
+      "description": "Fallback",
+      "details": "Error boundary + WebGL check switching to list.",
+      "pass": false
+    },
+    {
+      "step": 5,
+      "description": "Write unit tests",
+      "details": "Unit test the marker data mapper and the WebGL support check (mocked).",
+      "pass": false
+    },
+    {
+      "step": 6,
+      "description": "Add a Playwright happy-path test",
+      "details": "Add a test case for this slice to tests/e2e/flow-9-shelters-map.spec.ts (create the file if missing) that exercises /shelters?view=map and asserts the visible outcome; include an @axe-core/playwright check with no serious or critical violations. Run `npm run test:e2e`.",
+      "pass": false
+    },
+    {
+      "step": 7,
+      "description": "Smoke test with agent-browser",
+      "details": "Start the dev server, open http://localhost:3000/shelters?view=map at 1280px and 390px widths, exercise the change, confirm the console has no errors, save .agent/screenshots/TASK-79-1.png (desktop) and TASK-79-2.png (mobile), and check both against PRD §7 and the locked prototype.",
+      "pass": false
+    },
+    {
+      "step": 8,
+      "description": "Run quality gates",
+      "details": "npm run lint && npx tsc --noEmit && npm test. Fix every error before finishing.",
+      "pass": false
+    }
+  ],
+  "dependencies": [
+    "TASK-78"
+  ],
+  "prerequisites": [
+    "P-7",
+    "P-1",
+    "P-10"
+  ],
+  "estimatedComplexity": "high",
+  "technicalNotes": [
+    "Check Mapbox GL JS v3 docs via Context7; CSP must allow api.mapbox.com and events.mapbox.com (TASK-86)."
+  ]
+}

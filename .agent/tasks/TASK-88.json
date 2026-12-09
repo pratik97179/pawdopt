@@ -1,0 +1,56 @@
+{
+  "id": "TASK-88",
+  "title": "FLOW-10 e2e: email preference respected + delete needs confirmation",
+  "category": "e2e",
+  "milestone": "M6",
+  "flows": [
+    "FLOW-10"
+  ],
+  "description": "Playwright spec tests/e2e/flow-10-settings.spec.ts covering FLOW-10: happy path (adopter@ turns off message emails; staff@ sends a message; after running the email job no captured mail exists for adopter@ while the in-app notification does) and key error path (the delete button stays disabled until \"delete\" is typed; after deletion signing in with the same email starts a fresh account at /welcome), at desktop (1280×800) and mobile (390×844) projects.",
+  "acceptanceCriteria": [
+    "tests/e2e/flow-10-settings.spec.ts has a happy-path test: adopter@ turns off message emails; staff@ sends a message; after running the email job no captured mail exists for adopter@ while the in-app notification does",
+    "tests/e2e/flow-10-settings.spec.ts has an error-path test: the delete button stays disabled until \"delete\" is typed; after deletion signing in with the same email starts a fresh account at /welcome",
+    "Both tests run in the desktop and mobile Playwright projects",
+    "Each test runs an @axe-core/playwright check with no serious or critical violations",
+    "Tests use the signInAs(role) fixture and seeded data, never real email or Google",
+    "Full suite `npm run test:e2e` passes three times in a row (no flakes)"
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "description": "Write the happy path",
+      "details": "In tests/e2e/flow-10-settings.spec.ts: adopter@ turns off message emails; staff@ sends a message; after running the email job no captured mail exists for adopter@ while the in-app notification does. Use role-based locators (getByRole, getByLabel).",
+      "pass": false
+    },
+    {
+      "step": 2,
+      "description": "Write the error path",
+      "details": "the delete button stays disabled until \"delete\" is typed; after deletion signing in with the same email starts a fresh account at /welcome. Assert the exact user-facing message from the PRD.",
+      "pass": false
+    },
+    {
+      "step": 3,
+      "description": "Add accessibility checks",
+      "details": "Run AxeBuilder on each page the test visits.",
+      "pass": false
+    },
+    {
+      "step": 4,
+      "description": "Run for flakiness",
+      "details": "npm run test:e2e -- tests/e2e/flow-10-settings.spec.ts --repeat-each=3, then the full suite.",
+      "pass": false
+    }
+  ],
+  "dependencies": [
+    "TASK-87"
+  ],
+  "prerequisites": [
+    "P-1",
+    "P-3",
+    "P-8",
+    "P-9",
+    "P-10"
+  ],
+  "estimatedComplexity": "medium",
+  "technicalNotes": []
+}
