@@ -1,25 +1,43 @@
-import { auth } from "@/composition/auth";
+import { cookies } from "next/headers";
+import { auth, getActor } from "@/composition/auth";
+import { loadMatchCriteria } from "@/composition/criteria";
 import { getMatches } from "@/composition/discovery";
-import { MatchCount } from "@/ui/design-system/patterns/MatchCount";
-import { PageGrid } from "@/ui/design-system/layout/PageGrid";
-import { Greeting } from "@/ui/features/discover/Greeting";
 import { DEFAULT_ANSWERS } from "@/domain/matching/criteria";
+import { PageGrid } from "@/ui/design-system/layout/PageGrid";
+import { DiscoverFilter } from "@/ui/features/discover/DiscoverFilter";
+import { Greeting } from "@/ui/features/discover/Greeting";
+import {
+  CRITERIA_COOKIE,
+  decodeCriteria,
+} from "@/ui/features/discover/criteriaCookie";
+import { updateCriteria } from "./actions";
 
-/** Discover: greeting and how many pets fit the default home description. */
+/** Discover: greeting, the home sentence and how many pets fit it. */
 export default async function Home() {
-  const [session, matches] = await Promise.all([
+  const [session, actor, cookieStore] = await Promise.all([
     auth(),
-    getMatches({ criteria: DEFAULT_ANSWERS, limit: 1 }),
+    getActor(),
+    cookies(),
   ]);
+  const answers =
+    (await loadMatchCriteria(actor)) ??
+    decodeCriteria(cookieStore.get(CRITERIA_COOKIE)?.value) ??
+    DEFAULT_ANSWERS;
+  const matches = await getMatches({ criteria: answers, limit: 1 });
 
   return (
     <PageGrid as="section">
       <Greeting name={session?.user?.name ?? null} />
       {matches.ok ? (
-        <MatchCount
-          count={matches.value.total}
-          locality={matches.value.locality.name}
-          radiusKm={matches.value.radiusKm}
+        <DiscoverFilter
+          initial={answers}
+          summary={{
+            ok: true,
+            count: matches.value.total,
+            locality: matches.value.locality.name,
+            radiusKm: matches.value.radiusKm,
+          }}
+          update={updateCriteria}
         />
       ) : (
         <p className="type-body" role="alert">
