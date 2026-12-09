@@ -1,0 +1,63 @@
+.root {
+  position: relative;
+}
+
+.trigger {
+  display: grid;
+  place-items: center;
+  min-width: var(--space-11);
+  min-height: var(--space-11);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  right: 0;
+  z-index: 80;
+  min-width: 14rem;
+  padding: var(--space-2);
+  border: 1px solid var(--color-border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-raised);
+  box-shadow: var(--shadow-float);
+}
+
+.name {
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-text-secondary);
+  font-size: var(--type-callout-size);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: var(--space-11);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: var(--type-callout-size);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.item:focus-visible {
+  background: var(--color-bg-subtle);
+}
+
+@media (hover: hover) {
+  .item:hover {
+    background: var(--color-bg-subtle);
+  }
+}

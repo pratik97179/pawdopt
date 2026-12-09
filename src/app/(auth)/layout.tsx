@@ -1,8 +1,8 @@
-import { AppShell } from "@/ui/design-system/layout/AppShell";
+import { SessionShell } from "@/app/SessionShell";
 
 /** Shell for sign-in and onboarding pages. */
 export default function AuthLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  return <AppShell>{children}</AppShell>;
+  return <SessionShell>{children}</SessionShell>;
 }

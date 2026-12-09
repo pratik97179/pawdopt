@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { latestMailLink } from "../support/mail";
-import { signInAs, type TestRole } from "./fixtures/auth";
+import { signInAs, signInWithEmail, type TestRole } from "./fixtures/auth";
 
 const SEEDED_ROLE: Record<string, TestRole> = {
   desktop: "adopter",
@@ -101,4 +101,51 @@ test("a cancelled Google sign-in returns to /sign-in without an error toast", as
   ).toBeVisible();
   await expect(page.getByText("That link has expired")).toHaveCount(0);
   await expect(page.getByText("We couldn't send the link")).toHaveCount(0);
+});
+
+test("signed-in user opens the account menu and signs out", async ({
+  page,
+}, testInfo) => {
+  const email = `menu-${testInfo.project.name}-${Date.now()}@test.pawdopt.dev`;
+  await signInWithEmail(page, email, "/");
+  await expect(page.getByRole("link", { name: "Sign in" })).toHaveCount(0);
+
+  if (testInfo.project.name === "mobile") {
+    await page.getByRole("link", { name: "Profile" }).click();
+    await expect(page).toHaveURL(/\/welcome/);
+    return;
+  }
+
+  const trigger = page.getByRole("button", { name: "Account menu" });
+  await trigger.click();
+  const menu = page.getByRole("menu");
+  await expect(menu).toContainText(email);
+  await expect(menu.getByRole("menuitem", { name: "Settings" })).toBeVisible();
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(
+    violations.filter((v) => ["serious", "critical"].includes(v.impact ?? "")),
+  ).toEqual([]);
+
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
+  await expect(trigger).toBeFocused();
+
+  await trigger.click();
+  await menu.getByRole("menuitem", { name: "Sign out" }).click();
+  await expect(page).toHaveURL("/");
+  await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
+});
+
+test("adopter sees Sign out on the settings page", async ({
+  page,
+}, testInfo) => {
+  test.skip(
+    testInfo.project.name !== "mobile",
+    "seeded adopter used on desktop elsewhere",
+  );
+  await signInAs(page, "adopter", "/");
+  await page.getByRole("link", { name: "Profile" }).click();
+  await expect(page).toHaveURL(/\/settings/);
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
 });
