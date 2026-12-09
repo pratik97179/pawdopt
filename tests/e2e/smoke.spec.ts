@@ -75,3 +75,23 @@ test("design system gallery lists every icon", async ({ page }) => {
   expect(await seriousViolations(page)).toEqual([]);
   expect(errors).toEqual([]);
 });
+
+test("design system gallery shows the primitives in every state", async ({
+  page,
+}) => {
+  const errors = watchErrors(page);
+
+  await page.goto("/dev/design-system#primitives");
+
+  const section = page.getByRole("region", { name: "Primitives" });
+  await expect(section).toBeVisible();
+  const loading = section.getByRole("button", { name: "loading" }).first();
+  await expect(loading).toHaveAttribute("aria-busy", "true");
+  await expect(
+    section.getByRole("button", { name: "disabled" }).first(),
+  ).toBeDisabled();
+  await expect(section.getByRole("link", { name: "As link" })).toBeVisible();
+  await expect(section.getByText("+2")).toBeVisible();
+  expect(await seriousViolations(page)).toEqual([]);
+  expect(errors).toEqual([]);
+});
