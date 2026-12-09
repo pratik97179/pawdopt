@@ -1,5 +1,6 @@
 import { ColorSection } from "./ColorSection";
 import styles from "./gallery.module.css";
+import { FormsSection } from "./FormsSection";
 import { IconsSection } from "./IconsSection";
 import { MotionSection } from "./MotionSection";
 import { PrimitivesSection } from "./PrimitivesSection";
@@ -20,6 +21,7 @@ export function DesignSystemGallery() {
       <MotionSection />
       <IconsSection />
       <PrimitivesSection />
+      <FormsSection />
       <ValueSection
         title="Layout and fonts"
         categories={["grid", "size", "bp", "font"]}
