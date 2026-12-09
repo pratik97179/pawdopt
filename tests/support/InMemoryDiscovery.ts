@@ -12,6 +12,10 @@ import { isMatch } from "@/domain/matching/specifications";
 export class InMemoryLocalities implements LocalityRepository {
   constructor(private readonly rows: readonly Locality[]) {}
 
+  async listAll() {
+    return [...this.rows].sort((a, b) => a.name.localeCompare(b.name));
+  }
+
   async findById(id: string) {
     return this.rows.find((row) => row.id === id) ?? null;
   }

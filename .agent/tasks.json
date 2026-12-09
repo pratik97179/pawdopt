@@ -282,7 +282,7 @@
       "TASK-19"
     ],
     "specFilePath": ".agent/tasks/TASK-20.json",
-    "passes": false
+    "passes": true
   },
   {
     "id": "TASK-21",

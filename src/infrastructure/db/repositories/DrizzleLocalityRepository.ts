@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
 import type {
   Locality,
   LocalityRepository,
@@ -15,6 +15,13 @@ const columns = {
 
 export class DrizzleLocalityRepository implements LocalityRepository {
   constructor(private readonly db: Database) {}
+
+  async listAll(): Promise<readonly Locality[]> {
+    return this.db
+      .select(columns)
+      .from(localities)
+      .orderBy(asc(localities.name));
+  }
 
   async findById(id: string): Promise<Locality | null> {
     const [row] = await this.db
