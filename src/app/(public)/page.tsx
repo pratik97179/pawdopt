@@ -4,7 +4,8 @@ import { loadMatchCriteria } from "@/composition/criteria";
 import { getMatches, listLocalities } from "@/composition/discovery";
 import { DEFAULT_ANSWERS } from "@/domain/matching/criteria";
 import { PageGrid } from "@/ui/design-system/layout/PageGrid";
-import { DiscoverFilter } from "@/ui/features/discover/DiscoverFilter";
+import { DiscoverHero } from "@/ui/features/discover/DiscoverHero";
+import { DECK_SIZE, toMatchSummary } from "@/ui/features/discover/matchSummary";
 import { Greeting } from "@/ui/features/discover/Greeting";
 import {
   CRITERIA_COOKIE,
@@ -12,7 +13,7 @@ import {
 } from "@/ui/features/discover/criteriaCookie";
 import { updateCriteria } from "./actions";
 
-/** Discover: greeting, the home sentence and how many pets fit it. */
+/** Discover: greeting, the home sentence, the match count and the deck. */
 export default async function Home() {
   const [session, actor, cookieStore] = await Promise.all([
     auth(),
@@ -24,31 +25,28 @@ export default async function Home() {
     decodeCriteria(cookieStore.get(CRITERIA_COOKIE)?.value) ??
     DEFAULT_ANSWERS;
   const [matches, localities] = await Promise.all([
-    getMatches({ criteria: answers, limit: 1 }),
+    getMatches({ criteria: answers, limit: DECK_SIZE }),
     listLocalities(),
   ]);
 
-  return (
-    <PageGrid as="section">
-      <Greeting name={session?.user?.name ?? null} />
-      {matches.ok ? (
-        <DiscoverFilter
-          initial={answers}
-          summary={{
-            ok: true,
-            count: matches.value.total,
-            locality: matches.value.locality.name,
-            localityId: matches.value.locality.id,
-            radiusKm: matches.value.radiusKm,
-          }}
-          localities={localities}
-          update={updateCriteria}
-        />
-      ) : (
+  if (!matches.ok) {
+    return (
+      <PageGrid as="section">
+        <Greeting name={session?.user?.name ?? null} />
         <p className="type-body" role="alert">
           {matches.error.message}
         </p>
-      )}
-    </PageGrid>
+      </PageGrid>
+    );
+  }
+
+  return (
+    <DiscoverHero
+      greeting={<Greeting name={session?.user?.name ?? null} />}
+      initial={answers}
+      summary={toMatchSummary(matches.value)}
+      localities={localities}
+      update={updateCriteria}
+    />
   );
 }

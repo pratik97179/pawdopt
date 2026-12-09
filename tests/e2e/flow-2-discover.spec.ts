@@ -139,3 +139,29 @@ test("picking another area and radius updates the count and is remembered", asyn
     violations.filter((v) => ["serious", "critical"].includes(v.impact ?? "")),
   ).toEqual([]);
 });
+
+test("the deck shows the best fits with reasons and a link to meet the pet", async ({
+  page,
+}) => {
+  await page.goto("/");
+
+  const deck = page.getByRole("group", { name: "Pets that fit" });
+  await expect(deck).toBeVisible();
+  const slides = deck.getByRole("article");
+  expect(await slides.count()).toBeGreaterThan(0);
+  const first = deck.locator("article[data-pos='0']");
+  await expect(first).toHaveAttribute("aria-roledescription", "slide");
+  await expect(first).toHaveAttribute("aria-label", /^1 of \d+$/);
+  await expect(first.getByRole("heading", { level: 2 })).toBeVisible();
+  await expect(first.getByRole("list", { name: "Why it fits" })).toBeVisible();
+  await expect(first.getByRole("link", { name: /^Meet / })).toHaveAttribute(
+    "href",
+    /^\/pets\/.+/,
+  );
+  await expect(first).not.toContainText("·");
+
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(
+    violations.filter((v) => ["serious", "critical"].includes(v.impact ?? "")),
+  ).toEqual([]);
+});

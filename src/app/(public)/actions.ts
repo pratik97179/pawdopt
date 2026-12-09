@@ -9,6 +9,7 @@ import {
   CRITERIA_COOKIE_MAX_AGE,
   encodeCriteria,
 } from "@/ui/features/discover/criteriaCookie";
+import { DECK_SIZE, toMatchSummary } from "@/ui/features/discover/matchSummary";
 import type { CriteriaResult } from "@/ui/features/discover/criteriaResult";
 
 /**
@@ -33,13 +34,10 @@ export async function updateCriteria(input: unknown): Promise<CriteriaResult> {
     );
   }
 
-  const matches = await getMatches({ criteria: saved.value.answers, limit: 1 });
+  const matches = await getMatches({
+    criteria: saved.value.answers,
+    limit: DECK_SIZE,
+  });
   if (!matches.ok) return { ok: false, message: matches.error.message };
-  return {
-    ok: true,
-    count: matches.value.total,
-    locality: matches.value.locality.name,
-    localityId: matches.value.locality.id,
-    radiusKm: matches.value.radiusKm,
-  };
+  return toMatchSummary(matches.value);
 }
