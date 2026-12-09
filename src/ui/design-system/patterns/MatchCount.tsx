@@ -5,15 +5,28 @@ import styles from "./MatchCount.module.css";
  * @param count total matching pets
  * @param locality area name the radius is measured from
  * @param radiusKm search radius in kilometres
+ * @param bump plays the count bump when the number changes
  */
 export function MatchCount({
   count,
   locality,
   radiusKm,
-}: Readonly<{ count: number; locality: string; radiusKm: number }>) {
+  bump = false,
+}: Readonly<{
+  count: number;
+  locality: string;
+  radiusKm: number;
+  bump?: boolean;
+}>) {
   return (
-    <div className={styles.result} role="status">
-      <span className={`type-numeral ${styles.count}`}>{count}</span>
+    <div className={styles.result} role="status" aria-live="polite">
+      <span
+        key={count}
+        className={`type-numeral ${styles.count}`}
+        data-bump={bump || undefined}
+      >
+        {count}
+      </span>
       <p className={styles.text}>
         <b>{count === 1 ? "pet fits" : "pets fit"} your home</b>
         <br />

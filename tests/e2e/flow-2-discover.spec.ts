@@ -37,3 +37,59 @@ test("a signed-in adopter is greeted by first name", async ({ page }) => {
     }),
   ).toBeVisible();
 });
+
+test("changing the sentence updates the count and a guest's choice survives reload", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const count = page.getByRole("status").filter({ hasText: "fit your home" });
+  await expect(count).toBeVisible();
+  const before = await count.innerText();
+
+  await expect(page.getByLabel("Home")).toHaveValue("flat");
+  await page.getByLabel("Household").selectOption("dog");
+  await page.getByLabel("Time away").selectOption("most_of_day");
+  await page.getByLabel("Home").selectOption("house");
+  await expect(count).not.toHaveText(before, { timeout: 5000 });
+  await expect
+    .poll(
+      async () =>
+        (await page.context().cookies()).find((c) => c.name === "pd_criteria")
+          ?.value,
+    )
+    .toContain("house");
+  await page.waitForLoadState("networkidle");
+  const after = (await count.innerText()).match(/^\d+/)?.[0] ?? "";
+
+  await page.reload();
+
+  await expect(page.getByLabel("Household")).toHaveValue("dog");
+  await expect(page.getByLabel("Time away")).toHaveValue("most_of_day");
+  await expect(page.getByLabel("Home")).toHaveValue("house");
+  await expect(count).toContainText(new RegExp(`^${after}\\D`));
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(
+    violations.filter((v) => ["serious", "critical"].includes(v.impact ?? "")),
+  ).toEqual([]);
+});
+
+test("an adopter's choice is restored in a fresh browser context", async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  await signInAs(page, "adopter");
+  await page.goto("/");
+  await page.getByLabel("Household").selectOption("cat");
+  await expect(page.getByLabel("Household")).toHaveValue("cat");
+  await page.waitForLoadState("networkidle");
+
+  const other = await browser.newContext({ baseURL });
+  await other.addCookies(await page.context().cookies());
+  const second = await other.newPage();
+  await second.goto("/");
+
+  await expect(second.getByLabel("Household")).toHaveValue("cat");
+  await other.close();
+  await page.getByLabel("Household").selectOption("adults");
+});

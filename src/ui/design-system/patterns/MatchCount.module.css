@@ -7,6 +7,7 @@
 }
 
 .count {
+  display: inline-block;
   min-width: 2ch;
 }
 
@@ -20,4 +21,20 @@
 .text b {
   color: var(--color-text-primary);
   font-weight: 600;
+}
+
+.count[data-bump] {
+  animation: bump var(--motion-base) var(--ease-spring);
+}
+
+@keyframes bump {
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .count[data-bump] {
+    animation: none;
+  }
 }
