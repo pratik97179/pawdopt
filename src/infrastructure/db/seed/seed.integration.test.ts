@@ -30,6 +30,7 @@ const EXPECTED_COUNTS = {
   notifications: 0,
   pet_photos: expect.any(Number),
   pets: 24,
+  rate_limits: 0,
   sessions: 0,
   shelter_members: 2,
   shelters: 4,
