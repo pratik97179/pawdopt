@@ -1,20 +1,62 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
-test("home renders the app shell without errors", async ({ page }) => {
+/** Collects console and page errors raised after this call. */
+function watchErrors(page: Page): string[] {
   const errors: string[] = [];
   page.on("console", (message) => {
     if (message.type() === "error") errors.push(message.text());
   });
   page.on("pageerror", (error) => errors.push(error.message));
+  return errors;
+}
+
+/** Serious and critical axe violations on the current page. */
+async function seriousViolations(page: Page) {
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  return violations.filter((v) =>
+    ["serious", "critical"].includes(v.impact ?? ""),
+  );
+}
+
+test("home renders the app shell without errors", async ({ page }) => {
+  const errors = watchErrors(page);
 
   const response = await page.goto("/");
 
   expect(response?.status()).toBe(200);
   await expect(page.getByRole("heading", { name: "Pawdopt" })).toBeVisible();
-  const { violations } = await new AxeBuilder({ page }).analyze();
-  expect(
-    violations.filter((v) => ["serious", "critical"].includes(v.impact ?? "")),
-  ).toEqual([]);
+  expect(await seriousViolations(page)).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+test("design system gallery shows every token group", async ({ page }) => {
+  const errors = watchErrors(page);
+
+  const response = await page.goto("/dev/design-system");
+
+  expect(response?.status()).toBe(200);
+  for (const name of [
+    "Colour",
+    "Type",
+    "Space",
+    "Radius",
+    "Shadow",
+    "Motion",
+  ]) {
+    await expect(
+      page.getByRole("heading", { name, exact: true }),
+    ).toBeVisible();
+  }
+  const muted = page.getByRole("listitem").filter({
+    has: page.getByText("color-text-muted", { exact: true }),
+  });
+  await expect(muted).toContainText("#7A716A");
+  await expect(muted).toContainText("4.51:1 on page");
+  await expect(page.locator("body")).toHaveCSS(
+    "background-color",
+    "rgb(251, 248, 244)",
+  );
+  expect(await seriousViolations(page)).toEqual([]);
   expect(errors).toEqual([]);
 });
