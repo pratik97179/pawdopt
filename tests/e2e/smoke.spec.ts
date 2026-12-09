@@ -60,3 +60,18 @@ test("design system gallery shows every token group", async ({ page }) => {
   expect(await seriousViolations(page)).toEqual([]);
   expect(errors).toEqual([]);
 });
+
+test("design system gallery lists every icon", async ({ page }) => {
+  const errors = watchErrors(page);
+
+  await page.goto("/dev/design-system#icons");
+
+  const section = page.getByRole("region", { name: "Icons" });
+  await expect(section).toBeVisible();
+  for (const name of ["search", "heart", "eye-off", "senior", "info"]) {
+    await expect(section.getByText(name, { exact: true })).toBeVisible();
+  }
+  await expect(section.getByRole("listitem")).toHaveCount(47);
+  expect(await seriousViolations(page)).toEqual([]);
+  expect(errors).toEqual([]);
+});
