@@ -34,3 +34,7 @@
   background: var(--color-bg-subtle);
   color: var(--color-text-secondary);
 }
+
+.initials::before {
+  content: attr(data-initials);
+}

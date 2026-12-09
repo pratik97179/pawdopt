@@ -9,6 +9,7 @@ export default defineConfig({
   testDir: "../tests/e2e",
   outputDir: "../test-results",
   fullyParallel: true,
+  globalSetup: "../tests/e2e/global-setup.ts",
   globalTimeout: 30 * 60 * 1000,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 1,
