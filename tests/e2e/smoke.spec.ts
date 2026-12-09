@@ -26,6 +26,15 @@ test("home renders the app shell without errors", async ({ page }) => {
 
   expect(response?.status()).toBe(200);
   await expect(page.getByRole("heading", { name: "Pawdopt" })).toBeVisible();
+  const compact = (page.viewportSize()?.width ?? 0) < 760;
+  await expect(
+    page.getByRole("navigation", { name: "Main" }).getByRole("link"),
+  ).toHaveText(
+    compact
+      ? ["Discover", "Shortlist", "Applications", "Messages", "Profile"]
+      : ["Discover", "Pets", "Shelters"],
+  );
+  await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
   expect(await seriousViolations(page)).toEqual([]);
   expect(errors).toEqual([]);
 });
@@ -163,4 +172,34 @@ test("design system feedback section opens overlays and toasts", async ({
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog", { name: "Filters" })).toBeHidden();
   expect(errors).toEqual([]);
+});
+
+test("skip link is the first focus stop and tab bar replaces links on mobile", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto("/");
+
+  await page.keyboard.press("Tab");
+  await expect(
+    page.getByRole("link", { name: "Skip to content" }),
+  ).toBeFocused();
+  await expect(page.getByRole("link", { name: "Shortlist" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Pets" })).toBeHidden();
+});
+
+test("unknown pages show the not-found notice in the shell", async ({
+  page,
+}) => {
+  const errors = watchErrors(page);
+
+  const response = await page.goto("/no-such-page");
+
+  expect(response?.status()).toBe(404);
+  await expect(page.getByText("We can't find that page.")).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Back to Discover" }),
+  ).toBeVisible();
+  expect(await seriousViolations(page)).toEqual([]);
+  expect(errors.filter((e) => !e.includes("404"))).toEqual([]);
 });

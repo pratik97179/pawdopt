@@ -1,0 +1,13 @@
+.panel {
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-raised);
+  box-shadow: var(--shadow-pop);
+}
+
+@media (width >= 64rem) {
+  .panel {
+    position: sticky;
+    top: calc(var(--size-nav) + var(--space-6));
+  }
+}

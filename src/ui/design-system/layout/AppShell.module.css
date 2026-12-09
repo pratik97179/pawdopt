@@ -1,0 +1,28 @@
+.skip {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: 100;
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius-pill);
+  background: var(--color-text-primary);
+  color: var(--color-bg-raised);
+  transform: translateY(-200%);
+}
+
+.skip:focus-visible {
+  transform: none;
+}
+
+.main {
+  min-height: calc(100dvh - var(--size-nav));
+  padding-block: var(--space-section);
+}
+
+@media (width < 47.5rem) {
+  .main {
+    padding-bottom: calc(
+      var(--size-tabbar) + var(--space-section) + env(safe-area-inset-bottom)
+    );
+  }
+}
