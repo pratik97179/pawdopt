@@ -1,0 +1,28 @@
+.bar {
+  display: block;
+}
+
+@media (width >= 64rem) {
+  .bar {
+    display: none;
+  }
+}
+
+.count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  margin-left: var(--space-2);
+  padding-inline: var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-text-primary);
+  color: var(--color-bg-raised);
+  font-size: var(--type-footnote-size);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
