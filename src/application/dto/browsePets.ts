@@ -1,10 +1,15 @@
 import { z } from "zod";
-import { RADIUS_OPTIONS_KM } from "@/domain/matching/criteria";
+import {
+  AWAY_SPANS,
+  HOME_KINDS,
+  HOUSEHOLDS,
+  RADIUS_OPTIONS_KM,
+} from "@/domain/matching/criteria";
+import { BROWSE_SORTS } from "@/domain/pet/browseSort";
 import { AGE_BANDS } from "@/domain/pet/ageBand";
 import { PET_SEXES, PET_SIZES, SPECIES } from "@/domain/pet/Pet";
 
 export const BROWSE_PAGE_SIZE = 24;
-export const BROWSE_MAX_LIMIT = 240;
 
 const flag = z
   .literal("1")
@@ -26,13 +31,6 @@ const radius = z
   .optional()
   .catch(undefined);
 
-const limit = z
-  .string()
-  .transform(Number)
-  .pipe(z.number().int().min(BROWSE_PAGE_SIZE).max(BROWSE_MAX_LIMIT))
-  .optional()
-  .catch(undefined);
-
 const querySchema = z.object({
   species: choice(SPECIES),
   age: choice(AGE_BANDS),
@@ -45,7 +43,11 @@ const querySchema = z.object({
   reserved: flag,
   radius,
   locality: z.uuid().optional().catch(undefined),
-  limit,
+  sort: choice(BROWSE_SORTS),
+  home: choice(HOME_KINDS),
+  household: choice(HOUSEHOLDS),
+  away: choice(AWAY_SPANS),
+  cursor: z.string().min(1).max(200).optional().catch(undefined),
 });
 
 export type BrowseQuery = z.output<typeof querySchema>;
@@ -67,7 +69,7 @@ export function parseBrowseQuery(params: Params): BrowseQuery {
   return querySchema.parse(raw);
 }
 
-/** The filters the rail and sheet edit; area and page size stay out. */
+/** The filters the rail and sheet edit; area, sort and paging stay out. */
 export const FILTER_KEYS = [
   "species",
   "age",

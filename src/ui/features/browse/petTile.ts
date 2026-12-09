@@ -14,7 +14,7 @@ export function toTile({
   pet,
   reserved,
   distanceKm,
-}: BrowseCandidate): PetTileData {
+}: Pick<BrowseCandidate, "pet" | "reserved" | "distanceKm">): PetTileData {
   const detail =
     pet.ageMonths === null
       ? pet.breed

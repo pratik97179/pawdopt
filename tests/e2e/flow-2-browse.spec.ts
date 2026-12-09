@@ -105,3 +105,48 @@ test("on a phone, the Filters sheet applies and closes", async ({ page }) => {
     violations.filter((v) => ["serious", "critical"].includes(v.impact ?? "")),
   ).toEqual([]);
 });
+
+const distances = async (page: Page) =>
+  (await page.getByRole("link", { name: /km away/ }).allInnerTexts()).map(
+    (text) => Number(text.match(/(\d+) km away/)?.[1] ?? 0),
+  );
+
+test("a visitor sorts pets and best fit leads when answers are known", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  page.on("pageerror", (e) => errors.push(e.message));
+
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await open(page, "/pets");
+  const sort = page.getByLabel("Sort by");
+  await expect(sort).toHaveValue("newest");
+  await expect(sort.locator("option[value=best]")).toHaveCount(0);
+
+  await open(page, "/pets?home=flat&household=adults&away=few_hours");
+  await expect(sort).toHaveValue("best");
+
+  await clickUntil(
+    async () => {
+      await sort.selectOption("nearest");
+    },
+    () => expect(page).toHaveURL(/sort=nearest/, { timeout: 2000 }),
+  );
+  await expect(sort).toHaveValue("nearest");
+  await expect
+    .poll(async () => {
+      const km = await distances(page);
+      return km.every((d, i) => i === 0 || d >= km[i - 1]);
+    })
+    .toBe(true);
+  await expect(page.getByRole("button", { name: "Show more" })).toHaveCount(
+    (await total(page)) > 24 ? 1 : 0,
+  );
+
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(
+    violations.filter((v) => ["serious", "critical"].includes(v.impact ?? "")),
+  ).toEqual([]);
+  expect(errors).toEqual([]);
+});

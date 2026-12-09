@@ -11,6 +11,9 @@ import type {
 import type { MatchCriteria } from "@/domain/matching/criteria";
 import { isMatch } from "@/domain/matching/specifications";
 
+const DAY_MS = 86_400_000;
+const LISTED_EPOCH = Date.UTC(2026, 0, 1);
+
 export class InMemoryLocalities implements LocalityRepository {
   constructor(private readonly rows: readonly Locality[]) {}
 
@@ -55,6 +58,8 @@ export class InMemoryPets implements PetRepository {
         reserved: false,
         distanceKm: traits.distanceKm,
         waitingDays: traits.waitingDays,
+        listedAt: LISTED_EPOCH - traits.waitingDays * DAY_MS,
+        traits,
       }))
       .sort((a, b) => b.waitingDays - a.waitingDays);
   }

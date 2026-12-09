@@ -1,5 +1,18 @@
-import { DEFAULT_LOCALITY_NAME } from "@/domain/matching/criteria";
+import {
+  DEFAULT_LOCALITY_NAME,
+  DEFAULT_RADIUS_KM,
+  type CriteriaAnswers,
+  type MatchCriteria,
+  type MatchSelection,
+} from "@/domain/matching/criteria";
+import { score } from "@/domain/matching/score";
 import { isInAgeBand } from "@/domain/pet/ageBand";
+import { sortKey, type BrowseSort } from "@/domain/pet/browseSort";
+import {
+  comparePositions,
+  decodeCursor,
+  encodeCursor,
+} from "@/domain/shared/cursor";
 import { domainError } from "@/domain/shared/DomainError";
 import { err, ok, type Result } from "@/domain/shared/Result";
 import {
@@ -20,8 +33,10 @@ import type {
 export type BrowsePage = Readonly<{
   total: number;
   items: readonly BrowseCandidate[];
-  hasMore: boolean;
+  nextCursor: string | null;
   locality: Locality;
+  sort: BrowseSort;
+  fitAvailable: boolean;
 }>;
 
 type Deps = Readonly<{ pets: PetRepository; localities: LocalityRepository }>;
@@ -45,16 +60,31 @@ export function toBrowseFilters(query: BrowseQuery): BrowseFilters {
   };
 }
 
+/** The sentence answers that drive "best fit", from the URL or the viewer's saved ones. */
+function criteriaFor(
+  query: BrowseQuery,
+  saved: MatchSelection | null,
+): CriteriaAnswers | null {
+  const { home, household, away } = query;
+  if (home && household && away) return { home, household, away };
+  return saved;
+}
+
 /**
- * Lists every available pet that passes the filters, longest waiting first.
- * Unknown or invalid query values are ignored rather than rejected.
+ * Lists available pets that pass the filters in the chosen order, one page at a time.
+ * Unknown or invalid query values are ignored rather than rejected. Best fit is
+ * offered only when sentence answers are in the URL or saved; it is then the
+ * default, otherwise newest is.
  * @param deps pet and locality stores
- * @param params raw URL query params
- * @returns the first page with the total count, or NOT_FOUND for an unknown area
+ * @param params raw URL query params, including an optional `cursor`
+ * @param saved the viewer's saved answers, or null
+ * @returns a page with the total count, or NOT_FOUND for an unknown area, or
+ * VALIDATION for a cursor that cannot be read
  */
 export async function browsePets(
   { pets, localities }: Deps,
   params: Readonly<Record<string, string | string[] | undefined>>,
+  saved: MatchSelection | null = null,
 ): Promise<Result<BrowsePage>> {
   const query = parseBrowseQuery(params);
   const locality = query.locality
@@ -63,20 +93,57 @@ export async function browsePets(
   if (!locality)
     return err(domainError("NOT_FOUND", "We don't know that area."));
 
-  const candidates = await pets.browse(toBrowseFilters(query), {
-    lat: locality.lat,
-    lng: locality.lng,
-  });
+  const start = query.cursor ? decodeCursor(query.cursor) : null;
+  if (query.cursor && !start) {
+    return err(domainError("VALIDATION", "That page link is out of date."));
+  }
+
+  const answers = criteriaFor(query, saved);
+  const fitAvailable = answers !== null;
+  const sort: BrowseSort =
+    query.sort === "best" && !fitAvailable
+      ? "newest"
+      : (query.sort ?? (fitAvailable ? "best" : "newest"));
+
+  const origin = { lat: locality.lat, lng: locality.lng };
+  const candidates = await pets.browse(toBrowseFilters(query), origin);
   const { age } = query;
-  const matching = age
-    ? candidates.filter(({ pet }) => isInAgeBand(pet.ageMonths, age))
-    : candidates;
-  const limit = query.limit ?? BROWSE_PAGE_SIZE;
+  const criteria: MatchCriteria | null = answers && {
+    ...answers,
+    origin,
+    radiusKm: query.radius ?? DEFAULT_RADIUS_KM,
+  };
+
+  const ranked = candidates
+    .filter(({ pet }) => !age || isInAgeBand(pet.ageMonths, age))
+    .map((candidate) => ({
+      candidate,
+      position: {
+        id: candidate.pet.id,
+        key: sortKey(sort, {
+          score: criteria ? score(candidate.traits, criteria) : 0,
+          distanceKm: candidate.distanceKm,
+          listedAt: candidate.listedAt,
+        }),
+      },
+    }))
+    .sort((a, b) => comparePositions(a.position, b.position));
+
+  const after = start
+    ? ranked.filter(({ position }) => comparePositions(start, position) < 0)
+    : ranked;
+  const page = after.slice(0, BROWSE_PAGE_SIZE);
+  const last = page.at(-1);
 
   return ok({
-    total: matching.length,
-    items: matching.slice(0, limit),
-    hasMore: matching.length > limit,
+    total: ranked.length,
+    items: page.map(({ candidate }) => candidate),
+    nextCursor:
+      last && after.length > BROWSE_PAGE_SIZE
+        ? encodeCursor(last.position)
+        : null,
     locality,
+    sort,
+    fitAvailable,
   });
 }

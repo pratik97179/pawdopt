@@ -5,7 +5,7 @@ import { toTile } from "./petTile";
 const candidate = (
   over: Partial<BrowseCandidate["pet"]> = {},
   reserved = false,
-): BrowseCandidate => ({
+): Pick<BrowseCandidate, "pet" | "reserved" | "distanceKm"> => ({
   pet: {
     id: "a",
     name: "Biscuit",
@@ -19,7 +19,6 @@ const candidate = (
   },
   reserved,
   distanceKm: 3.2,
-  waitingDays: 4,
 });
 
 describe("toTile", () => {

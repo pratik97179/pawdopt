@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { browsePets } from "@/composition/discovery";
 import { PageGrid } from "@/ui/design-system/layout/PageGrid";
 import { BrowseResults } from "@/ui/features/browse/BrowseResults";
 import { FilterRail } from "@/ui/features/browse/FilterRail";
 import { FilterSheet } from "@/ui/features/browse/FilterSheet";
-import { toTile } from "@/ui/features/browse/petTile";
+import { loadMorePets } from "./actions";
+import { loadBrowse } from "./loadBrowse";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = { title: "Browse pets" };
@@ -13,9 +13,10 @@ type Props = Readonly<{
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }>;
 
-/** Browse every available pet; filters live in the URL query. */
+/** Browse every available pet; filters and sort live in the URL query. */
 export default async function PetsPage({ searchParams }: Props) {
-  const page = await browsePets(await searchParams);
+  const params = await searchParams;
+  const result = await loadBrowse(params);
 
   return (
     <PageGrid layout="4/8">
@@ -24,18 +25,19 @@ export default async function PetsPage({ searchParams }: Props) {
         <h1 id="browse-title" className="type-title-1">
           Every pet looking for a home
         </h1>
-        {page.ok ? (
+        {result.ok ? (
           <>
-            <FilterSheet total={page.value.total} />
+            <FilterSheet total={result.page.total} />
             <BrowseResults
-              pets={page.value.items.map(toTile)}
-              total={page.value.total}
-              hasMore={page.value.hasMore}
+              key={JSON.stringify(params)}
+              page={result.page}
+              params={params}
+              loadMore={loadMorePets}
             />
           </>
         ) : (
           <p className="type-body" role="alert">
-            {page.error.message}
+            {result.message}
           </p>
         )}
       </section>
