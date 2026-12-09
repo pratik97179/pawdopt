@@ -1,7 +1,8 @@
-import { db } from "../src/infrastructure/db/client";
+import { getDb } from "../src/infrastructure/db/client";
 import { migrateDatabase } from "../src/infrastructure/db/migrate";
 
 async function main() {
+  const db = getDb();
   const includeTestTables = process.env.DB_TARGET === "test";
   await migrateDatabase(db, { includeTestTables });
   await db.$client.end();

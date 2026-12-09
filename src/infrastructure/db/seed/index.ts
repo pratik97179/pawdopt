@@ -1,7 +1,8 @@
-import { db } from "../client";
+import { getDb } from "../client";
 import { seedDatabase } from "./run";
 
 async function main() {
+  const db = getDb();
   await seedDatabase(db);
   await db.$client.end();
   console.log("Seeded the database.");
