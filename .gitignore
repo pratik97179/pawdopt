@@ -45,3 +45,20 @@ next-env.d.ts
 
 # generated from design/system/project/tokens.json
 /src/styles/tokens.css
+
+# local agent / Ralph tooling (not part of the product)
+/.agent/*
+!/.agent/prd/
+!/.agent/tasks/
+!/.agent/tasks.json
+/.agents/
+/.claude/*
+!/.claude/launch.json
+/.gemini/
+/.mcp.json
+/AGENTS.md
+/CLAUDE.md
+/RALPH.md
+/ralph.sh
+/scripts/assets/
+/scripts/lib/
