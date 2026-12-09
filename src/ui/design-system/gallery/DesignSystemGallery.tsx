@@ -1,4 +1,5 @@
 import { ColorSection } from "./ColorSection";
+import { FeedbackSection } from "./FeedbackSection";
 import styles from "./gallery.module.css";
 import { FormsSection } from "./FormsSection";
 import { IconsSection } from "./IconsSection";
@@ -22,6 +23,7 @@ export function DesignSystemGallery() {
       <IconsSection />
       <PrimitivesSection />
       <FormsSection />
+      <FeedbackSection />
       <ValueSection
         title="Layout and fonts"
         categories={["grid", "size", "bp", "font"]}
