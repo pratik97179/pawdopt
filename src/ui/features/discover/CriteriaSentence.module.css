@@ -1,0 +1,14 @@
+.sentence {
+  position: relative;
+  color: var(--color-ink);
+  max-width: 12em;
+}
+
+.word,
+.keep {
+  display: inline-block;
+}
+
+.keep {
+  white-space: nowrap;
+}

@@ -1,13 +1,13 @@
 "use client";
 
-import { PhotoBurst } from "@/ui/design-system/patterns/PhotoBurst/PhotoBurst";
+import { photoVariantPath } from "@/domain/pet/PhotoVariants";
+import { FacetChoice } from "@/ui/system/compositions/FacetChoice/FacetChoice";
+import { Segments } from "@/ui/system/compositions/Segments/Segments";
 import { Flow } from "@/ui/system/foundations/motion/Flow";
-import { SegmentedControl } from "@/ui/design-system/primitives/SegmentedControl";
 import {
   choiceId,
   FACETS,
   type Facet,
-  type FacetChoice,
   type FilterPreviews,
 } from "./filterFacets";
 import { DistanceDial } from "./DistanceDial";
@@ -18,8 +18,8 @@ import { useFilterParams } from "./useFilterParams";
 const pets = (n: number) => `${n} ${n === 1 ? "pet" : "pets"}`;
 
 /**
- * One filter row: species as a pill segment on the left; on the right, a photo
- * burst pill per filter, distance as a slider burst and the reserved toggle.
+ * One filter row: species as segments on the left; on the right, a photo
+ * facet per filter, distance as a slider facet and the reserved toggle.
  * Hidden below bp-medium, where the sheet holds every filter.
  * @param previews pet count and photo per filter choice
  * @param total pets the current filters show
@@ -29,83 +29,115 @@ export function FilterBar({
   total,
 }: Readonly<{ previews: FilterPreviews; total: number }>) {
   const { query, setFilter, setFilters } = useFilterParams();
-  const isOn = (c: FacetChoice) =>
-    c.value === "1" ? query[c.param] === true : String(query[c.param]) === c.value;
+  const on = (facet: Facet) =>
+    facet.choices
+      .filter((c) =>
+        c.value === "1"
+          ? query[c.param] === true
+          : String(query[c.param]) === c.value,
+      )
+      .map(choiceId);
 
-  const shown = (facet: Facet) => {
-    const on = facet.choices.filter(isOn);
-    if (on.length === 0) return null;
-    if (!facet.multi) return on[0]!.label;
-    return on.length === 1
-      ? `${facet.label} ${on[0]!.label.toLowerCase()}`
-      : `${facet.label} ${on.length}`;
+  const options = (facet: Facet) =>
+    facet.choices.map((c) => {
+      const preview = previews[choiceId(c)];
+      return {
+        value: choiceId(c),
+        label: c.label,
+        hint: pets(preview?.total ?? 0),
+        photo: preview?.photo
+          ? photoVariantPath(preview.photo.pathBase, 320)
+          : undefined,
+      };
+    });
+
+  /** Sets every choice of the facet on or off to match the chosen ids. */
+  const apply = (facet: Facet, ids: readonly string[]) => {
+    const chosen = facet.choices.find((c) => ids.includes(choiceId(c)));
+    if (!facet.multi) {
+      setFilter(facet.choices[0]!.param, chosen?.value);
+      return;
+    }
+    setFilters(
+      Object.fromEntries(
+        facet.choices.map((c) => [
+          c.param,
+          ids.includes(choiceId(c)) ? c.value : undefined,
+        ]),
+      ),
+    );
   };
 
-  const toggle = (facet: Facet, c: FacetChoice) =>
-    setFilter(c.param, facet.multi && isOn(c) ? undefined : c.value);
-
-  const summary = (
+  const status = (
     <>
       Showing <b>{pets(total)}</b>
     </>
   );
 
-  const clear = (facet: Facet) =>
-    setFilters(Object.fromEntries(facet.choices.map((c) => [c.param, undefined])));
-
   return (
     <div className={styles.bar} role="group" aria-label="Filters">
-      <SegmentedControl
+      <Segments
         label="Species"
-        size="sm"
-        segments={SPECIES}
+        size="compact"
+        choices={SPECIES}
         value={query.species ?? ANY}
-        onChange={(v) => setFilter("species", v === ANY ? undefined : v)}
+        onValueChange={(v) => setFilter("species", v === ANY ? undefined : v)}
       />
       <Flow>
         <div className={styles.pills}>
-          {FACETS.map((facet) => (
-            <PhotoBurst
-              key={facet.label}
-              label={facet.label}
-              value={shown(facet)}
-              question={facet.question}
-              clearLabel={facet.clear}
-              multi={facet.multi}
-              choices={facet.choices.map((c) => {
-                const preview = previews[choiceId(c)];
-                return {
-                  id: choiceId(c),
-                  label: c.label,
-                  detail: pets(preview?.total ?? 0),
-                  photo: preview?.photo ?? null,
-                  selected: isOn(c),
-                };
-              })}
-              summary={summary}
-              onToggle={(id) => toggle(facet, facet.choices.find((c) => choiceId(c) === id)!)}
-              onClear={() => clear(facet)}
-            />
-          ))}
-          <PhotoBurst
+          {FACETS.map((facet) =>
+            facet.multi ? (
+              <FacetChoice
+                key={facet.label}
+                multiple
+                label={facet.label}
+                question={facet.question}
+                clearLabel={facet.clear}
+                choices={options(facet)}
+                summarize={(picked) =>
+                  picked.length === 1
+                    ? `${facet.label} ${picked[0]!.label.toLowerCase()}`
+                    : `${facet.label} ${picked.length}`
+                }
+                status={status}
+                value={on(facet)}
+                onValueChange={(ids) => apply(facet, ids)}
+              />
+            ) : (
+              <FacetChoice
+                key={facet.label}
+                label={facet.label}
+                question={facet.question}
+                clearLabel={facet.clear}
+                choices={options(facet)}
+                status={status}
+                value={on(facet)[0] ?? null}
+                onValueChange={(id: string | null) =>
+                  apply(facet, id === null ? [] : [id])
+                }
+              />
+            ),
+          )}
+          <FacetChoice
             label="Distance"
-            value={query.radius === undefined ? null : `${query.radius} km`}
             question="How far?"
             clearLabel="Any distance"
-            multi={false}
-            summary={summary}
+            summary={query.radius === undefined ? null : `${query.radius} km`}
+            status={status}
             onClear={() => setFilter("radius", undefined)}
           >
             <DistanceDial
               value={query.radius}
               onCommit={(km) => setFilter("radius", String(km))}
             />
-          </PhotoBurst>
+          </FacetChoice>
           <button
             type="button"
             className={styles.toggle}
             aria-pressed={query.reserved === true}
-            onClick={() => setFilter("reserved", query.reserved ? undefined : "1")}
+            onClick={() =>
+              setFilter("reserved", query.reserved ? undefined : "1")
+            }
           >
             Include reserved
           </button>

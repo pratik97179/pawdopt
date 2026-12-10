@@ -16,34 +16,43 @@ import { SwitchShowcase } from "../primitives/Switch/Switch.showcase";
 import { TextShowcase } from "../primitives/Text/Text.showcase";
 import { TextAreaShowcase } from "../primitives/TextArea/TextArea.showcase";
 import { TextInputShowcase } from "../primitives/TextInput/TextInput.showcase";
-import { Stack } from "../primitives/Stack/Stack";
-import { Text } from "../primitives/Text/Text";
+import { ShowcaseGroups } from "./ShowcaseGroups";
 
 const groups = [
-  { title: "Type and layout", entries: [TextShowcase, StackShowcase, RowShowcase, GridShowcase, SurfaceShowcase] },
-  { title: "Actions", entries: [ActionShowcase, IconActionShowcase, IconShowcase] },
-  { title: "Inputs", entries: [TextInputShowcase, TextAreaShowcase, CheckboxShowcase, SwitchShowcase, RangeShowcase] },
+  {
+    title: "Type and layout",
+    entries: [
+      TextShowcase,
+      StackShowcase,
+      RowShowcase,
+      GridShowcase,
+      SurfaceShowcase,
+    ],
+  },
+  {
+    title: "Actions",
+    entries: [ActionShowcase, IconActionShowcase, IconShowcase],
+  },
+  {
+    title: "Inputs",
+    entries: [
+      TextInputShowcase,
+      TextAreaShowcase,
+      CheckboxShowcase,
+      SwitchShowcase,
+      RangeShowcase,
+    ],
+  },
   { title: "Media", entries: [AvatarShowcase, PhotoShowcase] },
-  { title: "Feedback", entries: [BadgeShowcase, SpinnerShowcase, PlaceholderShowcase] },
+  {
+    title: "Feedback",
+    entries: [BadgeShowcase, SpinnerShowcase, PlaceholderShowcase],
+  },
 ] as const;
 
 /** Every primitive's showcase entry, grouped by job. */
 export function PrimitiveShowcases() {
   return (
-    <Stack as="section" gap="zone" aria-labelledby="primitives-title">
-      <Text role="heading" id="primitives-title">
-        Primitives
-      </Text>
-      {groups.map(({ title, entries }) => (
-        <Stack as="section" key={title} gap="block" aria-label={title}>
-          <Text role="subheading" as="h3" tone="ink-soft">
-            {title}
-          </Text>
-          {entries.map((Entry, i) => (
-            <Entry key={i} />
-          ))}
-        </Stack>
-      ))}
-    </Stack>
+    <ShowcaseGroups id="primitives-title" title="Primitives" groups={groups} />
   );
 }

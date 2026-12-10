@@ -4,7 +4,8 @@ import { signIn } from "next-auth/react";
 import { useActionState, useEffect, useState } from "react";
 import { GoogleMark } from "@/ui/system/primitives/Icon/GoogleMark";
 import { Action } from "@/ui/system/primitives/Action/Action";
-import { TextField } from "@/ui/design-system/primitives/TextField";
+import { Field } from "@/ui/system/compositions/Field/Field";
+import { TextInput } from "@/ui/system/primitives/TextInput/TextInput";
 import { useToast } from "@/ui/design-system/patterns/toast/ToastProvider";
 import styles from "./SignInForm.module.css";
 import { INITIAL_SIGN_IN_STATE, type SignInState } from "./signInState";
@@ -84,15 +85,18 @@ export function SignInForm({ next, linkExpired, action }: Props) {
         noValidate
       >
         <input type="hidden" name="next" value={next} />
-        <TextField
+        <Field
           label="Email"
-          name="email"
-          type="email"
-          autoComplete="email"
-          inputMode="email"
-          placeholder="name@example.com"
           error={state.status === "invalid" ? state.message : undefined}
-        />
+        >
+          <TextInput
+            name="email"
+            type="email"
+            autoComplete="email"
+            inputMode="email"
+            placeholder="name@example.com"
+          />
+        </Field>
         <Action emphasis="secondary" type="submit" pending={pending} fit="fill">
           Email me a sign-in link
         </Action>

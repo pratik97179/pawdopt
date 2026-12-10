@@ -2,7 +2,8 @@
 
 import { useId, useState } from "react";
 import { Action } from "@/ui/system/primitives/Action/Action";
-import { TextField } from "../primitives/TextField";
+import { Field } from "@/ui/system/compositions/Field/Field";
+import { TextInput } from "@/ui/system/primitives/TextInput/TextInput";
 import styles from "./Dialog.module.css";
 import { useModalDialog } from "./useModalDialog";
 
@@ -57,12 +58,13 @@ export function ConfirmDialog({
         {description}
       </p>
       {typeToConfirm !== undefined && (
-        <TextField
-          label={`Type ${typeToConfirm} to confirm`}
-          value={typed}
-          onChange={(e) => setTyped(e.target.value)}
-          autoComplete="off"
-        />
+        <Field label={`Type ${typeToConfirm} to confirm`}>
+          <TextInput
+            value={typed}
+            onValueChange={setTyped}
+            autoComplete="off"
+          />
+        </Field>
       )}
       <div className={styles.actions}>
         <Action emphasis="secondary" onClick={reset(onCancel)}>

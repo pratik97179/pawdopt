@@ -1,0 +1,11 @@
+.field {
+  display: grid;
+  gap: var(--space-near);
+  min-width: 0;
+}
+
+.label {
+  font-size: var(--text-note-size);
+  line-height: var(--text-note-line);
+  font-weight: 600;
+}

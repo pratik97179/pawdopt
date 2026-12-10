@@ -1,22 +1,23 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState } from "react";
 import { Action } from "@/ui/system/primitives/Action/Action";
-import { RadioTiles } from "@/ui/design-system/primitives/RadioTiles";
-import { TextField } from "@/ui/design-system/primitives/TextField";
+import { Field } from "@/ui/system/compositions/Field/Field";
+import { TileSet } from "@/ui/system/compositions/TileSet/TileSet";
+import { TextInput } from "@/ui/system/primitives/TextInput/TextInput";
 import styles from "./WelcomeForm.module.css";
 import { INITIAL_WELCOME_STATE, type WelcomeState } from "./welcomeState";
 
-const ROLE_TILES = [
+const ROLES = [
   {
     value: "adopter",
     label: "I want to adopt",
-    sublabel: "Find a dog or cat that fits your home.",
+    hint: "Find a dog or cat that fits your home.",
   },
   {
     value: "shelter_staff",
     label: "I work at a shelter",
-    sublabel: "List pets and manage adoption requests.",
+    hint: "List pets and manage adoption requests.",
   },
 ] as const;
 
@@ -37,7 +38,6 @@ export function WelcomeForm({ defaultName, next, action }: Props) {
     action,
     INITIAL_WELCOME_STATE,
   );
-  const [role, setRole] = useState("");
   const errors = state.status === "invalid" ? state.fieldErrors : {};
 
   return (
@@ -50,21 +50,19 @@ export function WelcomeForm({ defaultName, next, action }: Props) {
       </p>
       <form action={submit} className={styles.form} noValidate>
         <input type="hidden" name="next" value={next} />
-        <input type="hidden" name="role" value={role} />
-        <RadioTiles
+        <TileSet
           label="I am here to"
-          size="lg"
-          tiles={ROLE_TILES}
-          onChange={setRole}
+          name="role"
+          choices={ROLES}
           error={errors.role}
         />
-        <TextField
-          label="Your name"
-          name="name"
-          autoComplete="name"
-          defaultValue={defaultName}
-          error={errors.name}
-        />
+        <Field label="Your name" error={errors.name}>
+          <TextInput
+            name="name"
+            autoComplete="name"
+            defaultValue={defaultName}
+          />
+        </Field>
         <Action type="submit" size="large" pending={pending} fit="fill">
           Continue
         </Action>

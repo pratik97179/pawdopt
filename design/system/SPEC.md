@@ -35,7 +35,7 @@ The last three were installed for this revision from their official repositories
 |---|---|---|
 | One `Burst` that picks a photo or word look from the data | Merges two semantic jobs to reduce component count. It hides behaviour behind data shape: adding a photo to a sentence option would silently change its UI. | Two semantic compositions, `SentenceChoice` and `FacetChoice`, built on one shared internal `burst` kit (§6.4). |
 | `Action` that becomes round when given only an icon | Mode switch by prop absence, which is a hidden boolean. | Explicit variants `Action` and `IconAction`, sharing one stylesheet and press behaviour. |
-| `Field` context required for wiring | Hides relationships that explicit props make clearer. | Context is optional. Controls accept `id` and `describedBy` directly; `Field` fills them when present. |
+| `Field` context required for wiring | Hides relationships that explicit props make clearer. | No context. Controls accept `id`, `aria-describedby` and `aria-invalid` directly; `Field` fills them by cloning its one control, which keeps it server-safe. |
 | Raw `rem` banned everywhere | Bans legitimate component geometry. | Literals live only in component token declarations (`--facet-bubble-size: 4.5rem`) at the top of a module. This is a convention, not a tool. |
 | Single z-index ladder for overlays | Overlays don't need z-index where the top layer is available. | Overlays use the native top layer (`<dialog>`, `popover`) where supported, and a named fallback layer elsewhere (§8). The depth ladder covers in-flow chrome. |
 | Motion as "one module of helpers" | No ownership, cancellation, interruption or budget. `springWidth` animates `width` on every change. | A dedicated motion architecture (§7) with a declarative component API. |
@@ -259,6 +259,8 @@ All of these are Server Components. Spacing between siblings comes only from lay
 - Each key press is a change and a commit at once.
 - The search-radius settings (0 to 30 km, ticks and labels) live once in `features/browse/radiusRange.ts`.
 
+`Field` (compositions) gives its one child control an id (keeping one it has), points `aria-describedby` at the note and sets `aria-invalid` on error; the error replaces the hint, as in `Checkbox`. It has no counter: native `maxLength` limits length, and no screen shows a count.
+
 `TextInput` and `TextArea` are the native controls with the system look; `Checkbox` and `Switch` are native checkboxes (the switch with `role="switch"`) that carry their own label, hint and error.
 
 ### 6.4 Choices
@@ -283,13 +285,14 @@ type Choice<V extends string> = Readonly<{
 ```tsx
 <FacetChoice
   label="Age" question="How old?" clearLabel="Any age"
-  choices={ages}                        // Choice & { photo?: PhotoRef; count?: number }
-  value={age} onValueChange={setAge}
+  choices={ages}                        // Choice & { photo?: string }, count as `hint`
+  value={age} onValueChange={setAge}    // multiple: value is a list
+  status={<>Showing <b>12 pets</b></>}
 />
 
 <FacetChoice label="Distance" question="How far?" clearLabel="Any distance"
-  value={km} onValueChange={setKm} summarize={(km) => `${km} km`}>
-  <FacetChoice.Panel><DistanceDial … /></FacetChoice.Panel>
+  summary={km === null ? null : `${km} km`} onClear={clearKm}>
+  <DistanceDial … />                    // custom content owns its value
 </FacetChoice>
 ```
 
@@ -299,6 +302,14 @@ type Choice<V extends string> = Readonly<{
 - The motion presets `scatter` / `gather` (§7.5).
 
 `SentenceChoice` and `FacetChoice` each keep their own semantic API.
+
+Notes on the delivered set:
+- `Choice<V>` lives in `compositions/choice.ts`. Generic `value` props are `NoInfer`, so `V` comes from `choices`.
+- `Segments` always has a value (`V`); single `ChipSet` and `TileSet` take `V | null`. `Segments` and `Dropdown` take `size`: regular or compact (filter-pill height).
+- `TileSet` has a visible label and `error`, and with `name` submits its value through a hidden input.
+- `FacetChoice` stays controlled, since every facet is URL state. Photos are image URLs resolved by the caller, so the composition knows no domain types. The pill text comes from `summarize`, else the picked labels; custom content passes `summary` and `onClear`. Clear shows only while set and closes the burst.
+- `useBurst` owns the halo and `BurstLayer` renders it; the stand-in and panel stack above it by paint order in the top layer, so the burst needs no z-index.
+- `CriteriaSentence` (domain words for the home sentence) lives in `features/discover` until step 7 moves it to `ui/pets`.
 
 **Derived behaviour** (computed from props, never configured):
 - Single choice closes after commit. `multiple` stays open.
@@ -493,7 +504,7 @@ Target: **WCAG 2.2 AA**. Every composition's showcase entry lists its contract.
 | Semantics | Native element first: `<button>`, `<a>`, `<input type=range>`, `<select>`, `<dialog>`. ARIA only where no native element exists (listbox bubbles, radiogroup segments). |
 | Keyboard: simple controls | Each button, link and input is one Tab stop. Enter and Space activate buttons. |
 | Keyboard: composite widgets (roving tabindex) | `Segments`, `ChipSet`, `TileSet`, the bubble listbox in `SentenceChoice` and `FacetChoice`, and the `PrintStack` thumbnails are each **one Tab stop**. Tab enters on the selected item, or the first enabled item if none is selected; disabled items are skipped. Only that item has `tabindex="0"`, the rest `-1`. Arrow keys move focus within the widget, wrapping at the ends; Home and End jump to the first and last. Tab and Shift+Tab leave the widget, and focus returns to the last focused item on re-entry. |
-| Keyboard: selection | Radiogroups (`Segments`, single `ChipSet`, `TileSet`): arrows move focus **and** select (WAI-ARIA radio pattern). Single-select listbox: arrows move focus, Enter or Space selects and closes. Multi-select (`multiple`): arrows move focus, Space toggles, and the panel stays open. |
+| Keyboard: selection | Radiogroups (`Segments`, single `ChipSet`, `TileSet`): arrows move focus **and** select (WAI-ARIA radio pattern); `useRovingFocus` does this for any `role="radiogroup"` by clicking the item it lands on, and Tab enters on the checked item. Tab into a group with nothing checked focuses the first item without choosing it. Single-select listbox: arrows move focus, Enter or Space selects and closes. Multi-select (`multiple`): arrows move focus, Space toggles, and the panel stays open. |
 | Keyboard: overlays | Escape closes and returns focus to the trigger. Modal overlays trap Tab. In the burst, Tab closes and moves focus to the next control after the trigger. |
 | Keyboard: gestures | Every drag has a non-drag equivalent (2.5.7): deck pass and like buttons, `Range` arrow keys, Sheet close button. |
 | Focus | One visible ring (`color-focus`, `border-ring`, offset). Focus is never hidden under sticky chrome (2.4.11, via `scroll-padding`). |
@@ -546,7 +557,7 @@ Field data needs collection: Next's `useReportWebVitals` sending to an endpoint,
 
 ### 10.4 Gallery as living specification
 - `/dev/design-system` (dev-only, already 404s in production) is built from colocated `*.showcase.tsx` files.
-- Each showcase renders `system/showcase/Showcase` (purpose, examples through `Showcase.Example`, keyboard, ARIA, tokens). `PrimitiveShowcases` lists them by job; compositions get their own list in step 5. Examples use uncontrolled props (`defaultValue`, `defaultChecked`) so the gallery needs no state of its own.
+- Each showcase renders `system/showcase/Showcase` (purpose, examples through `Showcase.Example`, keyboard, ARIA, tokens). `PrimitiveShowcases` and `CompositionShowcases` list them by job through `ShowcaseGroups`. Examples use uncontrolled props (`defaultValue`, `defaultChecked`) so the gallery needs no state of its own; `FacetChoice` is controlled, so its showcase holds state.
 - Each component entry shows: purpose, variants, states, composition examples, keyboard map, ARIA notes and tokens used.
 - Motion entries follow §7.7.
 - The gallery is documentation, built as part of each step. It is not a verification step.
@@ -570,7 +581,7 @@ Steps 1 to 3 laid foundations; step 4 began the replacement. From step 4 on, **e
 | 2 | Platform and motion | `platform.ts` detection; motion engine, channels, presets with calm variants; `Presence`, `Stagger`, `Morph`, `Flow`, `Reveal`; every motion a spring; burst and location motion ported to it; `useAnchor` brought forward from step 3, since burst stand-ins must follow their reflowing trigger |
 | 3 | Behaviours | `useRovingFocus`, `useDismiss`, `useFocusScope`, `useTopLayer` (with portal fallback), `useScrollLock`, tab order queries; bursts and the location picker ported onto them. `useControllable` moves to step 4 with the primitives that consume it; the modal trap to step 5 with `Dialog`. |
 | 4 | Primitives | `useControllable`; Text, Stack, Row, Grid, Surface, Icon (moved from `design-system/icons`), Action, IconAction, TextInput, TextArea, Checkbox, Switch, Range, Avatar, Photo, Badge, Spinner, Placeholder, with showcase entries in the gallery. Button, IconButton, RoundAction, RadiusSlider, Skeleton, Spinner, Avatar, AvatarStack, Pill, Checkbox and Switch are replaced and deleted; their consumers are ported. `TextField` and `TextArea` (old) now render the new inputs inside the old `Field` until step 5. Tokens added: `color-ink-deep`, `motion-loop-*`. |
-| 5 | Fields and choices | `Field` (label, hint, error, counter) over TextInput, TextArea and `Dropdown` (native select); `Segments`, `ChipSet`, `TileSet`; the burst kit (`BurstLayer`, `useBurst`) with `SentenceChoice` and `FacetChoice`. Deletes Field, TextField, TextArea (old), Select, InlineSelect, Chips, Choice, SegmentedControl, RadioTiles, useRovingGroup, WordBurst, PhotoBurst, PopoverPill, SentenceFilter, `patterns/useBurst`, and the gallery Forms section. Consumers: auth forms, ConfirmDialog, FilterBar, FilterPanel, SortSelect, home sentence. |
+| 5 | Fields and choices | `Field` (label, hint or error) over TextInput, TextArea and `Dropdown` (native select); `Segments`, `ChipSet`, `TileSet`; the burst kit (`BurstLayer`, `useBurst`) with `SentenceChoice` and `FacetChoice`; `useRovingFocus` selects on arrow keys in radiogroups. Deleted Field, TextField, TextArea (old), Select, InlineSelect, Chips, Choice.module.css, SegmentedControl, RadioTiles, useRovingGroup, WordBurst, PhotoBurst, PopoverPill, `patterns/useBurst`, SortSelect and the gallery Forms section; SentenceFilter became `features/discover/CriteriaSentence`. Ported: sign-in and welcome forms, ConfirmDialog, FilterBar, FilterPanel (species as Segments, traits as a multiple ChipSet), the sort control, the home sentence. |
 | 6 | Overlays and feedback | `Dialog` (modal `showModal`, focus trap), `ConfirmDialog`, `Sheet`, `Lightbox`, `Toaster`, `EmptyState`, `StatusPage`; z-index 190/200 removed. Deletes useModalDialog, Dialog.module.css, the old Sheet, Gallery/Lightbox, toast, EmptyState, StatusPage, and the gallery Feedback section. |
 | 7 | Pets layer | `ui/pets`: `PetPrint` (PetTile), `PrintStack` (Gallery), `MatchDeck` with its card, actions and empty state, `MatchCount`, `CriteriaSentence`, `DistanceDial`, `FitMeter` (Meter); deck gestures through the motion engine. Deletes `patterns/MatchDeck`, PetTile, MatchCount, Meter. |
 | 8 | Page chrome and features | `features/layout`: `AppShell`, `TopNav`, `TabBar`, `PageGrid`, `StickyPanel`, `MobileActionBar`, `Breadcrumbs`, `ScrollBar`; pages composed from Text, Stack, Row and Grid instead of `type-*` classes and ad-hoc margins; splash choreography on motion presets. Deletes `design-system/layout` and the gallery Layout section. |

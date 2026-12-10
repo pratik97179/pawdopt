@@ -24,21 +24,31 @@ const chosen = (el: HTMLElement) =>
 /**
  * Makes a group's element children one Tab stop (roving tabindex). Tab
  * enters on the item last focused, else the chosen one, else the first
- * enabled one; only that item has `tabindex="0"`. Arrow keys move focus and
+ * enabled one; in a radiogroup the checked item always wins. Only the
+ * entry item has `tabindex="0"`. Arrow keys move focus and
  * wrap at the ends; Home and End jump to the first and last. Disabled items
- * are skipped. Selection is left to the items.
+ * are skipped. Selection is left to the items, except in a radiogroup,
+ * where an arrow move also clicks the item it lands on (the WAI radio
+ * pattern: focus and selection move together).
  * @param group the element whose children are the items
  * @param active whether the group is mounted and interactive
  */
-export function useRovingFocus(group: RefObject<HTMLElement | null>, active: boolean) {
+export function useRovingFocus(
+  group: RefObject<HTMLElement | null>,
+  active: boolean,
+) {
   const last = useRef<HTMLElement | null>(null);
 
   useLayoutEffect(() => {
     const box = group.current;
     if (!active || !box) return;
     const items = enabled(box);
+    const remembered = items.find((el) => el === last.current);
+    const checked = items.find(chosen);
     const entry =
-      items.find((el) => el === last.current) ?? items.find(chosen) ?? items[0];
+      (box.getAttribute("role") === "radiogroup"
+        ? (checked ?? remembered)
+        : (remembered ?? checked)) ?? items[0];
     for (const el of box.children) {
       if (el instanceof HTMLElement) el.tabIndex = el === entry ? 0 : -1;
     }
@@ -62,7 +72,9 @@ export function useRovingFocus(group: RefObject<HTMLElement | null>, active: boo
       if (items.length === 0) return;
       event.preventDefault();
       const at = items.indexOf(document.activeElement as HTMLElement);
-      items[move(Math.max(0, at), items.length)]!.focus();
+      const next = items[move(Math.max(0, at), items.length)]!;
+      next.focus();
+      if (box.getAttribute("role") === "radiogroup") next.click();
     };
     box.addEventListener("focusin", onFocus);
     box.addEventListener("keydown", onKey);

@@ -14,7 +14,7 @@ import {
 import { PageGrid } from "@/ui/design-system/layout/PageGrid";
 import { MatchDeck } from "@/ui/design-system/patterns/MatchDeck/MatchDeck";
 import { MatchCount } from "@/ui/design-system/patterns/MatchCount";
-import { SentenceFilter } from "@/ui/design-system/patterns/SentenceFilter";
+import { CriteriaSentence } from "./CriteriaSentence";
 import Link from "next/link";
 import { browseHref } from "./browseHref";
 import { LocationPicker } from "./location/LocationPicker";
@@ -107,7 +107,7 @@ export function DiscoverHero({
           radiusKm={optimistic.radiusKm ?? DEFAULT_RADIUS_KM}
           onChange={change}
         />
-        <SentenceFilter value={optimistic} onChange={change} />
+        <CriteriaSentence value={optimistic} onValueChange={change} />
         <div className={styles.result}>
           <MatchCount
             count={shown.count}

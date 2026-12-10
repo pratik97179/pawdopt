@@ -1,0 +1,53 @@
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--size-control-compact);
+  padding: 0 var(--space-4);
+  border: var(--border-hairline) solid var(--color-line);
+  border-radius: var(--round-pill);
+  background: transparent;
+  color: var(--color-ink-soft);
+  font: inherit;
+  font-size: var(--text-note-size);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-spring-snappy-duration)
+      var(--motion-spring-snappy),
+    border-color var(--motion-spring-snappy-duration)
+      var(--motion-spring-snappy),
+    color var(--motion-spring-snappy-duration) var(--motion-spring-snappy),
+    transform var(--motion-spring-snappy-duration) var(--motion-spring-snappy);
+}
+
+.chip:is([aria-checked="true"], [aria-pressed="true"]) {
+  border-color: var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-ink-inverse);
+}
+
+.chip:active:not(:disabled) {
+  transform: scale(var(--motion-scale-press));
+}
+
+.chip:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .chip:is([aria-checked="false"], [aria-pressed="false"]):not(
+      :disabled
+    ):hover {
+    border-color: var(--color-ink-quiet);
+    color: var(--color-ink);
+  }
+}

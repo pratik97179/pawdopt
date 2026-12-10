@@ -1,16 +1,16 @@
 import type { IconName } from "@/ui/system/primitives/Icon/names";
-import type { ChipOption } from "@/ui/design-system/primitives/Chips";
+import type { Choice } from "@/ui/system/compositions/choice";
 
 /** Value of the option that clears a filter. */
 export const ANY = "any";
 
-export const SPECIES: readonly ChipOption[] = [
+export const SPECIES: readonly Choice<string>[] = [
   { value: ANY, label: "All", icon: "paw" },
   { value: "dog", label: "Dogs", icon: "dog" },
   { value: "cat", label: "Cats", icon: "cat" },
 ];
 
-export const AGES: readonly ChipOption[] = [
+export const AGES: readonly Choice<string>[] = [
   { value: ANY, label: "Any age", icon: "grid" },
   { value: "baby", label: "Under 1", icon: "sprout" },
   { value: "young", label: "1–3 yrs", icon: "leaf" },
@@ -18,20 +18,20 @@ export const AGES: readonly ChipOption[] = [
   { value: "senior", label: "8+ yrs", icon: "senior" },
 ];
 
-export const SIZES: readonly ChipOption[] = [
+export const SIZES: readonly Choice<string>[] = [
   { value: ANY, label: "Any" },
   { value: "small", label: "Nugget" },
   { value: "medium", label: "Medium" },
   { value: "large", label: "Big floof" },
 ];
 
-export const SEXES: readonly ChipOption[] = [
+export const SEXES: readonly Choice<string>[] = [
   { value: ANY, label: "Any sex" },
   { value: "female", label: "Female" },
   { value: "male", label: "Male" },
 ];
 
-export const DISTANCES: readonly ChipOption[] = [
+export const DISTANCES: readonly Choice<string>[] = [
   { value: ANY, label: "Any" },
   { value: "5", label: "5 km" },
   { value: "10", label: "10 km" },
@@ -55,7 +55,7 @@ export const TRAITS: readonly Readonly<{
  * @param value the current value, undefined when unset
  */
 export function chosenLabel(
-  options: readonly ChipOption[],
+  options: readonly Choice<string>[],
   value: string | number | undefined,
 ): string | null {
   if (value === undefined) return null;

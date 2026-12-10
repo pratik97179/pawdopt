@@ -1,0 +1,119 @@
+.slot {
+  position: relative;
+  display: inline-grid;
+  font-family: var(--face-story);
+  font-style: italic;
+}
+
+.word,
+.ghost {
+  padding: 0 0.6em 0 0;
+  border: 0;
+  border-bottom: 0.1875rem solid var(--color-accent);
+  color: var(--color-ink);
+  font: inherit;
+  font-weight: 400;
+  letter-spacing: inherit;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.word {
+  overflow: hidden;
+  border-radius: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--motion-spring-snappy-duration)
+    var(--motion-spring-snappy);
+}
+
+.word[data-open] {
+  visibility: hidden;
+}
+
+/* the chevron drawn in the slot's trailing padding */
+.slot::after {
+  content: "";
+  position: absolute;
+  right: 0.1em;
+  top: 50%;
+  width: 0.2em;
+  height: 0.2em;
+  border-right: 2px solid var(--color-accent);
+  border-bottom: 2px solid var(--color-accent);
+  transform: translateY(-75%) rotate(45deg);
+  pointer-events: none;
+}
+
+.slot:has(.word[data-open])::after {
+  opacity: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .word:hover {
+    background: var(--color-accent-soft);
+  }
+}
+
+.ghost {
+  font-style: italic;
+}
+
+/* a soft accent glow behind the word while its choices are out */
+.ghost::before {
+  content: "";
+  position: absolute;
+  inset: -0.9em -1.2em;
+  z-index: -1;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--color-accent) 22%, transparent),
+    transparent
+  );
+  transition: opacity var(--motion-spring-gentle-duration)
+    var(--motion-spring-gentle);
+}
+
+.ghost[data-closing]::before {
+  opacity: 0;
+}
+
+.bubbles {
+  max-width: calc(100vw - 2rem);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.bubble {
+  padding: 0.6rem 1.1rem;
+  border: 0;
+  border-radius: var(--round-pill);
+  background: color-mix(in srgb, var(--color-accent) 16%, var(--color-canvas));
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--color-accent) 32%, transparent),
+    var(--shadow-pop);
+  color: var(--color-accent-ink);
+  font: italic 400 1.375rem/1 var(--face-story);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-spring-snappy-duration)
+      var(--motion-spring-snappy),
+    color var(--motion-spring-snappy-duration) var(--motion-spring-snappy),
+    transform var(--motion-spring-liquid-duration) var(--motion-spring-liquid);
+}
+
+.bubble[aria-selected="true"] {
+  background: var(--color-accent);
+  box-shadow: 0 0.4rem 1.2rem
+    color-mix(in srgb, var(--color-accent) 40%, transparent);
+  color: var(--color-card);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .bubble:hover {
+    transform: translateY(-0.125rem) scale(1.04);
+  }
+}

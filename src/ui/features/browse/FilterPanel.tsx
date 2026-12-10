@@ -2,7 +2,8 @@
 
 import type { ReactNode } from "react";
 import type { BrowseQuery } from "@/application/dto/browsePets";
-import { ChipGroup, ChipToggle } from "@/ui/design-system/primitives/Chips";
+import { ChipSet } from "@/ui/system/compositions/ChipSet/ChipSet";
+import { Segments } from "@/ui/system/compositions/Segments/Segments";
 import { Switch } from "@/ui/system/primitives/Switch/Switch";
 import {
   AGES,
@@ -44,63 +45,71 @@ function Section({
  * @param onClear resets all filters
  */
 export function FilterPanel({ query, count, onChange, onClear }: Props) {
-  const pick = (key: FilterKey) => (value: string) =>
-    onChange(key, value === ANY ? undefined : value);
+  const pick = (key: FilterKey) => (value: string | null) =>
+    onChange(key, value === null || value === ANY ? undefined : value);
   const flag = (key: FilterKey) => (on: boolean) =>
     onChange(key, on ? "1" : undefined);
+  const traits = TRAITS.filter(({ key }) => query[key] === true).map(
+    ({ key }) => key,
+  );
+  const setTraits = (next: readonly string[]) => {
+    for (const { key } of TRAITS) {
+      if (next.includes(key) !== traits.includes(key))
+        flag(key)(next.includes(key));
+    }
+  };
 
   return (
     <div className={styles.panel}>
-      <ChipGroup
+      <Segments
         label="Species"
-        look="tile"
-        options={SPECIES}
+        choices={SPECIES}
         value={query.species ?? ANY}
-        onChange={pick("species")}
+        onValueChange={pick("species")}
       />
       <Section title="Age">
-        <ChipGroup
+        <ChipSet
           label="Age"
-          options={AGES}
+          choices={AGES}
           value={query.age ?? ANY}
-          onChange={pick("age")}
+          onValueChange={pick("age")}
         />
       </Section>
       <Section title="Size">
-        <ChipGroup
+        <ChipSet
           label="Size"
-          options={SIZES}
+          choices={SIZES}
           value={query.size ?? ANY}
-          onChange={pick("size")}
+          onValueChange={pick("size")}
         />
       </Section>
       <Section title="Sex">
-        <ChipGroup
+        <ChipSet
           label="Sex"
-          options={SEXES}
+          choices={SEXES}
           value={query.sex ?? ANY}
-          onChange={pick("sex")}
+          onValueChange={pick("sex")}
         />
       </Section>
       <Section title="Good with">
-        <div className={styles.toggles}>
-          {TRAITS.map(({ key, label, icon }) => (
-            <ChipToggle
-              key={key}
-              label={label}
-              icon={icon}
-              pressed={query[key] === true}
-              onChange={flag(key)}
-            />
-          ))}
-        </div>
+        <ChipSet
+          multiple
+          label="Good with"
+          choices={TRAITS.map(({ key, label, icon }) => ({
+            value: key,
+            label,
+            icon,
+          }))}
+          value={traits}
+          onValueChange={setTraits}
+        />
       </Section>
       <Section title="Distance">
-        <ChipGroup
+        <ChipSet
           label="Distance"
-          options={DISTANCES}
+          choices={DISTANCES}
           value={query.radius === undefined ? ANY : String(query.radius)}
-          onChange={pick("radius")}
+          onValueChange={pick("radius")}
         />
       </Section>
       <div className={styles.footer}>

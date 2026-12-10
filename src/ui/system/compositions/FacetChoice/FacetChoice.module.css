@@ -1,0 +1,221 @@
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: var(--size-control-sm);
+  padding: 0 0.625rem 0 0.75rem;
+  border: var(--border-hairline) solid var(--color-line-firm);
+  border-radius: var(--round-pill);
+  background: transparent;
+  color: var(--color-ink-soft);
+  font: inherit;
+  font-size: var(--text-caption-size);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    border-color var(--motion-spring-snappy-duration)
+      var(--motion-spring-snappy),
+    color var(--motion-spring-snappy-duration) var(--motion-spring-snappy);
+}
+
+.pill svg {
+  flex: none;
+  color: var(--color-ink-quiet);
+}
+
+.pill[data-set] {
+  border-color: var(--color-ink);
+  color: var(--color-ink);
+}
+
+.pill[data-open] {
+  visibility: hidden;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  button.pill:hover {
+    border-color: var(--color-ink);
+    color: var(--color-ink);
+  }
+}
+
+/* the label gives way while the pill springs narrower; the chevron rides the edge */
+.label {
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* the stand-in carries the open look, and turns back within the close */
+.ghost {
+  background: var(--color-card);
+  transition: background-color var(--motion-spring-gentle-duration)
+    var(--motion-spring-gentle);
+}
+
+.ghost svg {
+  transform: rotate(180deg);
+  transition: transform var(--motion-spring-liquid-duration)
+    var(--motion-spring-liquid);
+}
+
+.ghost[data-closing] {
+  background-color: transparent;
+}
+
+.ghost[data-closing] svg {
+  transform: none;
+}
+
+.panel {
+  display: grid;
+  justify-items: center;
+  gap: 0.9rem;
+}
+
+.ask {
+  margin: 0;
+  color: var(--color-ink);
+  font: italic 400 1.75rem/1 var(--face-story);
+  letter-spacing: -0.01em;
+}
+
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.1rem;
+}
+
+.bubble {
+  display: grid;
+  justify-items: center;
+  gap: 0.55rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--round-card);
+  background: none;
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
+/* alternate bubbles sit lower so the row floats rather than lines up */
+.bubble:nth-child(even) {
+  margin-top: 1.6rem;
+}
+
+.photo {
+  position: relative;
+  display: block;
+  width: 7.5rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-accent) 14%, var(--color-canvas));
+  box-shadow:
+    0 0 0 0.3rem var(--color-card),
+    0 0.9rem 2rem rgb(35 31 28 / 0.22);
+  transition:
+    box-shadow var(--motion-spring-snappy-duration) var(--motion-spring-snappy),
+    scale var(--motion-spring-liquid-duration) var(--motion-spring-liquid),
+    filter var(--motion-spring-snappy-duration) var(--motion-spring-snappy);
+}
+
+.img {
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.tick {
+  position: absolute;
+  top: 0.15rem;
+  right: 0.15rem;
+  display: grid;
+  place-items: center;
+  width: 1.8rem;
+  height: 1.8rem;
+  border-radius: 50%;
+  background: var(--color-accent);
+  box-shadow: 0 0 0 0.2rem var(--color-card);
+  color: var(--color-card);
+  scale: 0;
+  transition: scale var(--motion-spring-liquid-duration)
+    var(--motion-spring-liquid);
+}
+
+.name {
+  font: 650 1rem/1.1 var(--face-voice);
+  text-align: center;
+}
+
+.name small {
+  display: block;
+  margin-top: 0.15rem;
+  color: var(--color-ink-soft);
+  font: 500 0.75rem/1.2 var(--face-voice);
+}
+
+.bubble[aria-selected="true"] .photo {
+  box-shadow:
+    0 0 0 0.3rem var(--color-accent),
+    0 1rem 2.2rem color-mix(in srgb, var(--color-accent) 40%, transparent);
+  scale: 1.08;
+}
+
+.bubble[aria-selected="true"] .tick {
+  scale: 1;
+}
+
+.bubble[aria-selected="true"] .name {
+  color: var(--color-accent-ink);
+}
+
+.panel[data-picked] .bubble[aria-selected="false"] .photo {
+  filter: grayscale(0.7) opacity(0.75);
+  scale: 0.92;
+}
+
+/* the ring goes round the photo, not the whole bubble */
+.bubble:focus-visible {
+  outline: none;
+}
+
+.bubble:focus-visible .photo {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 0.55rem;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .bubble:hover .photo {
+    filter: none;
+    scale: 1.06;
+  }
+}
+
+.custom {
+  display: grid;
+  justify-items: center;
+  width: min(26rem, calc(100vw - 2rem));
+}
+
+.tail {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-height: 2rem;
+  color: var(--color-ink-soft);
+  font: 500 0.8125rem/1.3 var(--face-voice);
+}
+
+.tail b {
+  color: var(--color-ink);
+}
+
+.clear {
+  padding: 0.45rem 0.85rem;
+  border: 0;
+  border-radius: var(--round-pill);
+  background: var(--color-card);
+  box-shadow: 0 0.2rem 0.6rem rgb(35 31 28 / 0.12);
+  color: var(--color-accent-ink);
+  font: 600 0.8125rem/1 var(--face-voice);
+  cursor: pointer;
+}

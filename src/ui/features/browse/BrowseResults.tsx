@@ -4,13 +4,21 @@ import { useEffect, useRef, useState } from "react";
 import type { BrowseSort } from "@/domain/pet/browseSort";
 import { EmptyState } from "@/ui/design-system/patterns/EmptyState";
 import { PetTile } from "@/ui/design-system/patterns/PetTile";
+import { Dropdown } from "@/ui/system/compositions/Dropdown/Dropdown";
+import type { Choice } from "@/ui/system/compositions/choice";
 import { Action } from "@/ui/system/primitives/Action/Action";
 import styles from "./BrowseResults.module.css";
 import type { BrowsePageData, LoadMorePets } from "./browsePageData";
-import { SortSelect } from "./SortSelect";
 import { useFilterParams } from "./useFilterParams";
 
 const EAGER_TILES = 6;
+
+const SORTS: readonly Choice<BrowseSort>[] = [
+  { value: "best", label: "Best fit" },
+  { value: "nearest", label: "Nearest" },
+  { value: "waiting", label: "Longest waiting" },
+  { value: "newest", label: "Newest" },
+];
 
 type Params = Readonly<Record<string, string | string[] | undefined>>;
 
@@ -81,10 +89,12 @@ export function BrowseResults({
             </button>
           )}
         </div>
-        <SortSelect
+        <Dropdown
+          aria-label="Sort by"
+          size="compact"
+          choices={SORTS.filter((s) => page.fitAvailable || s.value !== "best")}
           value={sort}
-          fitAvailable={page.fitAvailable}
-          onChange={setSort}
+          onValueChange={setSort}
         />
       </div>
       <ul ref={grid} className={styles.grid} data-sort={sort}>
