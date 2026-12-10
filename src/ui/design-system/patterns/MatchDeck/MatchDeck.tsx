@@ -117,6 +117,7 @@ export function MatchDeck({
     >
       <div
         className={styles.deck}
+        data-deck
         role="group"
         aria-roledescription="carousel"
         aria-label="Pets that fit"

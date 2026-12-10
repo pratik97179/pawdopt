@@ -32,7 +32,7 @@ export function DeckEmpty({
 }>) {
   return (
     <div className={`${styles.column} ${own.column}`}>
-      <div className={styles.deck}>
+      <div className={styles.deck} data-deck>
         <div className={styles.card} data-pos="2" aria-hidden="true" />
         <div className={styles.card} data-pos="1" aria-hidden="true" />
         <div className={`${styles.card} ${own.front}`} data-pos="0">

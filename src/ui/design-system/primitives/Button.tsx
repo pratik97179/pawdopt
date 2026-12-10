@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 import styles from "./Button.module.css";
 
@@ -63,15 +64,17 @@ export function Button(props: ButtonProps | LinkProps) {
 
   if (props.href !== undefined) {
     const { href, onClick } = props;
+    if (inactive) {
+      return (
+        <a {...shared} role="link" onClick={(e) => e.preventDefault()}>
+          {content}
+        </a>
+      );
+    }
     return (
-      <a
-        {...shared}
-        href={inactive ? undefined : href}
-        role={inactive ? "link" : undefined}
-        onClick={inactive ? (e) => e.preventDefault() : onClick}
-      >
+      <Link {...shared} href={href} onClick={onClick}>
         {content}
-      </a>
+      </Link>
     );
   }
   const { type = "button", onClick } = props;

@@ -1,0 +1,570 @@
+# Pawdopt design system: specification
+
+Status: **proposed, revision 3.** No application code changes until this spec is approved.
+Branch: `refactor/design-system`. Stack: Next 15.5, React 19.1, CSS Modules, no motion library.
+
+Skills consulted:
+- `frontend-design` (Anthropic): visual direction.
+- `vercel-react-best-practices` and `vercel-composition-patterns` (Vercel): React performance and component architecture.
+- `emil-design-eng` and `review-animations` (Emil Kowalski): motion craft and animation review.
+- `frontend-ui-engineering` (`addyosmani/agent-skills`) and `accessibility` (`addyosmani/web-quality-skills`): production UI quality and accessibility.
+
+The last three were installed for this revision from their official repositories. They are recorded in `skills-lock.json`.
+
+---
+
+## 1. Goals and non-goals
+
+**Goals**
+- Generic UI never depends on pet or domain code.
+- Wrong values are hard to write: props accept only typed token names, and components expose no raw style escape hatches.
+- Motion is a system of its own with tokens, declarative primitives, ownership rules and a budget.
+- Every exported component and motion primitive is specified in a living gallery.
+- The current look is kept. This is an architecture change, not a visual redesign.
+
+**Non-goals (for now)**
+- Dark theme. The semantic tier makes it possible later, but it is not built.
+- A published package or Figma library.
+- A redesign of brand colour or type.
+
+---
+
+## 2. What revision 1 got wrong
+
+| Revision 1 | Problem | Revision 2 |
+|---|---|---|
+| One `Burst` that picks a photo or word look from the data | Merges two semantic jobs to reduce component count. It hides behaviour behind data shape: adding a photo to a sentence option would silently change its UI. | Two semantic compositions, `SentenceChoice` and `FacetChoice`, built on one shared internal `burst` kit (§6.4). |
+| `Action` that becomes round when given only an icon | Mode switch by prop absence, which is a hidden boolean. | Explicit variants `Action` and `IconAction`, sharing one stylesheet and press behaviour. |
+| `Field` context required for wiring | Hides relationships that explicit props make clearer. | Context is optional. Controls accept `id` and `describedBy` directly; `Field` fills them when present. |
+| Raw `rem` banned everywhere | Bans legitimate component geometry. | Literals live only in component token declarations (`--facet-bubble-size: 4.5rem`) at the top of a module. This is a convention, not a tool. |
+| Single z-index ladder for overlays | Overlays don't need z-index where the top layer is available. | Overlays use the native top layer (`<dialog>`, `popover`) where supported, and a named fallback layer elsewhere (§8). The depth ladder covers in-flow chrome. |
+| Motion as "one module of helpers" | No ownership, cancellation, interruption or budget. `springWidth` animates `width` on every change. | A dedicated motion architecture (§7) with a declarative component API. |
+| Layers: system, pets, features | Too coarse. Behaviour hooks and visual primitives were mixed together. | Five layers with enforced import direction (§3). |
+
+---
+
+## 3. Layers and boundaries
+
+```
+src/ui/
+  system/
+    foundations/   tokens, motion engine, behaviours, a11y utilities
+    primitives/    smallest visual building blocks
+    compositions/  primitives + behaviours forming one interaction
+  pets/            domain components: know about pets, built from system parts
+  features/        application patterns: screens, flows, page templates
+src/app/           routes: data loading and composing features
+```
+
+| Layer | May import | Must not import | Examples |
+|---|---|---|---|
+| foundations | nothing in `ui` | primitives and up, `domain`, `application` | tokens, `motion/*`, `useControllable`, `useRovingFocus`, `useDismiss`, `VisuallyHidden`, `LiveRegion` |
+| primitives | foundations | compositions and up, domain | `Text`, `Icon`, `Stack`, `Row`, `Grid`, `Surface`, `Action`, `IconAction`, `TextInput`, `Checkbox`, `Switch`, `Range`, `Badge`, `Avatar`, `Photo`, `Spinner`, `Placeholder` |
+| compositions | foundations, primitives | pets, features, domain | `Field`, `Segments`, `ChipSet`, `TileSet`, `Dropdown`, `SentenceChoice`, `FacetChoice`, `Dialog`, `Sheet`, `Popover`, `Lightbox`, `Toaster`, `PrintStack`, `EmptyState` |
+| pets | system, `domain` types | features, `application` use cases, `infrastructure` | `PetPrint`, `MatchDeck`, `CriteriaSentence`, `FitMeter`, `DistanceDial` |
+| features | everything above, `application` DTOs | `infrastructure` | `FilterBar`, `DiscoverHero`, `ApplyPanel`, `BrowseLayout` |
+
+**Enforcement:** by structure and convention during this migration.
+- Each layer is a directory with a README stating what it may import.
+- An ESLint `no-restricted-imports` rule is the natural follow-up. It is **deferred**: this migration adds no verification tooling.
+
+**Ownership**
+- `system/*` is owned by the design system: the user and Claude, through this spec.
+- `pets/*` and `features/*` are owned by the feature that introduced them.
+- A domain component moves down into `compositions` only when a second, non-pet use exists, with its domain types removed.
+
+---
+
+## 4. API conventions
+
+1. **Variants are named by axis, never by look.** The axes are `emphasis`, `intent`, `size`, `tone` and `density`, with at most 5 values each. `variant="orange"` is never allowed.
+2. **Booleans are for real binary states only:** `disabled`, `required`, `multiple`, `pending`. Never use a boolean to switch modes. A different mode is a different component (Vercel `architecture-avoid-boolean-props`, `patterns-explicit-variants`).
+3. **Slots:**
+   - Structural regions are compound parts: `Dialog.Title`, `Dialog.Body`, `Dialog.Actions`.
+   - A single piece of supporting content is a named prop: `icon`, `hint`, `badge`.
+   - Use `children` over render props.
+4. **Controlled and uncontrolled:** every stateful component accepts `value` + `onValueChange` or `defaultValue`, through a shared `useControllable`. Open state uses `open` + `onOpenChange` or `defaultOpen`.
+5. **Callbacks:**
+   - Value controls emit values, never DOM events: `onValueChange(value)`.
+   - Continuous controls separate preview from commit: `onValueChange` while dragging, `onValueCommit` on release.
+   - Native handlers (`onClick`, `onFocus`) pass through unchanged.
+   - `onValueChange` is used instead of `onChange` so it never collides with the native `onChange` on spread props.
+6. **Polymorphism:**
+   - No open-ended `as` prop.
+   - `Text`, `Stack`, `Row` and `Surface` accept a closed element union (`"p" | "span" | "h1"…`, `"div" | "section" | "ul"…`).
+   - `Action` renders `next/link` when given `href`, otherwise a `<button>`.
+   - `ref` is a normal prop (React 19). No `forwardRef`.
+7. **Context is optional.** Compound parts read context. Leaf controls always also accept explicit props. Context values follow `{ state, actions, meta }` (Vercel `state-context-interface`).
+8. **Server-first:** primitives without interaction are Server Components. `"use client"` only goes on interactive leaves. No effect when an event handler or derived value works.
+9. **Styling:**
+   - Variants and states go in data attributes the component sets (`data-emphasis`, `data-open`, `data-invalid`). No class-name concatenation.
+   - No outer margin on a component root. Parents place children.
+   - One global `:focus-visible` ring, never restyled per component.
+   - Hover effects are gated by `@media (hover: hover) and (pointer: fine)`.
+10. **Naming:**
+    - Components are role nouns: `Segments`, `FacetChoice`, `PetPrint`.
+    - Hooks are `useVerb` or `useNoun`.
+    - Never use colour or shape words (`surfacePink`, `RoundButton`), and never `Custom*`, `Base*`, `Generic*` or `*Wrapper`.
+    - Tokens follow `{category}-{role}-{variant}-{state}`.
+11. **Files:** each component gets its own folder:
+    ```
+    FacetChoice/
+      FacetChoice.tsx
+      FacetChoice.module.css
+      FacetChoice.showcase.tsx
+    ```
+    Each file is 300 lines or fewer. There are no barrel files; import components directly (Vercel `bundle-barrel-imports`).
+12. **Lifecycle:** proposed → stable → deprecated. A deprecated export carries a `@deprecated` JSDoc pointing to its replacement and is removed in the next migration step.
+
+---
+
+## 5. Tokens
+
+**Source:** `tokens.json` (W3C-style), with two tiers plus component tokens.
+- **Primitive:** raw values, private. Only semantic tokens may reference them.
+- **Semantic:** role aliases. Components use only these.
+- **Component:** declared at the top of a module and aliasing semantic tokens. Raw literals are allowed only here.
+
+**Build:** `npm run tokens` generates:
+- `tokens.css`: custom properties.
+- `tokens.ts`: typed constants plus literal unions (`Space`, `Tone`, `TextRole`, `Depth`, `Duration`, `Spring`). Props are typed against these, so `gap="grop"` fails typecheck.
+- Spring tokens compiled into `linear()` easing strings (§7.2).
+
+### 5.1 Colour
+Primitives are named by material: `paper-50…200`, `ink-400…900`, `ember-100/500/800`, `moss-100/700`, `brick-100/700`, `dusk-a0/a78`.
+
+| Semantic | Role |
+|---|---|
+| `color-canvas` | page background |
+| `color-card` | lifted container |
+| `color-well`, `color-well-deep` | recessed areas, resting controls |
+| `color-veil` | scrim behind overlays and photo captions |
+| `color-ink`, `-ink-soft`, `-ink-quiet`, `-ink-faint` | text, strongest to weakest |
+| `color-ink-inverse` | text on strong fills |
+| `color-line`, `color-line-firm` | hairlines, control outlines |
+| `color-accent`, `-accent-wash`, `-accent-ink` | brand emphasis: fill, tint, text-safe |
+| `color-positive`, `-positive-wash` | success |
+| `color-critical`, `-critical-wash` | errors, destructive |
+| `color-focus` | the one focus-ring colour |
+
+**Decision:**
+- Structural roles get expressive names: `canvas`, `well`, `veil`, `ink`.
+- Intent roles get conventional names (`accent`, `positive`, `critical`). A newcomer must be able to guess what they mean from the name.
+
+**Contract:** `accent` is for fills and large text only. Body-size accent text uses `accent-ink`. Every documented text/background pair meets AA (§9).
+
+### 5.2 Typography
+- **Faces by voice:** `face-voice` (Bricolage), `face-play` (Fredoka), `face-story` (Instrument Serif).
+- **Roles:** `hero`, `sentence`, `title`, `heading`, `subheading`, `body`, `note`, `caption`, `figure`. Each role bundles family, size (fluid where needed), line height, weight, tracking and numeric settings.
+- Roles are used only through `<Text role>` or the `text-{role}` mixin class.
+- `size-measure` (about 68ch) caps line length.
+
+### 5.3 Space: primitive scale plus semantic aliases
+**Primitive scale** (kept): `space-1` … `space-16` in 0.25rem steps, 0.25rem to 4rem. It is the full vocabulary, so exact geometry never has to be faked or snapped.
+
+**Semantic aliases**, named by relationship. Layout primitives and components use these by default:
+
+| Alias | Use | Points to |
+|---|---|---|
+| `space-hug` | parts of one thing | `space-1` |
+| `space-near` | inside a control | `space-2` |
+| `space-group` | siblings | `space-3` |
+| `space-cluster` | groups in a block | `space-4` |
+| `space-block` | blocks in a section | `space-6` |
+| `space-zone` | regions | `space-10` |
+| `space-section` | page sections | clamp(`space-12`, 6vw, 5rem) |
+| `space-edge` | page gutters | clamp(`space-8`, 5vw, `space-16`) |
+
+Rules:
+- Reach for an alias first. Use a primitive step only for component geometry that has no relationship meaning (an optical offset, a bubble inset), and do it inside a component token.
+- `gap` props on layout primitives accept both unions (`Space | SpaceStep`), so nothing is snapped and current layouts keep their values.
+
+### 5.4 Sizing
+- **Controls:** `size-control-compact` 2.25rem, `size-control` 3rem, `size-control-large` 3.5rem.
+- **Hit area:** `size-target-min` 2.75rem (44px), the minimum hit area. Smaller visuals extend their hit area with an inset pseudo-element.
+- **Icons:** `size-icon-small`, `size-icon`, `size-icon-large`.
+- **Containers:** `size-measure`, `size-content` (narrow column), `size-page` (120rem wrap).
+
+### 5.5 Shape and borders
+- **Corners:** `round-control`, `round-card`, `round-print` (photo prints and the deck), `round-pill`.
+- **Border widths:** `border-hairline` (1px), `border-ring` (2px focus), `border-emphasis` (2px selected).
+- These widths are the only px values in the system.
+
+### 5.6 Elevation
+- **Shadows:** `shadow-rest`, `shadow-float`, `shadow-pop`, all from `ink` alpha primitives with no inline rgba.
+- **Depth for in-flow chrome:** `depth-ground` 0, `depth-lifted` 10, `depth-chrome` 20, `depth-notice` 30.
+- `depth-overlay` 40 is the fallback layer for overlays only when the top layer is unavailable (§8).
+- Dialogs, sheets, popovers, bursts and lightboxes use the native **top layer** where supported, so they normally need no z-index. That removes today's competing 190/200 values.
+
+### 5.7 Breakpoints and containers
+- **Viewport breakpoints:** `bp-compact` 47.5rem, `bp-medium` 64rem, `bp-wide` 80rem. The stray `48rem` and `100rem` queries are snapped to these.
+- **Container queries:** components that live in varied widths (PetPrint, FacetChoice panel, ApplyPanel) respond to their container (`container-type: inline-size`) instead of the viewport. Named containers: `card`, `panel`, `column`.
+- **Trade-off:** CSS custom properties cannot be used inside `@media` or `@container` conditions, and `@custom-media` needs a PostCSS plugin. Query conditions therefore use the literal breakpoint values, which are listed in one table in `tokens.json` and in the generated `tokens.ts`. No new dependency.
+
+---
+
+## 6. Components (representative APIs)
+
+### 6.1 Layout primitives
+```tsx
+<Stack gap="block" as="section">…</Stack>
+<Row gap="group" align="center" wrap>…</Row>
+<Grid min="16rem" gap="block">…</Grid>          // auto-fit columns
+<Surface tone="card" round="card" elevation="float" padding="block">…</Surface>
+<Text role="title" as="h1" tone="ink">Meet Sheru</Text>
+```
+All of these are Server Components. Spacing between siblings comes only from layout primitives.
+
+### 6.2 Actions
+```tsx
+<Action emphasis="primary" size="large" href="/pets">Browse pets</Action>
+<Action emphasis="secondary" intent="critical" pending={saving} onClick={remove}>Remove</Action>
+<IconAction icon="share" label="Share Sheru" emphasis="quiet" />
+```
+- `pending` shows a spinner and sets `aria-busy`; the label stays for width stability.
+- Press feedback is `scale(var(--motion-scale-press))` on `:active`.
+- The deck's pass and like buttons are `IconAction size="large"` inside `MatchDeck` (pets layer). Their hover colours become component tokens there, not system tokens.
+
+### 6.3 Inputs and Field
+```tsx
+<Field label="Your name" hint="As on your ID" error={errors.name}>
+  <TextInput name="name" autoComplete="name" />
+</Field>
+
+<TextInput id="q" aria-label="Search areas" />     // explicit, no Field needed
+
+<Range label="Distance" min={0} max={30} step={1}
+       format={(km) => `${km} km`}
+       value={km} onValueChange={preview} onValueCommit={apply} />
+```
+`Range` is the stretchy slider (today's `RadiusSlider`) with domain units removed. It uses a native `<input type="range">` underneath for keyboard and AT support, with the custom visual on top.
+
+### 6.4 Choices
+All choice compositions share one data contract and one selection behaviour:
+```ts
+type Choice<V extends string> = Readonly<{
+  value: V; label: string; hint?: string; icon?: IconName; disabled?: boolean;
+}>;
+// single:   value: V | null      onValueChange(v: V | null)
+// multiple: value: readonly V[]  onValueChange(v: readonly V[])
+```
+
+| Composition | Semantic job | ARIA pattern |
+|---|---|---|
+| `Segments` | 2–4 exclusive modes, always visible | radiogroup, roving focus |
+| `ChipSet` | scannable tags, single or multiple | radiogroup or group of `aria-pressed` |
+| `TileSet` | options that need a hint line | radiogroup |
+| `Dropdown` | long lists | native `<select>` |
+| `SentenceChoice` | a word slot inside a sentence, opens a halo of word bubbles | button + `aria-expanded`, listbox |
+| `FacetChoice` | a filter facet with photo previews and counts, single or multiple, clearable | button + `aria-expanded`, listbox (`aria-multiselectable`) |
+
+```tsx
+<FacetChoice
+  label="Age" question="How old?" clearLabel="Any age"
+  choices={ages}                        // Choice & { photo?: PhotoRef; count?: number }
+  value={age} onValueChange={setAge}
+/>
+
+<FacetChoice label="Distance" question="How far?" clearLabel="Any distance"
+  value={km} onValueChange={setKm} summarize={(km) => `${km} km`}>
+  <FacetChoice.Panel><DistanceDial … /></FacetChoice.Panel>
+</FacetChoice>
+```
+
+**Shared internal kit** (`compositions/burst/`, not exported outside compositions):
+- `BurstLayer`: top-layer `popover`, halo, ghost of the trigger.
+- `useBurst`: open/close policy, roving focus, close on Tab, scroll or resize.
+- The motion presets `scatter` / `gather` (§7.5).
+
+`SentenceChoice` and `FacetChoice` each keep their own semantic API.
+
+**Derived behaviour** (computed from props, never configured):
+- Single choice closes after commit. `multiple` stays open.
+- Clear appears only when there is a value.
+- The trigger summary comes from the selected labels, with `summarize` as an optional override.
+- Counts render when present.
+
+### 6.5 Overlays: shared mechanics, separate policies
+**Mechanics** (foundations, headless):
+
+| Hook | Responsibility |
+|---|---|
+| `usePresence(open)` | Keeps the node mounted through exit motion. Cancels on reopen. |
+| `useTopLayer(kind)` | `showModal()` for modal, `showPopover()` for non-modal; portal at `depth-overlay` when `popover` is unsupported (§8). |
+| `useDismiss(opts)` | Escape, outside press, scroll, resize. Each is opt-in. It always runs, so dismissal does not depend on native light dismiss. |
+| `useFocusScope(opts)` | Initial focus, optional trap, restore to trigger. |
+| `useScrollLock(active)` | Locks scrolling without layout shift (`scrollbar-gutter`), with the iOS fix: `overflow: hidden` on `html` plus `overscroll-behavior: contain` on the overlay. |
+| `useAnchor(trigger)` | CSS anchor positioning where supported, measured fallback otherwise (§8). |
+
+**Policies** (compositions):
+
+| Overlay | Modal | Dismiss | Focus | Extra |
+|---|---|---|---|---|
+| `Dialog` | yes | Escape; outside off for `role="alertdialog"` | trap, restore | `Dialog.Title` required (labelled-by) |
+| `Sheet` | yes | Escape, outside, drag down | trap, restore | edge-anchored, momentum dismiss |
+| `Popover` | no | Escape, outside | first focusable, restore | anchored, scales from trigger |
+| `Lightbox` | yes | Escape, outside | trap, restore | arrow keys and swipe between photos |
+| `BurstLayer` | no, but visually focused (halo) | Escape, outside, Tab, scroll | moves to first bubble, restore | halo blur |
+| `Toaster` | no top layer | timed, swipe | never steals focus | polite live region |
+
+### 6.6 Domain components (`ui/pets`)
+```tsx
+<PetPrint pet={summary} size="regular" />        // was PetTile
+<MatchDeck pets={matches} onDecide={(id, verdict) => …} />
+<CriteriaSentence value={criteria} onValueChange={patch} />   // composes SentenceChoice
+<DistanceDial value={km} onValueChange={…} onValueCommit={…} /> // composes Range
+```
+These own pet copy, pet types and pet-specific tokens (`--deck-pass-hover`). The system never sees them.
+
+---
+
+## 7. Motion system
+
+Motion sits in foundations and is independent of component styling. Any layer may use it. Its craft rules come from `review-animations` STANDARDS and `emil-design-eng`, applied as defaults, not absolutes.
+
+### 7.1 Principles
+1. **Justify it.** Every animation serves spatial continuity, state change, feedback or explanation.
+2. **Match frequency.** The more often something happens, the shorter and subtler its motion.
+   - Hover, press and keyboard-driven moves (roving focus, arrow-key selection): short and subtle (`tap` or `quick`). They never delay the response or move focus late.
+   - Filters and pickers (tens a day): restrained.
+   - Overlays: standard.
+   - First match and celebration moments: may delight.
+   - Keyboard interaction is not excluded from motion. The rule is that motion must never block or slow input. A keypress takes effect immediately, and any animation runs alongside it and stays interruptible.
+3. **Prefer `transform` and `opacity`.** Only these two are reliably composited, off the main thread, in all engines.
+   - Other properties are allowed when they are the right tool, at a known cost:
+     - `clip-path`, `filter` (blur) and `background-color` repaint every frame on the main thread in most engines. Use them for short durations and small areas, never on long lists or large layers.
+     - Layout properties (`width`, `height`, `top`, `left`, `margin`, `padding`, `grid-template-rows`) re-run layout every frame. Use them only when the transform equivalent is wrong, for example text reflowing while a container resizes, and keep them short and isolated (`contain: layout`).
+   - Today's `springWidth` and the `MatchDeck` height and `RadiusSlider` width transitions are re-evaluated case by case. Each moves to transform, FLIP or scale with counter-scale where that looks the same. Where it doesn't, it stays on the layout property with containment.
+4. **Easing fits direction and intent.**
+   - Entering: decelerate (`out`, or a spring).
+   - Exiting: accelerate (`in`) when the element leaves for good; decelerate (`out`) when it moves to a place the user follows; `in-out` for on-screen moves between two resting states.
+   - Today's `burstIn` gather uses an accelerating curve. That is appropriate for bubbles leaving into the trigger, and it stays, now as the `in` token.
+5. **Interruptible.** Anything a user can re-trigger retargets from its current state instead of restarting.
+6. **Calm mode** is a variant of every preset, not an off switch. Reduced motion keeps opacity and colour and drops travel and scale.
+
+### 7.2 Tokens
+| Group | Tokens |
+|---|---|
+| Duration | `instant` 0, `tap` 120ms, `quick` 180ms, `settle` 240ms, `overlay` 320ms, `signature` 480ms |
+| Easing | `out` cubic-bezier(.23,1,.32,1), `in` cubic-bezier(.5,0,.75,0), `in-out` cubic-bezier(.77,0,.175,1), `drawer` cubic-bezier(.32,.72,0,1), `hover` ease |
+| Spring | `snappy` {duration .35, bounce .1}, `liquid` {duration .55, bounce .22}, `gentle` {duration .7, bounce 0}. Compiled at build time to `linear()` strings with a settle duration, plus a cubic-bezier fallback for engines without `linear()` (§8). |
+| Distance | `nudge` 0.25rem, `shift` 0.5rem, `travel` 1.5rem, plus element-relative percentages |
+| Scale | `press` .97, `enter` .96, `emphasis` 1.04 |
+| Stagger | `tight` 30ms, `loose` 60ms, `cap` 240ms total; the cap stops long lists from dragging |
+
+- UI motion stays at or under 300ms by default.
+- `overlay` and `signature` are the longer durations.
+- `signature` is reserved for the halo bursts and the deck, the product's one signature moment (`frontend-design`: spend boldness in one place).
+
+### 7.3 Public API: declarative
+Components and features **describe** motion. They never call the engine.
+
+```tsx
+// 1. State-driven: the component sets data attributes, and its CSS module transitions them.
+<Action emphasis="primary">Save</Action>                // press feedback is built in
+
+// 2. Presence: enter and exit named by preset, unmount waits for the exit.
+<Presence show={open} enter="rise" exit="sink">
+  <Toast … />
+</Presence>
+
+// 3. Groups: one entrance per container, staggered.
+<Stagger preset="rise" step="tight">
+  {pets.map((p) => <PetPrint key={p.id} pet={p} />)}
+</Stagger>
+
+// 4. Shared layout: an element morphs from its previous box (FLIP) when the key changes.
+<Morph id="distance-readout" on={km}>…</Morph>
+
+// 5. Scroll reveal: progressive enhancement only.
+<Reveal preset="clipReveal" on="view">…</Reveal>
+```
+
+- Compositions own their signature motion internally. `FacetChoice` and `SentenceChoice` scatter and gather; `Sheet` and `MatchDeck` handle drag and release. Consumers get it by using the component, with no motion props.
+- Calm mode, cancellation on unmount and interruption are built into these primitives. A consumer cannot forget them.
+
+### 7.4 Choosing a technique (internal)
+| Need | Technique | Why |
+|---|---|---|
+| State change on a mounted element (hover, press, selected, open) | CSS transition on data-attribute change | Interruptible, declarative, no JS |
+| Enter or exit of top-layer UI | CSS `@starting-style` + `transition-behavior: allow-discrete` on `display`/`overlay`; WAAPI fallback (§8) | Native, no mount bookkeeping where supported |
+| Measured or origin-based motion (burst from trigger, FLIP morph, stagger from a point) | Web Animations API inside the engine | JS control, `.finished` promises, `cancel()`, composited for transform and opacity |
+| Gesture following (deck drag, sheet drag) | Pointer events writing `transform` directly on the element, then a WAAPI spring from the release velocity | 1:1 tracking, no CSS-variable recalculation storms |
+| Scroll-linked reveal | CSS `animation-timeline: view()` behind `@supports`; static content otherwise | Off main thread, no listeners |
+| Route transitions | **Deferred.** | Revisit when React ships `<ViewTransition>` as stable. |
+| JS motion library (`motion`) | **Not adopted.** | WAAPI and CSS cover every current need. |
+
+When to revisit a JS motion library: only if a case needs velocity-preserving spring retargeting mid-flight across many elements, which the engine can't do within budget. Add it then with a bundle-size comparison and route-level code-splitting.
+
+### 7.5 Engine (internal) and presets
+The engine is an implementation detail of `foundations/motion`. It is imported only by the declarative primitives above, by compositions with gestures or FLIP, and by `ui/pets` components with gestures (`MatchDeck`).
+
+```ts
+// internal
+const motion = useMotionScope();          // cancels everything it started on unmount
+motion.play(el, preset, { channel: "transform", signal });
+await motion.sequence([…steps]);
+motion.stagger(els, preset, { from: originRect, step: "tight" });
+```
+
+Presets are plain data: keyframes, a token-based duration and easing, and a calm variant.
+
+| Family | Presets |
+|---|---|
+| Enter / exit | `rise`, `sink`, `fadeScale` (from `scale-enter`, origin-aware), `slideFromEdge` |
+| Reveal | `clipReveal` (inset, paint cost noted), `expand` (scaleY with counter-scale, or `grid-template-rows` when content reflows) |
+| Emphasis | `pulse` (scale-emphasis), `nudge` (attention), `shake` (invalid input; calm variant: colour flash) |
+| Shared layout | `morph(fromRect, toEl)` (FLIP), `scatter(items, origin)`, `gather(items, origin)` |
+| Gesture feedback | `press`, `follow` (direct transform), `release(velocity)` (spring), `rubberBand(overshoot)` |
+
+### 7.6 Ownership, interruption, cancellation
+- **One owner per element per channel.** The engine keeps a `WeakMap<Element, Map<Channel, Animation>>`. Channels are `transform`, `opacity`, `clip`, `filter` and `layout`. Starting a new animation on a busy channel calls `commitStyles()` and then `cancel()` on the old one, so the new animation starts from where the element visually is. Two animations never fight over one property.
+- **Scope:** `useMotionScope` collects every handle it creates and cancels them on unmount, or when a passed `AbortSignal` fires. No stale animation resolves after unmount.
+- **State lives in React, motion follows it.** Components change state (`open`, `selected`), and motion reacts. React never waits on an animation to be correct. Only `Presence` delays unmount, for the exit.
+- **Orchestration:** `sequence` and `stagger` return a single cancellable handle. Reopening a burst mid-gather cancels the gather and scatters from the current positions.
+- **Calm mode:** read once through `useSyncExternalStore` on `matchMedia('(prefers-reduced-motion: reduce)')`. Every primitive picks the calm variant automatically, and CSS modules use the same media query.
+
+### 7.7 Documentation
+The gallery's motion page has, for each preset and declarative primitive:
+- a live example with replay
+- 0.2× slow-motion
+- a calm-mode toggle (forced through `data-calm` on the showcase root)
+- the token values used
+- the rationale, the property cost and the fallback
+
+---
+
+## 8. Platform support: feature detection and fallbacks
+
+Targets are current evergreen Chrome, Safari and Firefox, plus iOS Safari 17+. Features are always detected, never inferred from the user agent. Detection runs once, in `foundations/platform.ts` for JS and with `@supports` in CSS.
+
+| Feature | Detection | Fallback |
+|---|---|---|
+| Popover API (`popover`, `showPopover`, `:popover-open`) | `"showPopover" in HTMLElement.prototype` | Render through a portal at `depth-overlay` with `position: fixed`. `useDismiss` provides light dismiss, and `useFocusScope` the focus handling. |
+| `<dialog>` + `showModal()` | `"showModal" in HTMLDialogElement.prototype` | Supported in all targets; same portal path as above if absent. |
+| Anchor positioning (`anchor-name`, `position-anchor`, `position-try`) | `CSS.supports("anchor-name: --a")`, `@supports (anchor-name: --a)` in CSS | `useAnchor` measures the trigger (`getBoundingClientRect`) and positions with `transform`. It repositions on scroll and resize, throttled to animation frames, and flips when it would overflow the viewport. |
+| `@starting-style` | No direct `@supports` test exists. Gate on `CSS.supports("transition-behavior: allow-discrete")`, which shipped alongside it, and set `data-entry="css"` on `<html>`. | Without it, `Presence` plays the enter preset through WAAPI after mount. The end state is identical, and content is never hidden waiting for an animation. |
+| Discrete transitions (`transition-behavior: allow-discrete` on `display`, `overlay`) | `CSS.supports("transition-behavior: allow-discrete")` | `Presence` keeps the element mounted and plays the exit preset through WAAPI, then unmounts or hides it. |
+| `linear()` easing (spring tokens) | `@supports (transition-timing-function: linear(0, 1))` | Each spring token ships a cubic-bezier fallback (`snappy` → `out`, `liquid` → `out` with overshoot via `cubic-bezier(.34,1.4,.5,1)`, `gentle` → `out`). |
+| Scroll-driven animations (`animation-timeline`) | `@supports (animation-timeline: view())` | Content renders in its final state. No reveal, and no JS scroll listener. |
+| `backdrop-filter` (halo, glass) | `@supports (backdrop-filter: blur(1px))` or `-webkit-` | Opaque `color-veil` scrim. |
+
+iOS-specific rules:
+- Use `dvh` and `svh` units, never `vh`, for full-height sheets and the deck.
+- Scroll lock uses `overflow: hidden` on `html` and `overscroll-behavior: contain` on the overlay. `body` overflow alone doesn't stop iOS scrolling.
+- Gesture surfaces set `touch-action` explicitly (`pan-y` on the deck) so native scrolling and custom drags don't conflict.
+- `:hover` styles are gated by `@media (hover: hover) and (pointer: fine)`, so taps don't leave sticky hover states.
+
+---
+
+## 9. Accessibility contracts
+
+Target: **WCAG 2.2 AA**. Every composition's showcase entry lists its contract.
+
+| Area | Contract |
+|---|---|
+| Semantics | Native element first: `<button>`, `<a>`, `<input type=range>`, `<select>`, `<dialog>`. ARIA only where no native element exists (listbox bubbles, radiogroup segments). |
+| Keyboard: simple controls | Each button, link and input is one Tab stop. Enter and Space activate buttons. |
+| Keyboard: composite widgets (roving tabindex) | `Segments`, `ChipSet`, `TileSet`, the bubble listbox in `SentenceChoice` and `FacetChoice`, and the `PrintStack` thumbnails are each **one Tab stop**. Tab enters on the selected item, or the first enabled item if none is selected; disabled items are skipped. Only that item has `tabindex="0"`, the rest `-1`. Arrow keys move focus within the widget, wrapping at the ends; Home and End jump to the first and last. Tab and Shift+Tab leave the widget, and focus returns to the last focused item on re-entry. |
+| Keyboard: selection | Radiogroups (`Segments`, single `ChipSet`, `TileSet`): arrows move focus **and** select (WAI-ARIA radio pattern). Single-select listbox: arrows move focus, Enter or Space selects and closes. Multi-select (`multiple`): arrows move focus, Space toggles, and the panel stays open. |
+| Keyboard: overlays | Escape closes and returns focus to the trigger. Modal overlays trap Tab. In the burst, Tab closes and moves focus to the next control after the trigger. |
+| Keyboard: gestures | Every drag has a non-drag equivalent (2.5.7): deck pass and like buttons, `Range` arrow keys, Sheet close button. |
+| Focus | One visible ring (`color-focus`, `border-ring`, offset). Focus is never hidden under sticky chrome (2.4.11, via `scroll-padding`). |
+| Names | Every control has an accessible name. `IconAction` requires `label` at the type level. |
+| State | `aria-checked`, `aria-selected`, `aria-pressed`, `aria-expanded`, `aria-busy` and `aria-invalid` mirror state. Errors are tied to inputs with `aria-describedby`. |
+| Live updates | "Showing N pets" and toasts use a polite live region. Errors use assertive only on submit. |
+| Contrast | Text 4.5:1; large text and UI parts 3:1. Pairs are documented in the colour section of the gallery. |
+| Targets | At least `size-target-min` (44px) hit area on touch, even when the visual is smaller. |
+| Motion | Every preset has a calm variant. No auto-playing motion over 5s. |
+| Zoom/reflow | Usable at 320 CSS px wide and 200% text zoom. |
+
+---
+
+## 10. Responsive behaviour and performance
+
+### 10.1 Responsive
+- Mobile first.
+- Reference viewports the design targets: 360×740, 390×844, 768×1024, 1024×768, 1280×800, 1440×900, 1920×1080, plus 320px at 200% zoom.
+- Container queries for components; viewport queries for page templates only.
+
+### 10.2 React performance practices
+- Server Components by default. There are 40 `"use client"` files in `ui/` today; the target is interactive leaves only.
+- No effects for derived state. Use functional `setState`, and subscribe to derived booleans (Vercel `rerender-*`).
+- Filters stay in the URL. Non-urgent URL updates go through `startTransition`.
+- No barrel imports. Heavy, rarely opened UI (Lightbox, LocationPicker map) uses `next/dynamic`.
+- Global listeners (scroll, resize, reduced-motion) are shared through one subscription each, not set up per component.
+
+### 10.3 Performance budgets: lab and field are separate
+These budgets are targets for the design. Measuring them is not part of this migration.
+
+**Lab** (synthetic, reproducible; useful for comparing builds and catching regressions):
+| Metric | Budget | Where |
+|---|---|---|
+| First Load JS per route | No growth over today's build output; any step that adds more than 2 kB gz needs a stated reason | `next build` route table |
+| LCP (lab) | ≤ 2.5s | DevTools or Lighthouse, mobile emulation, 4× CPU throttle |
+| TBT (lab proxy for responsiveness) | ≤ 200ms | Lighthouse |
+| CLS (lab) | ≤ 0.1 | Lighthouse |
+| Animation frames | No long task over 50ms; no layout during burst open, close or deck swipe | DevTools Performance panel, 4× throttle |
+
+INP cannot be measured in the lab. Lab numbers only show what is likely, not what users actually get.
+
+**Field** (real users; the only source of truth for Core Web Vitals):
+| Metric | Budget, at the 75th percentile |
+|---|---|
+| LCP | ≤ 2.5s |
+| INP | ≤ 200ms |
+| CLS | ≤ 0.1 |
+
+Field data needs collection: Next's `useReportWebVitals` sending to an endpoint, or CrUX once traffic is enough. **Deferred**, because this migration adds no new tooling. Until then, field budgets are design intent only.
+
+### 10.4 Gallery as living specification
+- `/dev/design-system` (dev-only, already 404s in production) is built from colocated `*.showcase.tsx` files.
+- Each component entry shows: purpose, variants, states, composition examples, keyboard map, ARIA notes and tokens used.
+- Motion entries follow §7.7.
+- The gallery is documentation, built as part of each step. It is not a verification step.
+
+---
+
+## 11. Migration sequence
+
+The sequence is expand → migrate → contract. Each step is one commit.
+
+**Scope rule for this migration:**
+- No tests, lint, typecheck, screenshots or manual verification are run. No time is spent reading test output.
+- No new verification tooling is added.
+- Existing tests are not updated unless asked; tests that import removed modules are listed in the step's commit message for you to decide on.
+
+**Rollback:** any step is reverted with a single commit revert. Old names stay as aliases until the contract step, so a partly migrated tree still works.
+
+| # | Step | Delivers |
+|---|---|---|
+| 1 | Tokens v2 | New `tokens.json` (primitive and semantic tiers, motion tokens), generated css and ts with literal unions, spring→`linear()` compile with fallbacks, old names kept as aliases |
+| 2 | Platform and motion | `platform.ts` detection; motion engine, channels, presets with calm variants; `Presence`, `Stagger`, `Morph`, `Reveal`; burst and location motion ported to it |
+| 3 | Behaviours | `useControllable`, `useRovingFocus`, `useDismiss`, `useFocusScope`, `useTopLayer` (with portal fallback), `useAnchor` (with measured fallback), `useScrollLock` |
+| 4 | Primitives | Text, Stack, Row, Grid, Surface, Action, IconAction, inputs, Range, media, feedback, with showcase entries |
+| 5 | Compositions | Field, choices (plus burst kit on the top layer), overlays, Toaster, PrintStack, EmptyState, with showcase entries; z-index 190/200 removed |
+| 6 | Pets layer | PetPrint, MatchDeck, CriteriaSentence and DistanceDial moved; domain code removed from the system |
+| 7 | Features | Migrate `/`, then `/pets`, `/pets/[id]`, then auth |
+| 8 | Contract | Delete `design-system/`, drop aliases, finish the gallery, add layer READMEs |
+
+---
+
+## 12. Assumptions and decisions
+
+### Assumptions
+1. **Browser support:** current evergreen Chrome, Safari and Firefox, and iOS Safari 17+, with the fallbacks in §8.
+2. **Light theme only.** The semantic tier keeps dark mode possible.
+3. **Visual parity is the intent.** Primitive spacing steps are kept, so no values are snapped. You hand-test when you choose to.
+4. **The halo burst and the deck are the signature moment.** Everything else stays restrained.
+
+### Decided
+- No tests, lint, typecheck, screenshots or manual verification during this migration (§11).
+- Route transitions are deferred (§7.4).
+- No axe-core and no new verification tooling. The ESLint boundary rule and field Web Vitals collection are listed as deferred follow-ups.
+- Structural colours get expressive names, intents get conventional ones (§5.1). Spacing keeps both tiers (§5.3).
+
+### Still open
+None blocking. Revisit after migration: boundary lint rule, field Web Vitals collection, route transitions.
+
+### Visual direction note (`frontend-design`)
+The current palette is a warm cream canvas with an orange accent, and the skill lists exactly that pairing as a common sign of AI-generated design. The brand is established and you like it, so this spec keeps it. The distinctive identity comes from the photo prints, the halo bursts and the Fredoka and Instrument Serif voices. Revisiting the accent hue would be a separate design exploration with prototype options, not part of this refactor.

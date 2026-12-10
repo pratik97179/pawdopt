@@ -5,7 +5,7 @@ import styles from "./MatchDeck.module.css";
 export function DeckSkeleton() {
   return (
     <div className={styles.column} aria-busy="true">
-      <div className={styles.deck}>
+      <div className={styles.deck} data-deck>
         <div className={styles.card} data-pos="0">
           <Skeleton height="100%" />
         </div>

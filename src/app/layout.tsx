@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Bricolage_Grotesque, Fredoka, Instrument_Serif } from "next/font/google";
+import { Splash } from "@/ui/features/splash/Splash";
 import { ToastProvider } from "@/ui/design-system/patterns/toast/ToastProvider";
 import "@/styles/globals.css";
 
@@ -35,6 +36,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${bricolage.variable} ${fredoka.variable} ${instrumentSerif.variable}`}>
       <body>
+        <Splash />
         <ToastProvider>{children}</ToastProvider>
       </body>
     </html>

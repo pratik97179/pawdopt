@@ -16,9 +16,9 @@ export function TopNav({ account }: Readonly<{ account?: NavAccount }>) {
   return (
     <header className={styles.nav}>
       <div className={styles.inner}>
-        <Link href="/" className={styles.brand}>
+        <Link href="/" className={styles.brand} data-brand>
           pawdopt
-          <span className={styles.dot} aria-hidden="true">
+          <span className={styles.dot} aria-hidden="true" data-dot>
             .
           </span>
         </Link>
