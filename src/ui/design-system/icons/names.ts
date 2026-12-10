@@ -46,6 +46,8 @@ export const petNames = [
   "bolt",
   "syringe",
   "leaf",
+  "sprout",
+  "sun",
 ] as const;
 
 export const statusNames = [

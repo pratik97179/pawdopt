@@ -11,6 +11,7 @@ export const PET_STATUSES = [
   "archived",
 ] as const;
 
+export type PetStatus = (typeof PET_STATUSES)[number];
 export type Species = (typeof SPECIES)[number];
 export type PetSex = (typeof PET_SEXES)[number];
 export type PetSize = (typeof PET_SIZES)[number];

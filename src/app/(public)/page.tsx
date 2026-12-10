@@ -1,7 +1,6 @@
 import { cookies } from "next/headers";
 import { auth, getActor } from "@/composition/auth";
 import { loadMatchCriteria } from "@/composition/criteria";
-import { listLocalities } from "@/composition/discovery";
 import { DEFAULT_ANSWERS } from "@/domain/matching/criteria";
 import { PageGrid } from "@/ui/design-system/layout/PageGrid";
 import { DiscoverHero } from "@/ui/features/discover/DiscoverHero";
@@ -24,10 +23,7 @@ export default async function Home() {
     (await loadMatchCriteria(actor)) ??
     decodeCriteria(cookieStore.get(CRITERIA_COOKIE)?.value) ??
     DEFAULT_ANSWERS;
-  const [summary, localities] = await Promise.all([
-    loadSummary(actor, answers),
-    listLocalities(),
-  ]);
+  const summary = await loadSummary(actor, answers);
 
   if (!summary.ok) {
     return (
@@ -45,7 +41,6 @@ export default async function Home() {
       greeting={<Greeting name={session?.user?.name ?? null} />}
       initial={answers}
       summary={summary}
-      localities={localities}
       update={updateCriteria}
       dismiss={dismissFromDeck}
     />

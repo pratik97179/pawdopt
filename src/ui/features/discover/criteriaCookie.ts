@@ -6,12 +6,12 @@ export const CRITERIA_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 
 /**
  * Serialises the selection for the guest cookie.
- * @param selection validated answers with optional area and radius
+ * @param selection validated answers with optional place and radius
  * @returns a JSON string with only the known fields
  */
 export function encodeCriteria(selection: MatchSelection): string {
-  const { home, household, away, localityId, radiusKm } = selection;
-  return JSON.stringify({ home, household, away, localityId, radiusKm });
+  const { home, household, away, place, radiusKm } = selection;
+  return JSON.stringify({ home, household, away, place, radiusKm });
 }
 
 /**

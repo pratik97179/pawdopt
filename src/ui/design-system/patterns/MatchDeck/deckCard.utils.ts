@@ -1,7 +1,11 @@
+import { REASON_COPY } from "@/domain/matching/reasons";
+import type { IconName } from "../../icons/names";
+
 export type DeckCardData = Readonly<{
   id: string;
   name: string;
   announce: string;
+  about: string;
   detail: string;
   distance: string;
   reasons: readonly string[];
@@ -11,6 +15,16 @@ export type DeckCardData = Readonly<{
 
 export const WAITING_PILL_DAYS = 30;
 export const MAX_FIT_REASONS = 3;
+
+/**
+ * Describes a pet by breed and age, comma separated.
+ * @param breed breed label
+ * @param ageMonths age in months, or null when unknown
+ * @returns text such as "Beagle, 2 years"
+ */
+export function cardAbout(breed: string, ageMonths: number | null): string {
+  return ageMonths === null ? breed : `${breed}, ${ageLabel(ageMonths)}`;
+}
 
 /**
  * Describes a pet in one line: breed, age and distance, comma separated.
@@ -24,10 +38,7 @@ export function cardDetail(
   ageMonths: number | null,
   distanceKm: number,
 ): string {
-  const parts = [breed];
-  if (ageMonths !== null) parts.push(ageLabel(ageMonths));
-  parts.push(distanceLabel(distanceKm));
-  return parts.join(", ");
+  return `${cardAbout(breed, ageMonths)}, ${distanceLabel(distanceKm)}`;
 }
 
 /**
@@ -39,6 +50,15 @@ export function distanceLabel(distanceKm: number): string {
   return distanceKm < 1
     ? "under 1 km away"
     : `${Math.round(distanceKm)} km away`;
+}
+
+/**
+ * Compact distance for tight spaces.
+ * @param distanceKm distance in kilometres
+ * @returns "<1 km" or the whole kilometres, such as "3 km"
+ */
+export function shortDistance(distanceKm: number): string {
+  return distanceKm < 1 ? "<1 km" : `${Math.round(distanceKm)} km`;
 }
 
 /**
@@ -67,4 +87,25 @@ export function cardAnnouncement(
   const parts = [name, breed.toLowerCase()];
   if (ageMonths !== null) parts.push(ageLabel(ageMonths));
   return parts.join(", ");
+}
+
+const FIXED_REASON_ICONS: Record<string, IconName> = {
+  [REASON_COPY.kids]: "kids",
+  [REASON_COPY.cat]: "cat",
+  [REASON_COPY.dog]: "dog",
+  [REASON_COPY.flat]: "flat",
+};
+const ALONE_PREFIX = REASON_COPY.alone(0).replace(/\d.*$/, "");
+const NEARBY_SUFFIX = REASON_COPY.nearby(0).replace(/^\d+/, "");
+
+/**
+ * Picks the icon for a fit reason, or null for the distance reason, which the
+ * card already shows beside the name.
+ * @param reason one reason from the matching copy table
+ * @returns icon name, or null when the reason should not be shown on the card
+ */
+export function reasonIcon(reason: string): IconName | null {
+  if (reason.endsWith(NEARBY_SUFFIX)) return null;
+  if (reason.startsWith(ALONE_PREFIX)) return "clock";
+  return FIXED_REASON_ICONS[reason] ?? "check";
 }

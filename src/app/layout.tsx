@@ -1,15 +1,26 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Bricolage_Grotesque, Fredoka, Instrument_Serif } from "next/font/google";
 import { ToastProvider } from "@/ui/design-system/patterns/toast/ToastProvider";
 import "@/styles/globals.css";
 
-// Apple devices use their system font, so the fallback face is not preloaded.
-const inter = Inter({
+const bricolage = Bricolage_Grotesque({
   subsets: ["latin"],
-  variable: "--font-inter",
+  variable: "--font-bricolage",
   display: "swap",
-  preload: false,
-  adjustFontFallback: false,
+});
+
+const fredoka = Fredoka({
+  subsets: ["latin"],
+  variable: "--font-fredoka",
+  display: "swap",
+});
+
+const instrumentSerif = Instrument_Serif({
+  subsets: ["latin"],
+  weight: "400",
+  style: "italic",
+  variable: "--font-instrument-serif",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -22,7 +33,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={inter.variable}>
+    <html lang="en" className={`${bricolage.variable} ${fredoka.variable} ${instrumentSerif.variable}`}>
       <body>
         <ToastProvider>{children}</ToastProvider>
       </body>

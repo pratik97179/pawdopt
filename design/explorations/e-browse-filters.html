@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Browse filters: 4 options</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..700&family=Fredoka:wght@400;600&family=Fraunces:opsz,wght,SOFT@9..144,600,100&display=block" rel="stylesheet" />
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<style>
+:root {
+  --page: #FBF8F4; --raised: #fff; --subtle: #F3EEE7; --subtle-2: #ECE5DC;
+  --ink: #231F1C; --ink-2: #4A433E; --muted: #7A716A; --hair: rgba(35,31,28,.09); --hair-2: rgba(35,31,28,.16);
+  --accent: #EC6A3C; --accent-ink: #A8411C; --accent-soft: #FCE6DC;
+  --nav: 4.25rem; --edge: clamp(2rem, 5vw, 4rem);
+  --float: 0 1px 2px rgba(35,31,28,.04), 0 6px 20px rgba(35,31,28,.05);
+  --pop: 0 1px 2px rgba(35,31,28,.03), 0 12px 32px rgba(35,31,28,.05), 0 40px 96px rgba(35,31,28,.08);
+  --spring: cubic-bezier(.34,1.4,.5,1); --out: cubic-bezier(.2,.8,.2,1);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #E9E4DD; }
+body { font-family: "Bricolage Grotesque", system-ui, sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
+::-webkit-scrollbar { display: none; }
+* { scrollbar-width: none; }
+svg.lucide { width: 1em; height: 1em; stroke-width: 1.6; flex: none; }
+
+.stage { height: 100vh; margin: 0 auto; background: var(--page); overflow-y: auto; position: relative; transition: max-width 400ms var(--out); }
+.stage[data-w="1440"] { max-width: 100%; }
+.stage[data-w="1280"] { max-width: 80rem; }
+.stage[data-w="1024"] { max-width: 64rem; }
+
+.nav { position: sticky; top: 0; z-index: 20; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: var(--nav); padding-inline: var(--edge); isolation: isolate; }
+.nav::before { content: ""; position: absolute; inset: 0 0 -2rem; z-index: -1; background: color-mix(in srgb, var(--page) 80%, transparent); backdrop-filter: saturate(180%) blur(20px); mask-image: linear-gradient(#000 55%, transparent); }
+.brand { font-family: Fraunces, serif; font-variation-settings: "SOFT" 100; font-weight: 600; font-size: 2rem; letter-spacing: -.02em; }
+.links { display: flex; gap: 2rem; font-weight: 500; color: var(--muted); }
+.links b { color: var(--accent-ink); }
+.signin { justify-self: end; font-weight: 500; }
+
+.page { display: grid; grid-template-columns: minmax(17rem, 22rem) minmax(0, 1fr); gap: 3rem; padding: 2rem var(--edge) 6rem; }
+.page[data-rail="none"] { grid-template-columns: minmax(0, 1fr); }
+.rail { position: sticky; top: calc(var(--nav) + 1rem); align-self: start; max-height: calc(100vh - var(--nav) - 2rem); overflow-y: auto; }
+.head { display: flex; align-items: end; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
+h1 { margin: 0; font-size: clamp(2rem, 3.2vw, 3rem); font-weight: 600; letter-spacing: -.02em; line-height: 1.05; }
+.count { color: var(--muted); font-size: .9375rem; margin-top: .5rem; }
+.sort { display: inline-flex; align-items: center; gap: .5rem; height: 2.5rem; padding: 0 1rem; border: 1px solid var(--hair-2); border-radius: 999px; font-size: .9375rem; font-weight: 500; background: var(--raised); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 2rem 1.25rem; }
+.tile img { width: 100%; aspect-ratio: 4/5; object-fit: cover; border-radius: 1.25rem; display: block; background: var(--subtle); }
+.tile h3 { margin: .75rem 0 .125rem; font-size: 1.125rem; font-weight: 600; }
+.tile p { margin: 0; color: var(--ink-2); font-size: .875rem; line-height: 1.5; }
+
+.v { display: none; }
+body[data-v="a"] .v-a, body[data-v="b"] .v-b, body[data-v="c"] .v-c, body[data-v="d"] .v-d { display: block; }
+
+/* shared chip */
+.chips { display: flex; flex-wrap: wrap; gap: .375rem; }
+.chip { display: inline-flex; align-items: center; gap: .375rem; height: 2.125rem; padding: 0 .8125rem; border: 1px solid var(--hair-2); border-radius: 999px; background: transparent; color: var(--ink-2); font: inherit; font-size: .875rem; font-weight: 500; cursor: pointer; transition: background 150ms var(--out), color 150ms, border-color 150ms, transform 250ms var(--spring); }
+.chip:hover { border-color: var(--muted); color: var(--ink); }
+.chip.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+.chip:active { transform: scale(.96); }
+
+/* A: hairline sections */
+.a-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; }
+.a-tile { display: grid; place-items: center; gap: .25rem; height: 4.25rem; border: 1px solid var(--hair-2); border-radius: .875rem; background: transparent; font: inherit; font-size: .875rem; font-weight: 500; color: var(--ink-2); cursor: pointer; transition: all 200ms var(--out); }
+.a-tile svg { font-size: 1.375rem; }
+.a-tile.on { background: var(--raised); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink), var(--float); }
+.a-sec { padding-top: 1rem; margin-top: 1rem; border-top: 1px solid var(--hair); }
+.a-sec h4 { margin: 0 0 .625rem; font-size: .9375rem; font-weight: 600; }
+.switch { display: flex; align-items: center; justify-content: space-between; font-size: .9375rem; font-weight: 500; }
+.sw { width: 2.5rem; height: 1.5rem; border-radius: 999px; background: var(--subtle-2); position: relative; cursor: pointer; transition: background 200ms; }
+.sw::after { content: ""; position: absolute; top: .1875rem; left: .1875rem; width: 1.125rem; height: 1.125rem; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.15); transition: transform 300ms var(--spring); }
+.sw.on { background: var(--ink); } .sw.on::after { transform: translateX(1rem); }
+
+/* B: sentence */
+.b-lead { font-size: .8125rem; font-weight: 600; letter-spacing: .02em; color: var(--muted); margin: .25rem 0 1rem; }
+.b-sentence { font-size: clamp(1.5rem, 2.1vw, 1.875rem); font-weight: 300; line-height: 1.55; letter-spacing: -.01em; }
+.slot { position: relative; display: inline-flex; align-items: baseline; gap: .1em; font-weight: 600; color: var(--ink); border-bottom: 2px solid var(--accent); cursor: pointer; line-height: 1.15; }
+.slot::after { content: ""; width: .35em; height: .35em; border-right: 2px solid var(--accent); border-bottom: 2px solid var(--accent); transform: rotate(45deg) translate(-.12em, -.12em); margin-left: .2em; }
+.slot.any { font-weight: 400; color: var(--muted); border-bottom-style: dashed; border-bottom-color: var(--hair-2); }
+.slot.any::after { border-color: var(--muted); }
+.pop { position: absolute; top: calc(100% + .5rem); left: -.75rem; z-index: 5; display: none; min-width: 11rem; padding: .375rem; border-radius: 1rem; background: var(--raised); box-shadow: var(--pop); font-size: .9375rem; font-weight: 500; line-height: 1.2; }
+.slot:hover .pop { display: grid; }
+.pop span { padding: .625rem .75rem; border-radius: .625rem; color: var(--ink-2); }
+.pop span:hover { background: var(--subtle); color: var(--ink); }
+.b-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 1.75rem; padding-top: 1rem; border-top: 1px solid var(--hair); }
+.link { color: var(--accent-ink); font-weight: 600; font-size: .9375rem; text-decoration: underline; text-underline-offset: .2em; }
+
+/* C: icon toggles */
+.c-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: .25rem; }
+.c-btn { display: grid; justify-items: center; align-content: center; gap: .375rem; height: 5.25rem; border: 0; border-radius: 1rem; background: transparent; font: inherit; font-size: .8125rem; font-weight: 500; color: var(--muted); cursor: pointer; position: relative; transition: color 200ms, background 200ms; }
+.c-btn svg { font-size: 1.625rem; transition: transform 300ms var(--spring); }
+.c-btn:hover { color: var(--ink); background: var(--subtle); }
+.c-btn:hover svg { transform: translateY(-2px) scale(1.06); }
+.c-btn.on { color: var(--ink); }
+.c-btn.on::after { content: ""; position: absolute; bottom: .5rem; width: 1.5rem; height: 2px; border-radius: 2px; background: var(--ink); }
+.c-label { margin: 1.25rem 0 .5rem; font-size: .8125rem; font-weight: 600; color: var(--muted); }
+.c-label:first-child { margin-top: 0; }
+.c-dist { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--hair-2); border-radius: 999px; padding: .1875rem; }
+.c-dist span { display: grid; place-items: center; height: 2rem; border-radius: 999px; font-size: .875rem; font-weight: 500; color: var(--ink-2); cursor: pointer; }
+.c-dist span.on { background: var(--ink); color: #fff; }
+
+/* D: top bar */
+.d-bar { position: sticky; top: var(--nav); z-index: 10; display: flex; align-items: center; gap: .5rem; margin: 0 0 1.75rem; padding: .75rem 0; }
+.d-pill { position: relative; display: inline-flex; align-items: center; gap: .5rem; height: 2.5rem; padding: 0 1rem; border: 1px solid var(--hair-2); border-radius: 999px; background: var(--raised); font-size: .9375rem; font-weight: 500; cursor: pointer; transition: border-color 150ms, box-shadow 200ms; }
+.d-pill:hover { border-color: var(--ink); box-shadow: var(--float); }
+.d-pill.set { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.d-pill .lucide-chevron-down { color: var(--muted); }
+.d-pill .pop { left: 0; min-width: 16rem; padding: 1rem; gap: .75rem; }
+.d-pill:hover .pop { display: grid; }
+.d-pill .pop h5 { margin: 0; font-size: .8125rem; color: var(--muted); }
+.d-sep { width: 1px; height: 1.5rem; background: var(--hair-2); margin: 0 .25rem; }
+.d-quick { display: inline-flex; align-items: center; gap: .375rem; height: 2.5rem; padding: 0 .875rem; border-radius: 999px; font-size: .9375rem; font-weight: 500; color: var(--ink-2); cursor: pointer; }
+.d-quick:hover { background: var(--subtle); color: var(--ink); }
+.d-quick.on { background: var(--ink); color: #fff; }
+
+/* switcher */
+.switcher { position: fixed; left: 50%; bottom: 1.25rem; z-index: 99; translate: -50% 0; display: flex; align-items: center; gap: .25rem; padding: .375rem; border-radius: 999px; background: rgba(35,31,28,.92); color: #fff; box-shadow: 0 12px 40px rgba(0,0,0,.25); backdrop-filter: blur(12px); font-size: .875rem; }
+.switcher button { height: 2.25rem; padding: 0 .875rem; border: 0; border-radius: 999px; background: transparent; color: rgba(255,255,255,.7); font: inherit; font-weight: 500; cursor: pointer; }
+.switcher button.on { background: #fff; color: var(--ink); }
+.switcher i { width: 1px; height: 1.25rem; background: rgba(255,255,255,.2); margin: 0 .25rem; }
+.note { position: fixed; left: 50%; bottom: 4.5rem; z-index: 99; translate: -50% 0; padding: .5rem .875rem; border-radius: 999px; background: #fff; box-shadow: var(--pop); font-size: .8125rem; color: var(--ink-2); white-space: nowrap; }
+</style>
+</head>
+<body data-v="a">
+<div class="stage" id="stage" data-w="1440">
+  <header class="nav">
+    <div class="brand">pawdopt</div>
+    <nav class="links"><span>Discover</span><b>Pets</b><span>Shelters</span></nav>
+    <div class="signin">Sign in</div>
+  </header>
+
+  <main class="page" id="page">
+    <aside class="rail">
+      <!-- A -->
+      <div class="v v-a">
+        <div class="a-tiles" data-single>
+          <button class="a-tile on"><i data-lucide="paw-print"></i>Any</button>
+          <button class="a-tile"><i data-lucide="dog"></i>Dogs</button>
+          <button class="a-tile"><i data-lucide="cat"></i>Cats</button>
+        </div>
+        <div class="a-sec"><h4>Age</h4><div class="chips" data-single><button class="chip on">Any</button><button class="chip">Under 1</button><button class="chip">1–3</button><button class="chip">3–8</button><button class="chip">8+</button></div></div>
+        <div class="a-sec"><h4>Size</h4><div class="chips" data-single><button class="chip on">Any</button><button class="chip">Small</button><button class="chip">Medium</button><button class="chip">Large</button></div></div>
+        <div class="a-sec"><h4>Sex</h4><div class="chips" data-single><button class="chip on">Any</button><button class="chip">Female</button><button class="chip">Male</button></div></div>
+        <div class="a-sec"><h4>Good with</h4><div class="chips"><button class="chip"><i data-lucide="baby"></i>Kids</button><button class="chip"><i data-lucide="cat"></i>Cats</button><button class="chip"><i data-lucide="dog"></i>Dogs</button><button class="chip"><i data-lucide="building-2"></i>Flats</button></div></div>
+        <div class="a-sec"><h4>Distance</h4><div class="chips" data-single><button class="chip on">Any</button><button class="chip">5 km</button><button class="chip">10 km</button><button class="chip">25 km</button></div></div>
+        <div class="a-sec switch">Include reserved <span class="sw"></span></div>
+      </div>
+
+      <!-- B -->
+      <div class="v v-b">
+        <p class="b-lead">Show me</p>
+        <div class="b-sentence">
+          <span class="slot">dogs<span class="pop"><span>Any pet</span><span>Dogs</span><span>Cats</span></span></span>
+          aged <span class="slot any">any age<span class="pop"><span>Any age</span><span>Under 1</span><span>1–3 years</span><span>3–8 years</span><span>8+ years</span></span></span>,
+          <span class="slot any">any size<span class="pop"><span>Any size</span><span>Small</span><span>Medium</span><span>Large</span></span></span>
+          and <span class="slot any">either sex<span class="pop"><span>Either sex</span><span>Female</span><span>Male</span></span></span>,
+          good with <span class="slot">kids<span class="pop"><span>Anyone</span><span>Kids</span><span>Cats</span><span>Dogs</span><span>Flat life</span></span></span>,
+          within <span class="slot">10 km<span class="pop"><span>Any distance</span><span>5 km</span><span>10 km</span><span>25 km</span></span></span>.
+        </div>
+        <div class="b-foot"><span class="switch" style="gap:.75rem">Include reserved <span class="sw"></span></span><span class="link">Clear</span></div>
+      </div>
+
+      <!-- C -->
+      <div class="v v-c">
+        <p class="c-label">Who</p>
+        <div class="c-grid">
+          <button class="c-btn on"><i data-lucide="dog"></i>Dogs</button>
+          <button class="c-btn"><i data-lucide="cat"></i>Cats</button>
+          <button class="c-btn"><i data-lucide="egg"></i>Babies</button>
+          <button class="c-btn"><i data-lucide="sprout"></i>Young</button>
+          <button class="c-btn"><i data-lucide="sun"></i>Adults</button>
+          <button class="c-btn"><i data-lucide="armchair"></i>Seniors</button>
+          <button class="c-btn"><i data-lucide="feather"></i>Small</button>
+          <button class="c-btn"><i data-lucide="box"></i>Medium</button>
+          <button class="c-btn"><i data-lucide="mountain"></i>Large</button>
+        </div>
+        <p class="c-label">Gets on with</p>
+        <div class="c-grid">
+          <button class="c-btn on"><i data-lucide="baby"></i>Kids</button>
+          <button class="c-btn"><i data-lucide="cat"></i>Cats</button>
+          <button class="c-btn"><i data-lucide="dog"></i>Dogs</button>
+          <button class="c-btn"><i data-lucide="building-2"></i>Flat life</button>
+          <button class="c-btn"><i data-lucide="venus"></i>Female</button>
+          <button class="c-btn"><i data-lucide="mars"></i>Male</button>
+        </div>
+        <p class="c-label">Within</p>
+        <div class="c-dist" data-single><span>Any</span><span>5 km</span><span class="on">10 km</span><span>25 km</span></div>
+      </div>
+    </aside>
+
+    <section>
+      <!-- D bar -->
+      <div class="v v-d">
+        <div class="d-bar">
+          <span class="d-pill set"><i data-lucide="dog"></i>Dogs<i data-lucide="chevron-down"></i>
+            <span class="pop"><h5>Species</h5><div class="chips" data-single><button class="chip">Any</button><button class="chip on">Dogs</button><button class="chip">Cats</button></div></span></span>
+          <span class="d-pill">Age<i data-lucide="chevron-down"></i>
+            <span class="pop"><h5>Age</h5><div class="chips" data-single><button class="chip on">Any</button><button class="chip">Under 1</button><button class="chip">1–3</button><button class="chip">3–8</button><button class="chip">8+</button></div></span></span>
+          <span class="d-pill">Size<i data-lucide="chevron-down"></i>
+            <span class="pop"><h5>Size</h5><div class="chips" data-single><button class="chip on">Any</button><button class="chip">Small</button><button class="chip">Medium</button><button class="chip">Large</button></div><h5>Sex</h5><div class="chips" data-single><button class="chip on">Any</button><button class="chip">Female</button><button class="chip">Male</button></div></span></span>
+          <span class="d-pill set"><i data-lucide="map-pin"></i>10 km<i data-lucide="chevron-down"></i>
+            <span class="pop"><h5>Distance</h5><div class="chips" data-single><button class="chip">Any</button><button class="chip">5 km</button><button class="chip on">10 km</button><button class="chip">25 km</button></div></span></span>
+          <span class="d-sep"></span>
+          <span class="d-quick on"><i data-lucide="baby"></i>Kids</span>
+          <span class="d-quick"><i data-lucide="cat"></i>Cats</span>
+          <span class="d-quick"><i data-lucide="dog"></i>Dogs</span>
+          <span class="d-quick"><i data-lucide="building-2"></i>Flats</span>
+          <span style="flex:1"></span>
+          <span class="sort">Newest <i data-lucide="chevron-down"></i></span>
+        </div>
+      </div>
+      <div class="head">
+        <div><h1>Every pet looking for a home</h1><div class="count">24 pets</div></div>
+        <span class="sort hide-d">Newest <i data-lucide="chevron-down"></i></span>
+      </div>
+      <div class="grid" id="grid"></div>
+    </section>
+  </main>
+</div>
+
+<div class="note" id="note"></div>
+<div class="switcher">
+  <button data-v="a" class="on">A · Chips</button>
+  <button data-v="b">B · Sentence</button>
+  <button data-v="c">C · Icons</button>
+  <button data-v="d">D · Top bar</button>
+  <i></i>
+  <button data-w="1440" class="on">Wide</button>
+  <button data-w="1280">1280</button>
+  <button data-w="1024">1024</button>
+</div>
+
+<script>
+const pets = [
+  ["1587300003388-59208cc962cb","Bramble","Retriever mix, 4 months"],["1514888286974-6c03e2ca1dba","Mishti","Ginger shorthair, 8 months"],
+  ["1561037404-61cd46aa615b","Cloud","Maltese mix, 1 year"],["1573865526739-10659fec78a5","Ziggy","Tabby, 1 year"],
+  ["1543466835-00a7907e9de1","Biscuit","Beagle mix, 2 years"],["1534361960057-19889db9621e","Raja","Corgi mix, 4 years"],
+  ["1495360010541-f48722b34f7d","Kaapi","Longhair mix, 9 years"],["1517849845537-4d257902454a","Bao","French bulldog, 2 years"],
+  ["1548199973-03cce0bbc87b","Juniper","Golden retriever, 6 years"],["1526336024174-e58f5cdd8e13","Noor","Indie cat, 3 years"],
+  ["1552053831-71594a27632d","Kaju","Indie, 1 year"],["1583511655857-d19b40a7a54e","Pepper","Terrier mix, 5 years"],
+];
+document.getElementById("grid").innerHTML = pets.map(([img, name, about], i) =>
+  `<article class="tile"><img src="../../public/seed/${img}-800.webp" alt=""><h3>${name}</h3><p>${about}</p><p>${[1,8,1,5,3,8,2,5,1,6,4,9][i]} km away</p></article>`).join("");
+
+const notes = {
+  a: "A · Filters on the page, split by hairlines. Icon tiles for species, one-tap chips for the rest",
+  b: "B · Same sentence style as home. Hover an underlined word to change it",
+  c: "C · Icon buttons only, like Airbnb categories. Tap any mix of them",
+  d: "D · No side rail. Pills above a full-width grid; hover a pill for its options",
+};
+const page = document.getElementById("page"), stage = document.getElementById("stage"), note = document.getElementById("note");
+function setV(v) {
+  document.body.dataset.v = v;
+  page.dataset.rail = v === "d" ? "none" : "";
+  document.querySelector(".rail").style.display = v === "d" ? "none" : "";
+  document.querySelectorAll(".hide-d").forEach(e => e.style.display = v === "d" ? "none" : "");
+  note.textContent = notes[v];
+  document.querySelectorAll(".switcher [data-v]").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+}
+function setW(w) {
+  stage.dataset.w = w;
+  document.querySelectorAll(".switcher [data-w]").forEach(b => b.classList.toggle("on", b.dataset.w === w));
+}
+document.querySelectorAll(".switcher [data-v]").forEach(b => { b.onmouseenter = () => setV(b.dataset.v); b.onclick = () => setV(b.dataset.v); });
+document.querySelectorAll(".switcher [data-w]").forEach(b => { b.onmouseenter = () => setW(b.dataset.w); b.onclick = () => setW(b.dataset.w); });
+
+document.addEventListener("click", e => {
+  const t = e.target.closest(".chip, .a-tile, .c-btn, .c-dist span, .d-quick, .sw");
+  if (!t) return;
+  const group = t.parentElement;
+  if (group.hasAttribute("data-single")) group.querySelectorAll(":scope > *").forEach(x => x.classList.toggle("on", x === t));
+  else t.classList.toggle("on");
+});
+lucide.createIcons();
+setV("a");
+</script>
+</body>
+</html>

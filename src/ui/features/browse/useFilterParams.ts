@@ -13,7 +13,8 @@ export type FilterKey = (typeof FILTER_KEYS)[number];
 
 /**
  * Browse filters held in the URL query, edited with router.replace.
- * @returns the parsed query, the active filter count, setters and a pending flag
+ * @returns the parsed query, the active filter count, setters (one key or
+ *   several at once) and a pending flag
  */
 export function useFilterParams() {
   const router = useRouter();
@@ -40,13 +41,20 @@ export function useFilterParams() {
     [pathname, router, searchParams],
   );
 
-  const setFilter = useCallback(
-    (key: FilterKey, value: string | undefined) =>
+  const setFilters = useCallback(
+    (changes: Partial<Record<FilterKey, string | undefined>>) =>
       replace((params) => {
-        if (value === undefined) params.delete(key);
-        else params.set(key, value);
+        for (const [key, value] of Object.entries(changes)) {
+          if (value === undefined) params.delete(key);
+          else params.set(key, value);
+        }
       }),
     [replace],
+  );
+
+  const setFilter = useCallback(
+    (key: FilterKey, value: string | undefined) => setFilters({ [key]: value }),
+    [setFilters],
   );
 
   const clear = useCallback(
@@ -67,6 +75,7 @@ export function useFilterParams() {
     count: activeFilterCount(query),
     pending,
     setFilter,
+    setFilters,
     clear,
     setSort,
   };

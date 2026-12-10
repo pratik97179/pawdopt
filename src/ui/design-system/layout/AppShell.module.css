@@ -14,15 +14,38 @@
   transform: none;
 }
 
+.shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.shell:has([data-fill]) {
+  height: 100dvh;
+}
+
 .main {
-  min-height: calc(100dvh - var(--size-nav));
-  padding-block: var(--space-section);
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  padding-block: clamp(1rem, 3dvh, 2rem) var(--space-section);
+}
+
+.shell:has([data-fill]) .main {
+  padding-block: clamp(1rem, 4dvh, 3rem);
 }
 
 @media (width < 47.5rem) {
   .main {
     padding-bottom: calc(
       var(--size-tabbar) + var(--space-section) + env(safe-area-inset-bottom)
+    );
+  }
+
+  .shell:has([data-fill]) .main {
+    padding-bottom: calc(
+      var(--size-tabbar) + var(--space-4) + env(safe-area-inset-bottom)
     );
   }
 }

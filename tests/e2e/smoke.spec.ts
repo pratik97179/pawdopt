@@ -198,7 +198,7 @@ test("unknown pages show the not-found notice in the shell", async ({
   const response = await page.goto("/no-such-page");
 
   expect(response?.status()).toBe(404);
-  await expect(page.getByText("We can't find that page.")).toBeVisible();
+  await expect(page.getByText("We sniffed everywhere. That page isn't here.")).toBeVisible();
   await expect(
     page.getByRole("link", { name: "Back to Discover" }),
   ).toBeVisible();

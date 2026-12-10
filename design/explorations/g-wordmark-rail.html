@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pawdopt · wordmark + species/age filters</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Fredoka:wght@500..700&family=Outfit:wght@600..800&family=Nunito:wght@800..900&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<style>
+:root {
+  --page: #FBF8F4; --ink: #231F1C; --ink-2: #6B625B; --line: #E7E0D8; --tint: #F2ECE5;
+  --accent: #EC6A3C; --accent-ink: #A8411C; --nav: 4.25rem; --edge: clamp(2rem, 5vw, 4rem);
+  --pop: 0 1px 2px rgb(35 31 28 / .06), 0 8px 24px rgb(35 31 28 / .08);
+  --out: cubic-bezier(.2,.8,.2,1);
+}
+* { box-sizing: border-box; margin: 0; }
+body { font: 400 1rem/1.5 "Bricolage Grotesque", system-ui, sans-serif; color: var(--ink); background: var(--page); -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+svg.lucide { width: 1.25rem; height: 1.25rem; stroke-width: 1.75; }
+
+.nav { position: sticky; top: 0; z-index: 5; height: var(--nav); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding-inline: var(--edge); background: rgb(251 248 244 / .85); backdrop-filter: blur(16px); }
+.links { display: flex; gap: 2rem; font-weight: 500; color: var(--ink-2); }
+.links b { color: var(--accent-ink); font-weight: 700; }
+.signin { justify-self: end; font-weight: 600; }
+
+/* Wordmarks */
+.brand { display: none; align-items: center; gap: .4rem; color: var(--ink); text-decoration: none; line-height: 1; }
+body[data-w="w1"] .w1, body[data-w="w2"] .w2, body[data-w="w3"] .w3, body[data-w="w4"] .w4 { display: inline-flex; }
+.w1 { font: 800 1.625rem "Bricolage Grotesque"; font-variation-settings: "opsz" 96; letter-spacing: -.045em; }
+.w2 { font: 600 1.75rem "Fredoka"; letter-spacing: -.01em; }
+.w2 i { color: var(--accent); font-style: normal; }
+.w3 { font: 700 1.5rem "Bricolage Grotesque"; font-variation-settings: "opsz" 96; letter-spacing: -.035em; }
+.w3 .mark { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: .625rem; background: var(--accent); color: #fff; }
+.w3 .mark svg { width: 1.125rem; height: 1.125rem; stroke-width: 2.25; }
+.w4 { font: 800 1.625rem "Outfit"; letter-spacing: -.04em; }
+.w4::after { content: ""; width: .4rem; height: .4rem; border-radius: 50%; background: var(--accent); align-self: flex-end; margin: 0 0 .3rem .05rem; }
+
+/* Page */
+.page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; padding: 1.25rem var(--edge) 7rem; max-width: 120rem; margin-inline: auto; }
+body[data-r="r1"] .page, body[data-r="r4"] .page { grid-template-columns: 13rem minmax(0, 1fr); }
+.main { display: flex; flex-direction: column; gap: 1.5rem; min-width: 0; }
+h1 { font: 700 clamp(2rem, 3.4vw, 3rem)/1.05 "Bricolage Grotesque"; font-variation-settings: "opsz" 96; letter-spacing: -.035em; }
+body .r { display: none; }
+body[data-r="r1"] .r1, body[data-r="r2"] .r2, body[data-r="r3"] .r3, body[data-r="r4"] .r4 { display: flex; }
+
+.pills { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.pill { display: inline-flex; align-items: center; gap: .35rem; height: 2.5rem; padding: 0 1rem; border: 1px solid var(--line); border-radius: 99px; font-weight: 500; transition: border-color .2s; }
+.pill:hover { border-color: var(--ink); }
+.pill svg { width: 1rem; height: 1rem; }
+.pill.on { background: var(--ink); color: var(--page); border-color: var(--ink); }
+.ghost { color: var(--ink-2); border-style: dashed; }
+
+/* R1: labelled sidebar */
+.side { position: sticky; top: calc(var(--nav) + 1rem); align-self: start; flex-direction: column; gap: 1.75rem; }
+.side h2 { font: 700 1.125rem "Bricolage Grotesque"; letter-spacing: -.01em; }
+.grp { display: flex; flex-direction: column; gap: .125rem; }
+.grp > span { font-size: .8125rem; font-weight: 600; color: var(--ink-2); padding: 0 .75rem .375rem; }
+.row { display: flex; align-items: center; gap: .75rem; height: 2.5rem; padding: 0 .75rem; border-radius: .75rem; text-align: left; transition: background .2s; }
+.row:hover { background: var(--tint); }
+.row.on { background: var(--ink); color: var(--page); }
+.row small { margin-left: auto; font-size: .8125rem; opacity: .6; }
+
+/* R2: category bar */
+.cats { gap: 2rem; align-items: flex-end; border-bottom: 1px solid var(--line); overflow-x: auto; }
+.cat { display: flex; flex-direction: column; align-items: center; gap: .375rem; padding-bottom: .75rem; color: var(--ink-2); font-size: .875rem; font-weight: 500; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: color .2s, border-color .2s; white-space: nowrap; }
+.cat svg { width: 1.5rem; height: 1.5rem; }
+.cat:hover { color: var(--ink); border-color: var(--line); }
+.cat.on { color: var(--ink); border-color: var(--ink); font-weight: 700; }
+.sep { width: 1px; align-self: stretch; margin-block: .25rem 1rem; background: var(--line); }
+.cap { align-self: center; font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); padding-bottom: .75rem; }
+
+/* R3: segmented next to title */
+.titlebar { align-items: center; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap; }
+.seg { display: inline-flex; padding: .25rem; border-radius: 99px; background: var(--tint); }
+.seg button { display: inline-flex; align-items: center; gap: .4rem; height: 2.5rem; padding: 0 1.125rem; border-radius: 99px; font-weight: 600; color: var(--ink-2); transition: background .25s var(--out), color .25s; }
+.seg button.on { background: #fff; color: var(--ink); box-shadow: var(--pop); }
+.seg svg { width: 1.125rem; height: 1.125rem; }
+
+/* R4: text sidebar, Apple Store style */
+.list { position: sticky; top: calc(var(--nav) + 1rem); align-self: start; flex-direction: column; gap: 2rem; }
+.list .grp > span { padding: 0 0 .5rem; font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; font-weight: 700; }
+.lk { display: flex; align-items: center; justify-content: space-between; padding: .375rem 0; color: var(--ink-2); font-weight: 500; text-align: left; transition: color .2s; }
+.lk:hover { color: var(--ink); }
+.lk.on { color: var(--ink); font-weight: 700; }
+.lk.on::before { content: ""; width: .375rem; height: .375rem; border-radius: 50%; background: var(--accent); margin-right: .625rem; }
+.lk span { margin-right: auto; }
+.lk small { color: var(--ink-2); font-weight: 400; font-size: .8125rem; }
+
+/* Results */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); grid-auto-rows: 15rem; grid-auto-flow: dense; gap: 1rem; }
+.tile { position: relative; overflow: hidden; border-radius: 1.25rem; background: var(--tint); }
+.tile:first-child { grid-column: span 2; grid-row: span 2; }
+.tile img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--out); }
+.tile:hover img { transform: scale(1.04); }
+.tile p { position: absolute; inset: auto 0 0; padding: 2.5rem 1rem 1rem; color: #fff; background: linear-gradient(transparent, rgb(0 0 0 / .55)); font-weight: 600; }
+.tile p small { display: block; font-weight: 400; opacity: .85; }
+
+.switcher { position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%); z-index: 10; display: flex; gap: 1rem; align-items: center; padding: .5rem .75rem; border-radius: 99px; background: rgb(35 31 28 / .92); color: #fff; font-size: .8125rem; box-shadow: var(--pop); }
+.switcher div { display: flex; gap: .25rem; align-items: center; }
+.switcher b { opacity: .6; font-weight: 500; margin-right: .25rem; }
+.switcher button { padding: .375rem .75rem; border-radius: 99px; color: rgb(255 255 255 / .7); }
+.switcher button.on { background: #fff; color: var(--ink); }
+.note { position: fixed; bottom: 4.5rem; right: 1rem; z-index: 10; max-width: 18rem; padding: .75rem 1rem; border-radius: 1rem; background: #fff; box-shadow: var(--pop); font-size: .8125rem; color: var(--ink-2); }
+.note strong { display: block; color: var(--ink); }
+</style>
+</head>
+<body data-w="w1" data-r="r1">
+<header class="nav">
+  <a class="brand w1" href="#">pawdopt</a>
+  <a class="brand w2" href="#">pawdopt<i>.</i></a>
+  <a class="brand w3" href="#"><span class="mark"><i data-lucide="paw-print"></i></span>pawdopt</a>
+  <a class="brand w4" href="#">pawdopt</a>
+  <nav class="links"><span>Discover</span><b>Pets</b><span>Shelters</span></nav>
+  <button class="signin">Sign in</button>
+</header>
+
+<div class="page">
+  <aside class="r r1 side" aria-label="Filters">
+    <h2>Filters</h2>
+    <div class="grp" data-single><span>Pet</span>
+      <button class="row on"><i data-lucide="paw-print"></i>All pets<small>48</small></button>
+      <button class="row"><i data-lucide="dog"></i>Dogs<small>29</small></button>
+      <button class="row"><i data-lucide="cat"></i>Cats<small>19</small></button>
+    </div>
+    <div class="grp" data-single><span>Age</span>
+      <button class="row on"><i data-lucide="infinity"></i>Any age</button>
+      <button class="row"><i data-lucide="sprout"></i>Under 1 year</button>
+      <button class="row"><i data-lucide="leaf"></i>1–3 years</button>
+      <button class="row"><i data-lucide="sun"></i>3–8 years</button>
+      <button class="row"><i data-lucide="glasses"></i>8+ years</button>
+    </div>
+  </aside>
+
+  <aside class="r r4 list" aria-label="Filters">
+    <div class="grp" data-single><span>Pet</span>
+      <button class="lk on"><span>All pets</span><small>48</small></button>
+      <button class="lk"><span>Dogs</span><small>29</small></button>
+      <button class="lk"><span>Cats</span><small>19</small></button>
+    </div>
+    <div class="grp" data-single><span>Age</span>
+      <button class="lk on"><span>Any age</span></button>
+      <button class="lk"><span>Puppy or kitten</span><small>under 1</small></button>
+      <button class="lk"><span>Young</span><small>1–3</small></button>
+      <button class="lk"><span>Adult</span><small>3–8</small></button>
+      <button class="lk"><span>Senior</span><small>8+</small></button>
+    </div>
+  </aside>
+
+  <section class="main">
+    <div class="r titlebar" style="display:flex">
+      <h1>Every pet looking for a home</h1>
+      <div class="r r3 seg" data-single>
+        <button class="on"><i data-lucide="paw-print"></i>All</button>
+        <button><i data-lucide="dog"></i>Dogs</button>
+        <button><i data-lucide="cat"></i>Cats</button>
+      </div>
+    </div>
+
+    <div class="r r2 cats" data-single>
+      <span class="cap">Pet</span>
+      <button class="cat on"><i data-lucide="paw-print"></i>All pets</button>
+      <button class="cat"><i data-lucide="dog"></i>Dogs</button>
+      <button class="cat"><i data-lucide="cat"></i>Cats</button>
+      <span class="sep"></span>
+      <span class="cap">Age</span>
+      <button class="cat"><i data-lucide="sprout"></i>Under 1</button>
+      <button class="cat"><i data-lucide="leaf"></i>1–3 yrs</button>
+      <button class="cat"><i data-lucide="sun"></i>3–8 yrs</button>
+      <button class="cat"><i data-lucide="glasses"></i>8+ yrs</button>
+    </div>
+
+    <div class="pills">
+      <button class="r r3 pill">Age <i data-lucide="chevron-down"></i></button>
+      <button class="pill">Size <i data-lucide="chevron-down"></i></button>
+      <button class="pill">Sex <i data-lucide="chevron-down"></i></button>
+      <button class="pill">Good with <i data-lucide="chevron-down"></i></button>
+      <button class="pill">Distance <i data-lucide="chevron-down"></i></button>
+      <button class="pill ghost">Include reserved</button>
+    </div>
+
+    <div class="grid" id="grid"></div>
+  </section>
+</div>
+
+<aside class="note" id="note"></aside>
+
+<div class="switcher">
+  <div><b>Wordmark</b><button data-w="w1">1</button><button data-w="w2">2</button><button data-w="w3">3</button><button data-w="w4">4</button></div>
+  <div><b>Pet + age</b><button data-r="r1">A</button><button data-r="r2">B</button><button data-r="r3">C</button><button data-r="r4">D</button></div>
+</div>
+
+<script>
+const P = [
+  ["1548199973-03cce0bbc87b","Juniper","6 years · 1 km"],
+  ["1587300003388-59208cc962cb","Bramble","4 months · 1 km"],
+  ["1514888286974-6c03e2ca1dba","Mishti","8 months · 8 km"],
+  ["1561037404-61cd46aa615b","Cloud","1 year · 1 km"],
+  ["1573865526739-10659fec78a5","Ziggy","1 year · 5 km"],
+  ["1543466835-00a7907e9de1","Biscuit","2 years · 3 km"],
+  ["1534361960057-19889db9621e","Raja","4 years · 8 km"],
+  ["1495360010541-f48722b34f7d","Kaapi","9 years · 2 km"],
+  ["1517849845537-4d257902454a","Bao","2 years · 5 km"],
+  ["1526336024174-e58f5cdd8e13","Noor","3 years · 6 km"],
+  ["1552053831-71594a27632d","Kaju","1 year · 4 km"],
+];
+document.getElementById("grid").innerHTML = P.map(([id, n, m]) =>
+  `<a class="tile" href="#"><img src="../../public/seed/${id}-800.webp" alt=""><p>${n}<small>${m}</small></p></a>`).join("");
+
+const notes = {
+  w1: ["1 · Bricolage, heavy and tight", "Same family as the UI, set at 800 with tight tracking. One typeface across the site."],
+  w2: ["2 · Fredoka, rounded", "Soft rounded sans with an orange full stop. Friendlier, more playful."],
+  w3: ["3 · Paw mark + Bricolage", "Orange app-icon tile with a paw, then the name. Works as a favicon too."],
+  w4: ["4 · Outfit, geometric", "Clean geometric sans, like a tech product, with an orange dot."],
+  r1: ["A · Labelled sidebar", "A “Filters” heading, “Pet” and “Age” groups, icon + word on one line, counts on the right."],
+  r2: ["B · Category bar (Airbnb)", "No sidebar. A row of icon tabs above the results, captioned “Pet” and “Age”."],
+  r3: ["C · Segmented + pill", "All / Dogs / Cats switch beside the title. Age moves into the pill row."],
+  r4: ["D · Text sidebar (Apple Store)", "Plain words, no icons. Age gets human names: puppy or kitten, young, adult, senior."],
+};
+const note = document.getElementById("note");
+function sync() {
+  const { w, r } = document.body.dataset;
+  document.querySelectorAll(".switcher button").forEach(b =>
+    b.classList.toggle("on", b.dataset.w === w || b.dataset.r === r));
+  note.innerHTML = [w, r].map(k => `<strong>${notes[k][0]}</strong>${notes[k][1]}`).join("<br><br>");
+}
+document.querySelectorAll(".switcher button").forEach(b => {
+  const set = () => { Object.assign(document.body.dataset, b.dataset); sync(); };
+  b.addEventListener("mouseenter", set);
+  b.addEventListener("click", set);
+});
+document.querySelectorAll("[data-single]").forEach(g => g.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  g.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+}));
+lucide.createIcons();
+sync();
+</script>
+</body>
+</html>

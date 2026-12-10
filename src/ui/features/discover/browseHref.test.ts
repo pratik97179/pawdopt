@@ -9,8 +9,15 @@ it("carries the three answers", () => {
   );
 });
 
-it("adds the area and radius when chosen", () => {
-  expect(browseHref({ ...answers, localityId: "loc 1", radiusKm: 25 })).toBe(
-    "/pets?home=flat&household=kids&away=few_hours&locality=loc+1&radius=25",
+it("adds the place and radius when a place is chosen", () => {
+  const place = { name: "HSR Layout", lat: 12.91, lng: 77.64 };
+  expect(browseHref({ ...answers, place, radiusKm: 0 })).toBe(
+    "/pets?home=flat&household=kids&away=few_hours&near=HSR+Layout&lat=12.91&lng=77.64&radius=0",
+  );
+});
+
+it("leaves the radius out without a place", () => {
+  expect(browseHref({ ...answers, radiusKm: 13 })).toBe(
+    "/pets?home=flat&household=kids&away=few_hours",
   );
 });

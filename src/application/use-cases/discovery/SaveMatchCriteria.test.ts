@@ -1,17 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { InMemoryAdopterProfiles } from "../../../../tests/support/InMemoryAdopterProfiles";
-import { InMemoryLocalities } from "../../../../tests/support/InMemoryDiscovery";
 import { loadMatchCriteria } from "./LoadMatchCriteria";
 import { saveMatchCriteria } from "./SaveMatchCriteria";
 
 const answers = { home: "house", household: "kids", away: "most_of_day" };
-const area = {
-  id: "7b6f2a52-1c1a-4f5e-9d4e-0a6f3a1b2c01",
-  name: "Indiranagar",
-  lat: 12.97,
-  lng: 77.64,
-};
-const localities = new InMemoryLocalities([area]);
+const place = { name: "Indiranagar", lat: 12.97, lng: 77.64 };
 const adopter = { userId: "u1", role: "adopter" } as const;
 
 describe("saveMatchCriteria", () => {
@@ -19,7 +12,7 @@ describe("saveMatchCriteria", () => {
     const profiles = new InMemoryAdopterProfiles();
 
     const result = await saveMatchCriteria(
-      { profiles, localities },
+      { profiles },
       adopter,
       answers,
     );
@@ -28,12 +21,12 @@ describe("saveMatchCriteria", () => {
     expect(await loadMatchCriteria(profiles, adopter)).toEqual(answers);
   });
 
-  it("stores the area and radius with the answers", async () => {
+  it("stores the place and radius with the answers", async () => {
     const profiles = new InMemoryAdopterProfiles();
-    const selection = { ...answers, localityId: area.id, radiusKm: 25 };
+    const selection = { ...answers, place, radiusKm: 13 };
 
     const result = await saveMatchCriteria(
-      { profiles, localities },
+      { profiles },
       adopter,
       selection,
     );
@@ -45,16 +38,6 @@ describe("saveMatchCriteria", () => {
     expect(await loadMatchCriteria(profiles, adopter)).toEqual(selection);
   });
 
-  it("returns NOT_FOUND for an unknown area and stores nothing", async () => {
-    const profiles = new InMemoryAdopterProfiles();
-    const result = await saveMatchCriteria({ profiles, localities }, adopter, {
-      ...answers,
-      localityId: "11111111-1111-4111-8111-111111111111",
-    });
-    expect(result).toMatchObject({ ok: false, error: { code: "NOT_FOUND" } });
-    expect(profiles.saved.size).toBe(0);
-  });
-
   it("validates but does not store for guests and other roles", async () => {
     const profiles = new InMemoryAdopterProfiles();
     for (const actor of [
@@ -62,7 +45,7 @@ describe("saveMatchCriteria", () => {
       { userId: "s1", role: "shelter_staff" } as const,
     ]) {
       const result = await saveMatchCriteria(
-        { profiles, localities },
+        { profiles },
         actor,
         answers,
       );
@@ -75,13 +58,16 @@ describe("saveMatchCriteria", () => {
     { ...answers, home: "castle" },
     { ...answers, household: "" },
     { home: "flat" },
-    { ...answers, radiusKm: 7 },
-    { ...answers, localityId: "not-a-uuid" },
+    { ...answers, radiusKm: 31 },
+    { ...answers, radiusKm: -1 },
+    { ...answers, radiusKm: 2.5 },
+    { ...answers, place: { name: "", lat: 12.97, lng: 77.64 } },
+    { ...answers, place: { name: "Indiranagar", lat: 95, lng: 77.64 } },
     null,
   ])("returns VALIDATION for %j", async (input) => {
     const profiles = new InMemoryAdopterProfiles();
     const result = await saveMatchCriteria(
-      { profiles, localities },
+      { profiles },
       adopter,
       input,
     );

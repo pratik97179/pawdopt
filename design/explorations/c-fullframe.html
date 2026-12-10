@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>C. Full frame</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&display=block" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:100vw;height:100vh;overflow:hidden;position:relative;color:#fff;background:#111;font-family:"Bricolage Grotesque",sans-serif}
+.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 35%}
+.shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.62),rgba(0,0,0,.1) 55%,transparent),linear-gradient(0deg,rgba(0,0,0,.6),transparent 45%)}
+nav{position:absolute;top:28px;left:48px;right:48px;display:flex;justify-content:space-between;font-size:15px}
+.brand{font-size:24px;font-weight:700;letter-spacing:-.03em}
+.s{position:absolute;left:48px;bottom:190px;width:760px;font-size:60px;line-height:1.12;letter-spacing:-.035em;font-weight:600;font-stretch:80%}
+.s b{border-bottom:4px solid #ffd27a;color:#ffd27a}
+.who{position:absolute;left:48px;bottom:44px;display:flex;align-items:center;gap:22px}
+.who h2{font-size:44px;letter-spacing:-.03em}
+.who p{opacity:.8;font-size:15px}
+.acts{display:flex;gap:10px;margin-left:20px}
+.pill{height:54px;min-width:54px;padding:0 24px;border-radius:30px;background:rgba(255,255,255,.18);backdrop-filter:blur(18px);display:flex;align-items:center;justify-content:center}
+.pill.w{background:#fff;color:#111;font-weight:600}
+.strip{position:absolute;right:32px;bottom:44px;display:flex;gap:10px}
+.strip img{width:76px;height:100px;object-fit:cover;border-radius:10px;opacity:.85}
+.count{position:absolute;right:32px;bottom:158px;font-size:14px;opacity:.9}
+</style>
+<body>
+<img class="bg" src="../../public/seed/1596854407944-bf87f6fdd49e-1600.webp" alt="">
+<div class="shade"></div>
+<nav><div class="brand">pawdopt</div><div>Discover&emsp;Pets&emsp;Shelters&emsp;&emsp;Sign in</div></nav>
+<p class="s">I live in <b>a flat</b> with <b>just adults</b>, and I’m out <b>a few hours</b>, near <b>Indiranagar</b>.</p>
+<div class="who"><div><h2>Marmalade</h2><p>Ginger shorthair, 4 years, under 1 km away</p></div><div class="acts"><div class="pill">✕</div><div class="pill">♡</div><div class="pill w">Meet Marmalade</div></div></div>
+<p class="count">5 pets fit your home</p>
+<div class="strip"><img src="../../public/seed/1518717758536-85ae29035b6d-320.webp" alt=""><img src="../../public/seed/1514888286974-6c03e2ca1dba-320.webp" alt=""><img src="../../public/seed/1574158622682-e40e69881006-320.webp" alt=""><img src="../../public/seed/1573865526739-10659fec78a5-320.webp" alt=""></div>
+</body>
+</html>

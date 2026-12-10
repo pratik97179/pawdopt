@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Browse: filter blends and pet lists</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..700&family=Fredoka:wght@400;500;600&family=Fraunces:opsz,wght,SOFT@9..144,600,100&display=block" rel="stylesheet" />
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<style>
+:root {
+  --page: #FBF8F4; --raised: #fff; --subtle: #F3EEE7; --subtle-2: #ECE5DC;
+  --ink: #231F1C; --ink-2: #4A433E; --muted: #7A716A; --hair: rgba(35,31,28,.09); --hair-2: rgba(35,31,28,.16);
+  --accent: #EC6A3C; --accent-ink: #A8411C; --accent-soft: #FCE6DC;
+  --nav: 4.25rem; --edge: clamp(2rem, 5vw, 4rem);
+  --float: 0 1px 2px rgba(35,31,28,.04), 0 6px 20px rgba(35,31,28,.05);
+  --pop: 0 1px 2px rgba(35,31,28,.03), 0 12px 32px rgba(35,31,28,.06), 0 40px 96px rgba(35,31,28,.1);
+  --spring: cubic-bezier(.34,1.4,.5,1); --out: cubic-bezier(.2,.8,.2,1);
+}
+* { box-sizing: border-box; scrollbar-width: none; }
+::-webkit-scrollbar { display: none; }
+html, body { margin: 0; background: #E9E4DD; }
+body { font-family: "Bricolage Grotesque", system-ui, sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; }
+svg.lucide { width: 1em; height: 1em; stroke-width: 1.6; flex: none; }
+.stage { height: 100vh; margin: 0 auto; background: var(--page); overflow-y: auto; transition: max-width 400ms var(--out); }
+.stage[data-w="1280"] { max-width: 80rem; } .stage[data-w="1024"] { max-width: 64rem; }
+
+.nav { position: sticky; top: 0; z-index: 30; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: var(--nav); padding-inline: var(--edge); isolation: isolate; }
+.nav::before { content: ""; position: absolute; inset: 0 0 -2rem; z-index: -1; background: color-mix(in srgb, var(--page) 82%, transparent); backdrop-filter: saturate(180%) blur(20px); mask-image: linear-gradient(#000 55%, transparent); }
+.brand { font-family: Fraunces, serif; font-variation-settings: "SOFT" 100; font-weight: 600; font-size: 2rem; letter-spacing: -.02em; }
+.links { display: flex; gap: 2rem; font-weight: 500; color: var(--muted); } .links b { color: var(--accent-ink); }
+.signin { justify-self: end; font-weight: 500; }
+
+.page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3rem; padding: 1.5rem var(--edge) 7rem; }
+body[data-f="m2"] .page { grid-template-columns: 4.5rem minmax(0, 1fr); gap: 2.5rem; }
+body[data-f="m3"] .page { grid-template-columns: minmax(16rem, 20rem) minmax(0, 1fr); }
+.rail { position: sticky; top: calc(var(--nav) + 1rem); align-self: start; max-height: calc(100vh - var(--nav) - 2rem); overflow-y: auto; }
+.f { display: none; } body[data-f="m1"] .f-m1, body[data-f="m2"] .f-m2, body[data-f="m3"] .f-m3 { display: block; }
+body[data-f="m1"] .rail { display: none; }
+
+/* shared bits */
+.chips { display: flex; flex-wrap: wrap; gap: .375rem; }
+.chip { display: inline-flex; align-items: center; gap: .375rem; height: 2.125rem; padding: 0 .8125rem; border: 1px solid var(--hair-2); border-radius: 999px; background: transparent; color: var(--ink-2); font-size: .875rem; font-weight: 500; cursor: pointer; transition: background 150ms var(--out), color 150ms, border-color 150ms, transform 250ms var(--spring); }
+.chip:hover { border-color: var(--muted); color: var(--ink); }
+.chip.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+.chip:active { transform: scale(.96); }
+.pop { position: absolute; top: calc(100% + .5rem); left: 0; z-index: 25; display: none; min-width: 17rem; padding: 1rem; gap: .75rem; border-radius: 1.125rem; background: var(--raised); box-shadow: var(--pop); font-size: .9375rem; font-weight: 400; line-height: 1.2; letter-spacing: 0; cursor: default; }
+.has-pop { position: relative; }
+.has-pop:hover > .pop { display: grid; animation: in 220ms var(--out); }
+@keyframes in { from { opacity: 0; transform: translateY(-4px); } }
+.pop h5 { margin: 0; font-size: .8125rem; font-weight: 600; color: var(--muted); }
+.slot { display: inline-flex; align-items: baseline; font-weight: 600; color: var(--ink); border-bottom: 2px solid var(--accent); cursor: pointer; line-height: 1.12; }
+.slot::after { content: ""; width: .3em; height: .3em; border-right: 2px solid var(--accent); border-bottom: 2px solid var(--accent); transform: rotate(45deg) translate(-.15em, -.15em); margin-left: .25em; }
+.slot.any { font-weight: 400; color: var(--muted); border-bottom: 2px dashed var(--hair-2); }
+.slot.any::after { border-color: var(--muted); }
+.ico { display: grid; justify-items: center; align-content: center; gap: .3rem; min-width: 4.5rem; height: 4.5rem; padding: 0 .5rem; border: 0; border-radius: 1rem; background: transparent; color: var(--muted); font-size: .75rem; font-weight: 500; cursor: pointer; position: relative; transition: color 200ms, background 200ms; }
+.ico svg { font-size: 1.5rem; transition: transform 300ms var(--spring); }
+.ico:hover { color: var(--ink); background: var(--subtle); } .ico:hover svg { transform: translateY(-2px) scale(1.06); }
+.ico.on { color: var(--ink); } .ico.on::after { content: ""; position: absolute; bottom: .375rem; width: 1.25rem; height: 2px; border-radius: 2px; background: var(--ink); }
+.pill { display: inline-flex; align-items: center; gap: .5rem; height: 2.5rem; padding: 0 1rem; border: 1px solid var(--hair-2); border-radius: 999px; background: var(--raised); font-size: .9375rem; font-weight: 500; cursor: pointer; transition: border-color 150ms, box-shadow 200ms; white-space: nowrap; }
+.pill:hover { border-color: var(--ink); box-shadow: var(--float); }
+.pill.set { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.pill .lucide-chevron-down { color: var(--muted); }
+.count { color: var(--muted); font-size: .9375rem; }
+
+/* M1: sentence title + icon strip */
+.m1-title { margin: .5rem 0 1.25rem; font-size: clamp(2rem, 3.4vw, 3.25rem); font-weight: 300; letter-spacing: -.02em; line-height: 1.2; max-width: 22em; }
+.m1-title .pop { font-size: .9375rem; }
+.m1-strip { position: sticky; top: var(--nav); z-index: 20; display: flex; align-items: center; gap: .25rem; margin: 0 calc(-1 * var(--edge)) 1.75rem; padding: .25rem var(--edge); background: color-mix(in srgb, var(--page) 90%, transparent); backdrop-filter: blur(16px); border-bottom: 1px solid var(--hair); }
+.m1-strip .scroll { display: flex; gap: .25rem; overflow-x: auto; flex: 1; mask-image: linear-gradient(90deg, #000 92%, transparent); }
+.m1-strip .end { display: flex; gap: .5rem; padding-left: 1rem; }
+
+/* M2: slim icon rail + pill bar */
+.m2-rail { display: grid; gap: .125rem; justify-items: center; }
+.m2-rail .ico { min-width: 4.25rem; height: 4.25rem; }
+.m2-rail hr { width: 1.5rem; border: 0; border-top: 1px solid var(--hair-2); margin: .5rem 0; }
+.m2-head { display: flex; align-items: baseline; gap: 1rem; flex-wrap: wrap; margin: .25rem 0 1rem; }
+.m2-head h1 { margin: 0; font-size: clamp(1.75rem, 2.6vw, 2.5rem); font-weight: 300; letter-spacing: -.02em; }
+.m2-head h1 b { font-weight: 600; }
+.m2-bar { position: sticky; top: var(--nav); z-index: 20; display: flex; gap: .5rem; align-items: center; padding: .75rem 0; margin-bottom: 1.25rem; background: color-mix(in srgb, var(--page) 90%, transparent); backdrop-filter: blur(16px); }
+
+/* M3: rail with sentence summary + active pills */
+.m3-sum { margin: .25rem 0 1.25rem; font-size: 1.5rem; font-weight: 300; line-height: 1.3; letter-spacing: -.01em; }
+.m3-sum b { font-weight: 600; }
+.m3-ico { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0 -.5rem; }
+.m3-sec { padding-top: .875rem; margin-top: .875rem; border-top: 1px solid var(--hair); }
+.m3-sec h4 { margin: 0 0 .5rem; font-size: .875rem; font-weight: 600; }
+.m3-top { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+.m3-top h1 { flex-basis: 100%; margin: 0 0 .5rem; font-size: clamp(1.75rem, 2.6vw, 2.5rem); font-weight: 600; letter-spacing: -.02em; }
+.tag { display: inline-flex; align-items: center; gap: .375rem; height: 2rem; padding: 0 .5rem 0 .875rem; border-radius: 999px; background: var(--subtle); font-size: .875rem; font-weight: 500; }
+.tag i { display: grid; place-items: center; width: 1.25rem; height: 1.25rem; border-radius: 50%; color: var(--muted); }
+.tag i:hover { background: var(--subtle-2); color: var(--ink); }
+.switch { display: flex; align-items: center; justify-content: space-between; font-size: .875rem; font-weight: 500; }
+.sw { width: 2.5rem; height: 1.5rem; border-radius: 999px; background: var(--subtle-2); position: relative; cursor: pointer; transition: background 200ms; }
+.sw::after { content: ""; position: absolute; top: .1875rem; left: .1875rem; width: 1.125rem; height: 1.125rem; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.15); transition: transform 300ms var(--spring); }
+.sw.on { background: var(--ink); } .sw.on::after { transform: translateX(1rem); }
+
+/* lists */
+.name { font-family: Fredoka, sans-serif; font-weight: 600; letter-spacing: -.01em; }
+.traits { display: flex; gap: .875rem; color: var(--ink-2); font-size: .8125rem; }
+.traits span { display: inline-flex; align-items: center; gap: .3rem; }
+.heart { position: absolute; top: .75rem; right: .75rem; z-index: 2; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: rgba(255,255,255,.85); backdrop-filter: blur(8px); color: var(--ink); opacity: 0; transform: translateY(-4px); transition: opacity 250ms var(--out), transform 300ms var(--spring); }
+.heart:hover { color: #C026D3; transform: scale(1.08); }
+a, a:visited { color: inherit; text-decoration: none; }
+
+/* L1 mosaic */
+.l1 { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); grid-auto-rows: 15rem; grid-auto-flow: dense; gap: .75rem; }
+.l1 article { position: relative; overflow: hidden; border-radius: 1.25rem; cursor: pointer; }
+.l1 .big { grid-column: span 2; grid-row: span 2; } .l1 .wide { grid-column: span 2; } .l1 .tall { grid-row: span 2; }
+.l1 img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 900ms var(--out); }
+.l1 .cap { position: absolute; inset: auto 0 0; padding: 3rem 1.125rem 1rem; color: #fff; background: linear-gradient(transparent, rgba(20,16,14,.62)); }
+.l1 .cap .name { font-size: 1.375rem; } .l1 .big .cap .name { font-size: 2.25rem; }
+.l1 .cap p { margin: .125rem 0 0; font-size: .8125rem; opacity: .85; }
+.l1 .flag { position: absolute; top: .875rem; left: .875rem; z-index: 2; padding: .3rem .625rem; border-radius: 999px; background: rgba(255,255,255,.88); backdrop-filter: blur(8px); font-size: .75rem; font-weight: 600; color: var(--accent-ink); }
+.l1 article:hover img { transform: scale(1.05); } .l1 article:hover .heart { opacity: 1; transform: none; }
+
+/* L2 shelves */
+.shelf { margin-bottom: 2.75rem; }
+.shelf header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 1rem; }
+.shelf h2 { margin: 0; font-size: 1.375rem; font-weight: 600; letter-spacing: -.01em; }
+.shelf h2 small { margin-left: .5rem; color: var(--muted); font-size: .9375rem; font-weight: 400; }
+.shelf .row { display: grid; grid-auto-flow: column; grid-auto-columns: clamp(12rem, 17vw, 15rem); gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: .25rem; mask-image: linear-gradient(90deg, #000 90%, transparent); }
+.shelf article { scroll-snap-align: start; position: relative; cursor: pointer; }
+.shelf .ph { position: relative; overflow: hidden; border-radius: 1.125rem; aspect-ratio: 4/5; }
+.shelf img { width: 100%; height: 100%; object-fit: cover; transition: transform 900ms var(--out); display: block; }
+.shelf .name { margin: .625rem 0 0; font-size: 1.125rem; } .shelf p { margin: .125rem 0 0; color: var(--ink-2); font-size: .8125rem; }
+.shelf article:hover img { transform: scale(1.05); } .shelf article:hover .heart { opacity: 1; transform: none; }
+.arrows { display: flex; gap: .375rem; } .arrows span { display: grid; place-items: center; width: 2rem; height: 2rem; border: 1px solid var(--hair-2); border-radius: 50%; cursor: pointer; }
+
+/* L3 magazine rows */
+.l3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr)); gap: 2.5rem 2.5rem; }
+.l3 article { display: grid; grid-template-columns: 42% 1fr; gap: 1.25rem; align-items: center; cursor: pointer; }
+.l3 .ph { position: relative; overflow: hidden; border-radius: 1.25rem; aspect-ratio: 4/5; }
+.l3 img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 900ms var(--out); }
+.l3 .name { margin: 0; font-size: 1.625rem; line-height: 1; }
+.l3 .about { margin: .375rem 0 .875rem; color: var(--muted); font-size: .875rem; }
+.l3 blockquote { margin: .875rem 0; font-size: 1rem; line-height: 1.45; color: var(--ink-2); font-weight: 300; }
+.l3 .wait { display: flex; align-items: center; gap: .625rem; font-size: .8125rem; color: var(--muted); }
+.l3 .bar { flex: 1; height: 3px; border-radius: 3px; background: var(--subtle-2); overflow: hidden; } .l3 .bar b { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
+.l3 .meet { display: inline-flex; align-items: center; gap: .375rem; margin-top: 1rem; font-weight: 600; font-size: .9375rem; }
+.l3 .meet svg { transition: transform 300ms var(--spring); }
+.l3 article:hover img { transform: scale(1.05); } .l3 article:hover .meet svg { transform: translateX(4px); }
+
+/* L4 reveal grid */
+.l4 { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 1rem; }
+.l4 article { position: relative; overflow: hidden; border-radius: 1.5rem; aspect-ratio: 3/4; cursor: pointer; isolation: isolate; }
+.l4 img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 900ms var(--out), filter 600ms; }
+.l4 .base { position: absolute; inset: auto 0 0; padding: 4rem 1.25rem 1.125rem; color: #fff; background: linear-gradient(transparent, rgba(20,16,14,.55)); transition: opacity 300ms; }
+.l4 .base .name { font-size: 1.625rem; } .l4 .base p { margin: 0; font-size: .8125rem; opacity: .85; }
+.l4 .more { position: absolute; inset: auto .625rem .625rem; padding: 1rem 1.125rem; border-radius: 1.125rem; background: rgba(251,248,244,.86); backdrop-filter: blur(18px) saturate(160%); transform: translateY(calc(100% + 1rem)); transition: transform 500ms var(--spring); }
+.l4 .more .name { font-size: 1.375rem; margin: 0; } .l4 .more .about { margin: .125rem 0 .75rem; color: var(--muted); font-size: .8125rem; }
+.l4 .more .row { display: flex; justify-content: space-between; align-items: center; margin-top: .875rem; font-size: .8125rem; color: var(--muted); }
+.l4 .more .row b { color: var(--ink); font-weight: 600; }
+.l4 .go { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--ink); color: #fff; }
+.l4 article:hover img { transform: scale(1.06); } .l4 article:hover .base { opacity: 0; } .l4 article:hover .more { transform: none; } .l4 article:hover .heart { opacity: 1; transform: none; }
+
+/* switcher */
+.switcher { position: fixed; left: 50%; bottom: 1.25rem; z-index: 99; translate: -50% 0; display: flex; align-items: center; gap: .125rem; padding: .375rem; border-radius: 999px; background: rgba(35,31,28,.93); color: #fff; box-shadow: 0 12px 40px rgba(0,0,0,.25); backdrop-filter: blur(12px); font-size: .8125rem; white-space: nowrap; }
+.switcher span { padding: 0 .5rem 0 .75rem; color: rgba(255,255,255,.45); font-weight: 600; }
+.switcher button { height: 2.125rem; padding: 0 .75rem; border: 0; border-radius: 999px; background: transparent; color: rgba(255,255,255,.72); font-weight: 500; cursor: pointer; }
+.switcher button.on { background: #fff; color: var(--ink); }
+.switcher i { width: 1px; height: 1.25rem; background: rgba(255,255,255,.2); margin: 0 .375rem; }
+.note { position: fixed; left: 50%; bottom: 4.25rem; z-index: 99; translate: -50% 0; padding: .5rem .875rem; border-radius: 999px; background: #fff; box-shadow: var(--pop); font-size: .8125rem; color: var(--ink-2); white-space: nowrap; }
+</style>
+</head>
+<body data-f="m1" data-l="l1">
+<div class="stage" id="stage">
+  <header class="nav"><div class="brand">pawdopt</div><nav class="links"><span>Discover</span><b>Pets</b><span>Shelters</span></nav><div class="signin">Sign in</div></header>
+
+  <main class="page">
+    <aside class="rail">
+      <!-- M2 slim icon rail -->
+      <div class="f f-m2"><div class="m2-rail" data-single>
+        <button class="ico"><i data-lucide="paw-print"></i>All</button>
+        <button class="ico on"><i data-lucide="dog"></i>Dogs</button>
+        <button class="ico"><i data-lucide="cat"></i>Cats</button>
+      </div><div class="m2-rail"><hr>
+        <button class="ico"><i data-lucide="egg"></i>Babies</button>
+        <button class="ico on"><i data-lucide="sprout"></i>Young</button>
+        <button class="ico"><i data-lucide="sun"></i>Adults</button>
+        <button class="ico"><i data-lucide="armchair"></i>Seniors</button>
+      </div></div>
+
+      <!-- M3 rail -->
+      <div class="f f-m3">
+        <p class="m3-sum">Showing <b>12 young dogs</b> good with <b>kids</b>, within <b>10 km</b></p>
+        <div class="m3-ico" data-single><button class="ico"><i data-lucide="paw-print"></i>All</button><button class="ico on"><i data-lucide="dog"></i>Dogs</button><button class="ico"><i data-lucide="cat"></i>Cats</button></div>
+        <div class="m3-sec"><h4>Age</h4><div class="chips" data-single><button class="chip">Any</button><button class="chip">Under 1</button><button class="chip on">1–3</button><button class="chip">3–8</button><button class="chip">8+</button></div></div>
+        <div class="m3-sec"><h4>Size</h4><div class="chips" data-single><button class="chip on">Any</button><button class="chip">Small</button><button class="chip">Medium</button><button class="chip">Large</button></div></div>
+        <div class="m3-sec"><h4>Good with</h4><div class="chips"><button class="chip on"><i data-lucide="baby"></i>Kids</button><button class="chip"><i data-lucide="cat"></i>Cats</button><button class="chip"><i data-lucide="dog"></i>Dogs</button><button class="chip"><i data-lucide="building-2"></i>Flats</button></div></div>
+        <div class="m3-sec"><h4>Distance</h4><div class="chips" data-single><button class="chip">Any</button><button class="chip">5 km</button><button class="chip on">10 km</button><button class="chip">25 km</button></div></div>
+        <div class="m3-sec switch">Include reserved <span class="sw"></span></div>
+      </div>
+    </aside>
+
+    <section>
+      <!-- M1: sentence is the title, icon strip sticks -->
+      <div class="f f-m1">
+        <h1 class="m1-title">Every
+          <span class="slot has-pop">young dog<span class="pop"><h5>Who</h5><div class="chips" data-single><button class="chip">Any pet</button><button class="chip on">Dogs</button><button class="chip">Cats</button></div><h5>Age</h5><div class="chips" data-single><button class="chip">Any</button><button class="chip">Under 1</button><button class="chip on">1–3</button><button class="chip">3–8</button><button class="chip">8+</button></div></span></span>
+          looking for a home within
+          <span class="slot has-pop">10 km<span class="pop"><h5>Distance</h5><div class="chips" data-single><button class="chip">Any</button><button class="chip">5 km</button><button class="chip on">10 km</button><button class="chip">25 km</button></div></span></span>
+        </h1>
+        <div class="m1-strip">
+          <div class="scroll">
+            <button class="ico on"><i data-lucide="baby"></i>Kids</button>
+            <button class="ico"><i data-lucide="cat"></i>Cats</button>
+            <button class="ico"><i data-lucide="dog"></i>Dogs</button>
+            <button class="ico"><i data-lucide="building-2"></i>Flat life</button>
+            <button class="ico"><i data-lucide="feather"></i>Small</button>
+            <button class="ico"><i data-lucide="box"></i>Medium</button>
+            <button class="ico"><i data-lucide="mountain"></i>Large</button>
+            <button class="ico"><i data-lucide="venus"></i>Female</button>
+            <button class="ico"><i data-lucide="mars"></i>Male</button>
+            <button class="ico"><i data-lucide="hourglass"></i>Waiting long</button>
+          </div>
+          <div class="end">
+            <span class="pill has-pop"><i data-lucide="sliders-horizontal"></i>More<span class="pop" style="left:auto;right:0"><h5>Size</h5><div class="chips" data-single><button class="chip on">Any</button><button class="chip">Small</button><button class="chip">Medium</button><button class="chip">Large</button></div><h5>Sex</h5><div class="chips" data-single><button class="chip on">Any</button><button class="chip">Female</button><button class="chip">Male</button></div><div class="switch">Include reserved <span class="sw"></span></div></span></span>
+            <span class="pill">Newest<i data-lucide="chevron-down"></i></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- M2: summary + pill bar -->
+      <div class="f f-m2">
+        <div class="m2-head"><h1><b>12</b> young dogs near Indiranagar</h1></div>
+        <div class="m2-bar">
+          <span class="pill has-pop">Size<i data-lucide="chevron-down"></i><span class="pop"><h5>Size</h5><div class="chips" data-single><button class="chip on">Any</button><button class="chip">Small</button><button class="chip">Medium</button><button class="chip">Large</button></div></span></span>
+          <span class="pill has-pop">Sex<i data-lucide="chevron-down"></i><span class="pop"><h5>Sex</h5><div class="chips" data-single><button class="chip on">Any</button><button class="chip">Female</button><button class="chip">Male</button></div></span></span>
+          <span class="pill set has-pop"><i data-lucide="baby"></i>Good with kids<i data-lucide="chevron-down"></i><span class="pop"><h5>Good with</h5><div class="chips"><button class="chip on"><i data-lucide="baby"></i>Kids</button><button class="chip"><i data-lucide="cat"></i>Cats</button><button class="chip"><i data-lucide="dog"></i>Dogs</button><button class="chip"><i data-lucide="building-2"></i>Flats</button></div></span></span>
+          <span class="pill set has-pop"><i data-lucide="map-pin"></i>10 km<i data-lucide="chevron-down"></i><span class="pop"><h5>Distance</h5><div class="chips" data-single><button class="chip">Any</button><button class="chip">5 km</button><button class="chip on">10 km</button><button class="chip">25 km</button></div></span></span>
+          <span style="flex:1"></span>
+          <span class="pill">Newest<i data-lucide="chevron-down"></i></span>
+        </div>
+      </div>
+
+      <!-- M3: title + removable active pills -->
+      <div class="f f-m3">
+        <div class="m3-top"><h1>Every pet looking for a home</h1>
+          <span class="tag">Dogs<i data-lucide="x"></i></span><span class="tag">1–3 years<i data-lucide="x"></i></span><span class="tag">Good with kids<i data-lucide="x"></i></span><span class="tag">10 km<i data-lucide="x"></i></span>
+          <span style="flex:1"></span><span class="pill">Newest<i data-lucide="chevron-down"></i></span>
+        </div>
+      </div>
+
+      <div id="list"></div>
+    </section>
+  </main>
+</div>
+
+<div class="note" id="note"></div>
+<div class="switcher">
+  <span>Filters</span><button data-f="m1">1 · Sentence + icons</button><button data-f="m2">2 · Icon rail + pills</button><button data-f="m3">3 · Rail + tags</button>
+  <i></i><span>List</span><button data-l="l1">A · Mosaic</button><button data-l="l2">B · Shelves</button><button data-l="l3">C · Stories</button><button data-l="l4">D · Reveal</button>
+  <i></i><button data-w="full">Wide</button><button data-w="1280">1280</button><button data-w="1024">1024</button>
+</div>
+
+<script>
+const P = [
+  ["1587300003388-59208cc962cb","Bramble","Retriever mix","4 months",1,12,["kids","dogs"],"Steals socks, returns them only for treats."],
+  ["1514888286974-6c03e2ca1dba","Mishti","Ginger shorthair","8 months",8,40,["cats","flat"],"Will sit on whatever you are reading."],
+  ["1561037404-61cd46aa615b","Cloud","Maltese mix","1 year",1,6,["kids","flat"],"Small, fluffy and sure he is a lion."],
+  ["1573865526739-10659fec78a5","Ziggy","Tabby","1 year",5,88,["cats"],"Shy for a day, then your shadow for life."],
+  ["1543466835-00a7907e9de1","Biscuit","Beagle mix","2 years",3,21,["kids","dogs"],"Nose first, questions later."],
+  ["1534361960057-19889db9621e","Raja","Corgi mix","4 years",8,133,["kids","flat"],"Short legs, very long walks."],
+  ["1495360010541-f48722b34f7d","Kaapi","Longhair mix","9 years",2,167,["flat"],"A calm old soul who loves a sunny sill."],
+  ["1517849845537-4d257902454a","Bao","French bulldog","2 years",5,15,["kids","flat"],"Snores like a tiny tractor."],
+  ["1548199973-03cce0bbc87b","Juniper","Golden retriever","6 years",1,54,["kids","dogs","cats"],"Brings you flowers. Really."],
+  ["1526336024174-e58f5cdd8e13","Noor","Indie cat","3 years",6,72,["cats","flat"],"Talks back, in the best way."],
+  ["1552053831-71594a27632d","Kaju","Indie","1 year",4,9,["dogs"],"Zoomies at 6pm sharp."],
+  ["1583511655857-d19b40a7a54e","Pepper","Terrier mix","5 years",9,101,["kids"],"Small dog, big opinions."],
+];
+const IC = { kids: ["baby","Kids"], cats: ["cat","Cats"], dogs: ["dog","Dogs"], flat: ["building-2","Flats"] };
+const img = id => `../../public/seed/${id}-800.webp`;
+const traits = t => `<div class="traits">${t.map(k => `<span><i data-lucide="${IC[k][0]}"></i>${IC[k][1]}</span>`).join("")}</div>`;
+const heart = `<span class="heart"><i data-lucide="heart"></i></span>`;
+
+const lists = {
+  l1: () => `<div class="l1">${P.map(([id,n,b,a,km,d],i) => {
+      const cls = i === 0 ? "big" : i % 5 === 3 ? "wide" : i % 7 === 5 ? "tall" : "";
+      return `<article class="${cls}"><img src="${img(id)}" alt="">${d > 100 ? `<span class="flag">${d} days waiting</span>` : ""}${heart}<div class="cap"><div class="name">${n}</div><p>${b}, ${a} · ${km} km</p></div></article>`; }).join("")}</div>`,
+  l2: () => [["Close to you","under 3 km", p => p[4] <= 3],["Waiting the longest","they need you most", p => p[5] > 60],["Great with kids","", p => p[6].includes("kids")],["Made for flats","", p => p[6].includes("flat")]]
+      .map(([t,s,f]) => `<section class="shelf"><header><h2>${t}<small>${s}</small></h2><div class="arrows"><span><i data-lucide="chevron-left"></i></span><span><i data-lucide="chevron-right"></i></span></div></header><div class="row">${P.filter(f).map(([id,n,b,a,km]) => `<article><div class="ph"><img src="${img(id)}" alt="">${heart}</div><div class="name">${n}</div><p>${b}, ${a} · ${km} km</p></article>`).join("")}</div></section>`).join(""),
+  l3: () => `<div class="l3">${P.map(([id,n,b,a,km,d,t,q]) => `<article><div class="ph"><img src="${img(id)}" alt="">${heart}</div><div><h3 class="name">${n}</h3><p class="about">${b}, ${a} · ${km} km away</p>${traits(t)}<blockquote>“${q}”</blockquote><div class="wait"><b>${d}</b> days<span class="bar"><b style="width:${Math.min(100, d / 1.7)}%"></b></span></div><span class="meet">Meet ${n}<i data-lucide="arrow-right"></i></span></div></article>`).join("")}</div>`,
+  l4: () => `<div class="l4">${P.map(([id,n,b,a,km,d,t,q]) => `<article><img src="${img(id)}" alt="">${heart}<div class="base"><div class="name">${n}</div><p>${a} · ${km} km</p></div><div class="more"><h3 class="name">${n}</h3><p class="about">${b}, ${a}</p>${traits(t)}<div class="row"><span><b>${d} days</b> waiting</span><span class="go"><i data-lucide="arrow-right"></i></span></div></div></article>`).join("")}</div>`,
+};
+const notes = {
+  m1: "Filters 1 · The title is the filter (hover the underlined words). Icon strip below sticks while you scroll",
+  m2: "Filters 2 · Slim icon rail for who and age. Pills on top open chip menus on hover",
+  m3: "Filters 3 · Sentence summary on top of the rail, chips below, active filters as removable tags",
+  l1: "List A · Mosaic: mixed tile sizes, longest-waiting pets flagged",
+  l2: "List B · Shelves: rows by reason (close, waiting long, kids, flats), scroll sideways",
+  l3: "List C · Stories: photo beside a one-line personality, traits and days waiting",
+  l4: "List D · Reveal: clean photos; hover slides up a frosted card with details",
+};
+let last = "m1";
+const note = document.getElementById("note");
+function render() { document.getElementById("list").innerHTML = lists[document.body.dataset.l](); lucide.createIcons(); }
+function mark() { document.querySelectorAll(".switcher button").forEach(b => b.classList.toggle("on", (b.dataset.f && b.dataset.f === document.body.dataset.f) || (b.dataset.l && b.dataset.l === document.body.dataset.l) || (b.dataset.w && b.dataset.w === (document.getElementById("stage").dataset.w || "full")))); }
+document.querySelectorAll(".switcher button").forEach(b => {
+  const go = () => {
+    if (b.dataset.f) { document.body.dataset.f = b.dataset.f; note.textContent = notes[b.dataset.f]; }
+    if (b.dataset.l && document.body.dataset.l !== b.dataset.l) { document.body.dataset.l = b.dataset.l; render(); note.textContent = notes[b.dataset.l]; }
+    if (b.dataset.w) document.getElementById("stage").dataset.w = b.dataset.w;
+    mark();
+  };
+  b.onmouseenter = go; b.onclick = go;
+});
+document.addEventListener("click", e => {
+  const t = e.target.closest(".chip, .ico, .sw");
+  if (!t) return;
+  const g = t.parentElement;
+  if (g.hasAttribute("data-single")) g.querySelectorAll(":scope > *").forEach(x => x.classList.toggle("on", x === t));
+  else t.classList.toggle("on");
+});
+render(); note.textContent = notes.m1; mark();
+</script>
+</body>
+</html>

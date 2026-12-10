@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>D. Calm prints</title>
+<link href="https://fonts.googleapis.com/css2?family=Imbue:opsz,wght@10..100,300..800&family=Bricolage+Grotesque:opsz,wght@12..96,300..700&family=Fredoka:wght@400;600&family=Fraunces:opsz,wght,SOFT@9..144,600,100&display=block" rel="stylesheet">
+<style>
+:root{--bg:#FBF8F4;--card:#fff;--ink:#231F1C;--muted:#7B726B;--line:#E9E1D8;--accent:#EC6A3C;
+  --ease:cubic-bezier(.2,.8,.2,1);--spring:cubic-bezier(.34,1.4,.5,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:'Bricolage Grotesque',system-ui,sans-serif;min-height:100svh;display:flex;flex-direction:column}
+button,a{font:inherit;color:inherit}
+nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:28px 48px}
+nav a{text-decoration:none;font-weight:500}
+.brand{font-family:Fraunces,serif;font-variation-settings:"SOFT" 100;font-size:32px;font-weight:600;letter-spacing:-.02em;line-height:1}
+nav ul{display:flex;gap:36px;list-style:none}
+nav ul a{color:#A79E96;transition:color .2s}
+nav ul a:hover{color:var(--ink)}
+nav ul a[aria-current]{color:var(--accent);font-weight:700}
+nav .signin{justify-self:end}
+
+main{flex:1;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:48px;width:min(1240px,100%);margin:0 auto;padding:0 48px 32px}
+.kicker{color:var(--muted);margin-bottom:20px;font-size:17px}
+h1{font-weight:300;font-size:clamp(30px,2.8vw,40px);line-height:1.32;letter-spacing:-.02em;max-width:11em}
+.pick{position:relative;display:inline-flex;align-items:center;gap:.18em;font-weight:700;white-space:nowrap;line-height:1.15;
+  border-bottom:3px solid var(--accent);transition:background .2s}
+.pick:hover{background:#FCE6DC}
+.pick:focus-within{outline:3px solid var(--accent);outline-offset:3px}
+.pick svg{width:.45em;height:.45em;flex:none;stroke:var(--accent);stroke-width:3.5;fill:none}
+.pick select{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer;font-size:16px}
+.where{display:inline-flex;margin-bottom:20px}
+.where .pick{gap:8px;height:38px;padding:0 14px;font-size:15px;font-weight:600;border:1px solid var(--line);border-radius:999px;background:var(--card)}
+.where .pick:hover{border-color:var(--accent)}
+.where .pick svg{width:14px;height:14px;stroke-width:2.5}
+.result{margin-top:24px;color:var(--muted);font-size:17px}
+.result strong{color:var(--ink);font-weight:700}
+.empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:32px;border:2px dashed var(--line);border-radius:12px}
+.empty[hidden],.acts[hidden]{display:none}
+.empty button{height:48px;padding:0 24px;border-radius:999px;border:0;background:var(--ink);color:#fff;cursor:pointer;font-weight:600}
+
+.side{display:flex;flex-direction:column;align-items:center;gap:36px}
+.stack{position:relative;width:min(430px,100%);height:clamp(440px,calc(100svh - 270px),580px);perspective:1200px}
+.print{position:absolute;inset:0;background:var(--card);padding:16px;border-radius:6px;display:flex;flex-direction:column;
+  box-shadow:0 1px 3px rgb(60 40 20/.08),0 18px 40px -16px rgb(60 40 20/.22);
+  transition:transform .55s var(--spring),box-shadow .55s var(--ease),opacity .35s var(--ease)}
+.print[data-pos="0"]{z-index:3;outline:none;cursor:pointer;
+  transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(var(--lift,0px)) rotate(-1deg) scale(var(--s,1))}
+.print[data-pos="1"]{z-index:2;transform:translate(18px,-6px) rotate(3.5deg)}
+.print[data-pos="2"]{z-index:1;transform:translate(-14px,-4px) rotate(-4.5deg)}
+.print:not([data-pos="0"],[data-pos="1"],[data-pos="2"]){opacity:0;pointer-events:none;transform:translate(0,10px) scale(.94)}
+.photo{height:calc(100% - 82px);flex:none;overflow:hidden;border-radius:2px;transition:height .6s var(--ease)}
+.photo img{width:100%;height:100%;object-fit:cover;object-position:50% 35%;display:block;transition:transform .9s var(--ease)}
+.caption{flex:1;min-height:0;overflow:hidden;padding:0 6px}
+.title{display:flex;align-items:baseline;justify-content:space-between;gap:12px;height:82px;line-height:82px;white-space:nowrap}
+.title h2{font-family:Fredoka,sans-serif;font-weight:600;font-size:34px}
+.title span{font-family:Fredoka,sans-serif;font-weight:400;font-size:17px;color:var(--muted)}
+.info > *{opacity:0;transform:translateY(14px);transition:opacity .25s var(--ease),transform .45s var(--ease)}
+.info p{font-size:17px;line-height:1.45;margin-bottom:14px}
+.info ul{list-style:none;border-top:1px solid var(--line)}
+.info li{padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.info small{display:block;margin-top:14px;color:var(--muted);font-size:15px}
+
+.stack:hover{--s:1.025;--lift:-10px}
+.stack:hover .print[data-pos="1"]{transform:translate(48px,-4px) rotate(7deg)}
+.stack:hover .print[data-pos="2"]{transform:translate(-44px,0) rotate(-8.5deg)}
+.stack:hover [data-pos="0"],[data-pos="0"]:focus-visible,[data-pos="0"].open{box-shadow:0 2px 6px rgb(60 40 20/.08),0 40px 70px -24px rgb(60 40 20/.34)}
+[data-pos="0"]:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+.stack:hover [data-pos="0"] .photo,[data-pos="0"]:focus-visible .photo,[data-pos="0"].open .photo{height:calc(100% - 302px)}
+.stack:hover [data-pos="0"] img,[data-pos="0"]:focus-visible img,[data-pos="0"].open img{transform:scale(1.06)}
+.stack:hover [data-pos="0"] .info > *,[data-pos="0"]:focus-visible .info > *,[data-pos="0"].open .info > *{opacity:1;transform:none;transition-delay:.16s}
+.stack:hover [data-pos="0"] .info > :nth-child(2),[data-pos="0"].open .info > :nth-child(2){transition-delay:.22s}
+.stack:hover [data-pos="0"] .info > :nth-child(3),[data-pos="0"].open .info > :nth-child(3){transition-delay:.28s}
+
+.hint{color:var(--muted);font-size:15px;margin:-12px 0 -20px}
+.touch,.stack:has(.empty:not([hidden])) ~ .hint{display:none}
+@media (hover:none){.mouse{display:none}.touch{display:inline}}
+.acts{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.acts [data-tip]{position:relative;width:52px;font-size:19px}
+.acts [data-tip]::after{content:attr(data-tip);position:absolute;top:calc(100% + 8px);left:50%;translate:-50% -4px;white-space:nowrap;
+  background:var(--ink);color:#fff;font-size:13px;font-weight:500;padding:5px 10px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .15s,translate .2s var(--ease)}
+.acts [data-tip]:hover::after,.acts [data-tip]:focus-visible::after{opacity:1;translate:-50% 0}
+.acts button{height:52px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;transition:transform .25s var(--spring)}
+.acts button:hover{transform:translateY(-2px)}
+.acts button:active{transform:scale(.95)}
+.acts .meet{background:var(--ink);border-color:var(--ink);color:#fff;padding:0 28px}
+
+@media (max-width:860px){
+  nav{grid-template-columns:1fr auto;padding:20px}
+  nav ul{display:none}
+  main{grid-template-columns:1fr;padding:0 28px 40px;gap:40px;overflow-x:clip}
+  .stack{height:500px;width:min(360px,100%)}
+  .title h2{font-size:30px}
+  .title span{font-size:14px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<nav>
+  <a class="brand" href="#">pawdopt</a>
+  <ul><li><a href="#" aria-current="page">Discover</a></li><li><a href="#">Pets</a></li><li><a href="#">Shelters</a></li></ul>
+  <a class="signin" href="#">Sign in</a>
+</nav>
+<main>
+  <section>
+    <form id="filters">
+    <div class="where"><span class="pick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.800 12 21 12 21Z"/><circle cx="12" cy="9.500" r="2.5"/></svg><span>Indiranagar</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg><select name="area" aria-label="Your location"><option value="Indiranagar">Indiranagar</option><option value="Koramangala">Koramangala</option><option value="HSR Layout">HSR Layout</option><option value="Whitefield">Whitefield</option><option value="Jayanagar">Jayanagar</option><option value="JP Nagar">JP Nagar</option><option value="Malleshwaram">Malleshwaram</option><option value="Hebbal">Hebbal</option><option value="Marathahalli">Marathahalli</option><option value="Banashankari">Banashankari</option><option value="BTM Layout">BTM Layout</option><option value="Yelahanka">Yelahanka</option></select></span></div>
+    <h1>I live in <span class="pick"><span>a flat</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg><select name="home" aria-label="Home"><option value="flat">a flat</option><option value="house">a house with a garden</option></select></span> with <span class="pick"><span>just adults</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg><select name="who" aria-label="Who lives with you"><option value="adults">just adults</option><option value="kids">kids</option><option value="cat">a cat</option><option value="dog">another dog</option></select></span>, and I’m out <span class="pick"><span>a few hours</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg><select name="away" aria-label="Time away"><option value="short">a few hours</option><option value="long">most of the day</option></select></span>.</h1></form>
+    <p class="result" aria-live="polite"><strong id="count"></strong> within 10 km</p>
+  </section>
+  <section class="side">
+    <div class="stack" id="stack"><div class="empty" id="empty" hidden><p>No pets fit all of that yet.</p><button type="button" id="reset">Start over</button></div></div>
+    <p class="hint" aria-hidden="true"><span class="mouse">Hover</span><span class="touch">Tap</span> the photo to see more about them</p>
+    <div class="acts">
+      <button id="skip" aria-label="Not for me" data-tip="Not for me">✕</button>
+      <button aria-label="Shortlist" data-tip="Shortlist">♡</button>
+      <button class="meet" id="meet"></button>
+    </div>
+  </section>
+</main>
+<script>
+const pets = [
+  {n:'Marmalade',img:'1596854407944-bf87f6fdd49e',age:4,about:'Ginger shorthair',fits:['Good with kids','Fine alone for 10 hours','Settles in flats'],wait:52,at:'Indiranagar',who:['adults','kids','cat'],long:true,flat:true},
+  {n:'Luna',img:'1514888286974-6c03e2ca1dba',age:2,about:'Domestic shorthair',fits:['Made for flats','Calm indoors','Fine alone for 8 hours'],wait:23,at:'Koramangala',who:['adults','cat'],long:true,flat:true},
+  {n:'Miso',img:'1574158622682-e40e69881006',age:3,about:'Tabby',fits:['Good with adults','Fine alone for 8 hours','Settles in flats'],wait:41,at:'HSR Layout',who:['adults','dog'],long:true,flat:true},
+  {n:'Juniper',img:'1552053831-71594a27632d',age:6,about:'Golden retriever',fits:['Good with kids','Settles in flats','Fine alone for 4 hours'],wait:94,at:'Jayanagar',who:['adults','kids','dog'],long:false,flat:true},
+];
+const places = {Indiranagar:[12.9719,77.6412],Koramangala:[12.9352,77.6245],'HSR Layout':[12.9116,77.6473],Whitefield:[12.9698,77.75],Jayanagar:[12.925,77.5938],'JP Nagar':[12.9063,77.5857],Malleshwaram:[13.0035,77.5647],Hebbal:[13.0358,77.597],Marathahalli:[12.9591,77.6974],Banashankari:[12.9255,77.5468],'BTM Layout':[12.9166,77.6101],Yelahanka:[13.1007,77.5963]};
+const km = (a, b) => Math.hypot((places[a][0] - places[b][0]) * 111, (places[a][1] - places[b][1]) * 108);
+const stack = document.getElementById('stack');
+const cards = pets.map(p => {
+  const el = document.createElement('article');
+  el.className = 'print';
+  el.innerHTML = `<div class="photo"><img src="../../public/seed/${p.img}-800.webp" alt="${p.n}"></div>
+    <div class="caption">
+      <div class="title"><h2>${p.n}</h2><span></span></div>
+      <div class="info"><p>${p.about}, ${p.age} years old</p><ul>${p.fits.map(f => `<li>${f}</li>`).join('')}</ul><small>Waiting ${p.wait} days for a home</small></div>
+    </div>`;
+  stack.append(el);
+  return el;
+});
+const form = document.getElementById('filters');
+const empty = document.getElementById('empty');
+const acts = document.querySelector('.acts');
+let matches = [], front = 0;
+function layout(){
+  cards.forEach(el => { el.dataset.pos = 'out'; el.tabIndex = -1; el.classList.remove('open'); });
+  matches.forEach((m, i) => {
+    const pos = (i - front + matches.length) % matches.length;
+    cards[m].dataset.pos = pos;
+    cards[m].tabIndex = pos === 0 ? 0 : -1;
+  });
+  empty.hidden = matches.length > 0;
+  acts.hidden = !matches.length;
+  if (matches.length) document.getElementById('meet').textContent = `Meet ${pets[matches[front]].n}`;
+}
+function filter(){
+  const {home, who, away, area} = Object.fromEntries(new FormData(form));
+  for (const sel of form.querySelectorAll('select')) sel.closest('.pick').querySelector('span').textContent = sel.selectedOptions[0].text;
+  matches = [];
+  pets.forEach((p, i) => {
+    const d = km(area, p.at);
+    cards[i].querySelector('.title span').textContent = `${p.age} yrs, ${d < 1 ? 'under 1' : Math.round(d)} km`;
+    if ((home === 'house' || p.flat) && p.who.includes(who) && (away === 'short' || p.long) && d <= 10) matches.push(i);
+  });
+  front = 0;
+  const n = matches.length;
+  document.getElementById('count').textContent = `${n} ${n === 1 ? 'pet fits' : 'pets fit'} your home`;
+  layout();
+}
+form.addEventListener('change', filter);
+document.getElementById('reset').onclick = () => { form.reset(); filter(); };
+filter();
+document.getElementById('skip').onclick = () => { front = (front + 1) % matches.length; layout(); };
+
+// Touch has no hover, so a tap opens the card.
+stack.addEventListener('pointerup', e => {
+  if (e.pointerType !== 'mouse') cards[matches[front]]?.classList.toggle('open');
+});
+if (matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matches) {
+  stack.addEventListener('pointermove', e => {
+    const r = stack.getBoundingClientRect();
+    stack.style.setProperty('--ry', `${((e.clientX - r.left) / r.width - .5) * 8}deg`);
+    stack.style.setProperty('--rx', `${(.5 - (e.clientY - r.top) / r.height) * 6}deg`);
+  });
+  stack.addEventListener('pointerleave', () => {
+    stack.style.removeProperty('--rx');
+    stack.style.removeProperty('--ry');
+  });
+}
+document.querySelector('nav ul').addEventListener('click', e => {
+  const link = e.target.closest('a');
+  if (!link) return;
+  e.preventDefault();
+  document.querySelector('[aria-current]').removeAttribute('aria-current');
+  link.setAttribute('aria-current', 'page');
+});
+</script>
+</body>
+</html>
