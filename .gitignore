@@ -51,8 +51,9 @@ next-env.d.ts
 /public/seed/*
 !/public/seed/.gitkeep
 
-# generated from src/ui/design-system/tokens/tokens.json
+# generated from src/ui/system/foundations/tokens/tokens.json
 /src/styles/tokens.css
+/src/ui/system/foundations/tokens/tokens.ts
 
 # local agent / Ralph tooling (not part of the product)
 /.agent/*

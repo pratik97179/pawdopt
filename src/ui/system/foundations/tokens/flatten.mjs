@@ -1,20 +1,20 @@
-const TIERS = ["ref", "semantic", "component"];
+const TIERS = ["primitive", "semantic", "legacy"];
+const PREFIX = { primitive: "ref", semantic: "", legacy: "" };
 const ALIAS = /\{([\w.-]+)\}/g;
 
 /**
  * Lists every token with its CSS custom property name.
+ * Primitives are prefixed `ref-` so they read as private.
  * @param {Record<string, any>} source parsed tokens.json
  * @returns {{ tier: string, category: string, name: string, value: string }[]}
  */
 export function listTokens(source) {
   return TIERS.flatMap((tier) =>
-    Object.entries(source[tier]).flatMap(([category, group]) =>
+    Object.entries(source[tier] ?? {}).flatMap(([category, group]) =>
       Object.entries(group).map(([key, value]) => ({
         tier,
         category,
-        name: [tier === "ref" ? "ref" : "", category, key]
-          .filter(Boolean)
-          .join("-"),
+        name: [PREFIX[tier], category, key].filter(Boolean).join("-"),
         value: String(value),
       })),
     ),
@@ -33,11 +33,16 @@ export function replaceAliases(value, replace) {
 
 /**
  * Builds a lookup of final values with all aliases followed.
+ * Throws on a duplicate name or an alias that points nowhere.
  * @param {Record<string, any>} source parsed tokens.json
  * @returns {Map<string, string>} token name to literal CSS value
  */
 export function resolveTokens(source) {
-  const raw = new Map(listTokens(source).map((t) => [t.name, t.value]));
+  const raw = new Map();
+  for (const t of listTokens(source)) {
+    if (raw.has(t.name)) throw new Error(`Duplicate token: ${t.name}`);
+    raw.set(t.name, t.value);
+  }
   /** @param {string} name @returns {string} */
   const resolve = (name) => {
     const value = raw.get(name);
