@@ -21,6 +21,9 @@ const SPOTS = [
   { x: "-31vw", y: "21vh", turn: "-11deg" },
 ] as const;
 
+/** True once the splash has run in this document; soft navigations back home skip it. */
+let played = false;
+
 /**
  * Accent sheet painted with the first HTML, with dog prints dropped round the
  * wordmark. It holds the page back until fonts and first-screen photos are
@@ -33,16 +36,20 @@ export function Splash() {
   const tagline = useRef<HTMLParagraphElement>(null);
   const pile = useRef<HTMLDivElement>(null);
   const shade = useRef<HTMLDivElement>(null);
-  const [gone, setGone] = useState(false);
+  const [gone, setGone] = useState(played);
 
   useEffect(() => {
+    if (played) return;
     const parts = [root.current, sheet.current, word.current, tagline.current, pile.current, shade.current];
     if (parts.some((el) => !el)) return;
     const [layer, background, mark, line, prints, edge] = parts as HTMLElement[];
     let live = true;
     warmup(layer, MIN_MS, MAX_WAIT_MS)
       .then(() => live && handoff({ root: layer, sheet: background, word: mark, tagline: line, pile: prints, shade: edge }))
-      .finally(() => live && setGone(true));
+      .finally(() => {
+        played = true;
+        if (live) setGone(true);
+      });
     return () => {
       live = false;
     };
