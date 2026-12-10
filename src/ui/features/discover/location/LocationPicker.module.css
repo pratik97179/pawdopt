@@ -181,6 +181,8 @@
 }
 
 .inner {
+  display: grid;
+  gap: var(--space-group);
   padding: 0.875rem 0.75rem 0.5rem;
 }
 

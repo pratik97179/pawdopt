@@ -1,0 +1,42 @@
+.track {
+  --switch-width: var(--size-target-min);
+  --switch-height: var(--space-7);
+  --switch-inset: 3px;
+  --switch-knob: calc(var(--switch-height) - 2 * var(--switch-inset));
+
+  position: relative;
+  width: var(--switch-width);
+  height: var(--switch-height);
+  border-radius: var(--round-pill);
+  background: var(--color-line-firm);
+  transition: background-color var(--motion-spring-snappy-duration) var(--motion-spring-snappy);
+}
+
+.track::after {
+  content: "";
+  position: absolute;
+  top: var(--switch-inset);
+  left: var(--switch-inset);
+  width: var(--switch-knob);
+  height: var(--switch-knob);
+  border-radius: var(--round-pill);
+  background: var(--color-card);
+  transition: translate var(--motion-spring-liquid-duration) var(--motion-spring-liquid);
+}
+
+:checked + .track {
+  background: var(--color-ink);
+}
+
+:checked + .track::after {
+  translate: calc(var(--switch-width) - var(--switch-height)) 0;
+}
+
+:disabled + .track {
+  opacity: 0.5;
+}
+
+:focus-visible + .track {
+  outline: var(--border-ring) solid var(--color-focus);
+  outline-offset: 3px;
+}

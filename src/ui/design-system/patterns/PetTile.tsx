@@ -1,8 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { photoVariantPath } from "@/domain/pet/PhotoVariants";
-import { Icon } from "../icons/Icon";
-import type { IconName } from "../icons/names";
+import { Icon } from "@/ui/system/primitives/Icon/Icon";
+import type { IconName } from "@/ui/system/primitives/Icon/names";
 import styles from "./PetTile.module.css";
 
 export type TileTrait = "kids" | "cats" | "dogs" | "flat";

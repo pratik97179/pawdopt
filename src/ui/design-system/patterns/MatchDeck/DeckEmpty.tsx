@@ -1,6 +1,6 @@
-import { Icon } from "../../icons/Icon";
-import type { IconName } from "../../icons/names";
-import { Button } from "../../primitives/Button";
+import { Icon } from "@/ui/system/primitives/Icon/Icon";
+import type { IconName } from "@/ui/system/primitives/Icon/names";
+import { Action } from "@/ui/system/primitives/Action/Action";
 import own from "./DeckEmpty.module.css";
 import styles from "./MatchDeck.module.css";
 
@@ -43,9 +43,9 @@ export function DeckEmpty({
             <h2>{title}</h2>
             <p>{message}</p>
             {action.href !== undefined ? (
-              <Button href={action.href}>{action.label}</Button>
+              <Action href={action.href}>{action.label}</Action>
             ) : (
-              <Button onClick={action.onClick}>{action.label}</Button>
+              <Action onClick={action.onClick}>{action.label}</Action>
             )}
           </div>
         </div>

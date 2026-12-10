@@ -1,0 +1,42 @@
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--row-gap);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  list-style: none;
+}
+
+.row[data-wrap] {
+  flex-wrap: wrap;
+}
+
+.row[data-align="start"] {
+  align-items: flex-start;
+}
+
+.row[data-align="end"] {
+  align-items: flex-end;
+}
+
+.row[data-align="baseline"] {
+  align-items: baseline;
+}
+
+.row[data-align="stretch"] {
+  align-items: stretch;
+}
+
+.row[data-justify="center"] {
+  justify-content: center;
+}
+
+.row[data-justify="end"] {
+  justify-content: flex-end;
+}
+
+.row[data-justify="between"] {
+  justify-content: space-between;
+}

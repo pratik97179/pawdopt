@@ -1,6 +1,6 @@
-import { GoogleMark } from "../icons/GoogleMark";
-import { Icon } from "../icons/Icon";
-import { iconNames } from "../icons/names";
+import { GoogleMark } from "@/ui/system/primitives/Icon/GoogleMark";
+import { Icon } from "@/ui/system/primitives/Icon/Icon";
+import { iconNames } from "@/ui/system/primitives/Icon/names";
 import styles from "./gallery.module.css";
 import { Section } from "./Section";
 

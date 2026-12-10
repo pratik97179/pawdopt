@@ -1,0 +1,28 @@
+.placeholder {
+  --placeholder-sheen: color-mix(in srgb, var(--color-card) 60%, transparent);
+
+  display: block;
+  flex: none;
+  border-radius: var(--placeholder-round);
+  background:
+    linear-gradient(90deg, transparent, var(--placeholder-sheen), transparent)
+    var(--color-well-deep);
+  background-size: 200% 100%;
+  animation: shimmer var(--motion-loop-shimmer) linear infinite;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .placeholder {
+    animation: none;
+    background: var(--color-well-deep);
+  }
+}

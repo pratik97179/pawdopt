@@ -2,8 +2,7 @@
 
 import Image from "next/image";
 import { useRef, useState } from "react";
-import { Icon } from "../../icons/Icon";
-import { IconButton } from "../../primitives/IconButton";
+import { IconAction } from "@/ui/system/primitives/IconAction/IconAction";
 import { useModalDialog } from "../useModalDialog";
 import type { GalleryPhoto } from "./Gallery";
 import styles from "./Lightbox.module.css";
@@ -64,21 +63,30 @@ export function Lightbox({
         />
       </div>
       <span className={styles.close}>
-        <IconButton aria-label="Close photos" onClick={onClose}>
-          <Icon name="x" />
-        </IconButton>
+        <IconAction
+          icon="x"
+          label="Close photos"
+          emphasis="raised"
+          onClick={onClose}
+        />
       </span>
       {photos.length > 1 && (
         <div className={styles.controls}>
-          <IconButton aria-label="Previous photo" onClick={() => step(-1)}>
-            <Icon name="chevron-left" />
-          </IconButton>
+          <IconAction
+            icon="chevron-left"
+            label="Previous photo"
+            emphasis="raised"
+            onClick={() => step(-1)}
+          />
           <span role="status">
             {index + 1} / {photos.length}
           </span>
-          <IconButton aria-label="Next photo" onClick={() => step(1)}>
-            <Icon name="chevron-right" />
-          </IconButton>
+          <IconAction
+            icon="chevron-right"
+            label="Next photo"
+            emphasis="raised"
+            onClick={() => step(1)}
+          />
         </div>
       )}
     </dialog>

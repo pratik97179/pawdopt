@@ -1,9 +1,7 @@
-import { Checkbox } from "../primitives/Checkbox";
 import { InlineSelect } from "../primitives/InlineSelect";
 import { RadioTiles } from "../primitives/RadioTiles";
 import { SegmentedControl } from "../primitives/SegmentedControl";
 import { Select } from "../primitives/Select";
-import { Switch } from "../primitives/Switch";
 import { TextArea } from "../primitives/TextArea";
 import { TextField } from "../primitives/TextField";
 import styles from "./gallery.module.css";
@@ -42,7 +40,6 @@ export function FormsSection() {
             hint="As on your ID"
             placeholder="Asha Rao"
           />
-          <TextField label="Your name, focus" state="focus" defaultValue="" />
           <TextField label="Your name, filled" defaultValue="Asha Rao" />
           <TextField
             label="Email"
@@ -131,23 +128,6 @@ export function FormsSection() {
               disabled
             />
           </p>
-        </div>
-      </div>
-      <div className={styles.matrix}>
-        <span className={styles.value}>Checkbox and Switch</span>
-        <div className={styles.formGrid}>
-          <Checkbox label="I have a garden" hint="Helps match dogs" />
-          <Checkbox label="Checked" defaultChecked />
-          <Checkbox label="Focus" state="focus" />
-          <Checkbox
-            label="Accept the terms"
-            error="Accept the terms to apply."
-          />
-          <Checkbox label="Disabled" disabled />
-          <Switch label="Email updates" hint="One email a day at most" />
-          <Switch label="On" defaultChecked />
-          <Switch label="Focus" state="focus" />
-          <Switch label="Disabled" disabled />
         </div>
       </div>
       <div className={styles.matrix}>

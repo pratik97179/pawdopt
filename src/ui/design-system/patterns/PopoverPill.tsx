@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { Icon } from "../icons/Icon";
+import { Icon } from "@/ui/system/primitives/Icon/Icon";
 import styles from "./PopoverPill.module.css";
 
 /**

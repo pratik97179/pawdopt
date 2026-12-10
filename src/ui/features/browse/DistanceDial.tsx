@@ -4,7 +4,8 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { MAX_RADIUS_KM } from "@/domain/matching/criteria";
 import { presets } from "@/ui/system/foundations/motion/presets";
 import { useMotionScope } from "@/ui/system/foundations/motion/scope";
-import { RadiusSlider } from "@/ui/design-system/primitives/RadiusSlider/RadiusSlider";
+import { Range } from "@/ui/system/primitives/Range/Range";
+import { radiusRange } from "./radiusRange";
 import styles from "./DistanceDial.module.css";
 
 /** How far a radius feels, from a stroll to most of the city. */
@@ -43,10 +44,11 @@ export function DistanceDial({
       </output>
       <span className={styles.feel}>{feel(km)}</span>
       <div className={styles.slider}>
-        <RadiusSlider
+        <Range
+          {...radiusRange}
           value={km}
-          onInput={setDraft}
-          onCommit={(next) => {
+          onValueChange={setDraft}
+          onValueCommit={(next) => {
             setDraft(null);
             onCommit(next);
           }}

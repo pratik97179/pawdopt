@@ -23,7 +23,7 @@
 .slider {
   justify-self: stretch;
   margin-top: 0.4rem;
-  padding: 0.6rem 1.1rem 0.7rem;
+  padding: var(--space-6) 1.1rem 0.7rem;
   border-radius: var(--radius-lg);
   background: var(--color-bg-raised);
   box-shadow: var(--shadow-pop);

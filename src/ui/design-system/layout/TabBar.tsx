@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Icon } from "../icons/Icon";
+import { Icon } from "@/ui/system/primitives/Icon/Icon";
 import { isActivePath, tabBarItems } from "./navItems";
 import styles from "./TabBar.module.css";
 

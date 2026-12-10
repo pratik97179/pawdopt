@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { photoVariantPath } from "@/domain/pet/PhotoVariants";
-import { Icon } from "../../icons/Icon";
+import { Icon } from "@/ui/system/primitives/Icon/Icon";
 import { useAnchor, type Placement } from "@/ui/system/foundations/behaviours/useAnchor";
 import { useRovingFocus } from "@/ui/system/foundations/behaviours/useRovingFocus";
 import { Morph } from "@/ui/system/foundations/motion/Morph";

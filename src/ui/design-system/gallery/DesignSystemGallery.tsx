@@ -1,3 +1,4 @@
+import { PrimitiveShowcases } from "@/ui/system/showcase/PrimitiveShowcases";
 import { ColorSection } from "./ColorSection";
 import { FeedbackSection } from "./FeedbackSection";
 import styles from "./gallery.module.css";
@@ -5,7 +6,6 @@ import { FormsSection } from "./FormsSection";
 import { IconsSection } from "./IconsSection";
 import { LayoutSection } from "./LayoutSection";
 import { MotionSection } from "./MotionSection";
-import { PrimitivesSection } from "./PrimitivesSection";
 import { RadiusSection, ShadowSection, SpaceSection } from "./ScaleSections";
 import { TypeSection } from "./TypeSection";
 import { ValueSection } from "./ValueSection";
@@ -22,15 +22,17 @@ export function DesignSystemGallery() {
       <ShadowSection />
       <MotionSection />
       <IconsSection />
-      <PrimitivesSection />
-      <FormsSection />
-      <FeedbackSection />
-      <LayoutSection />
+      <PrimitiveShowcases />
       <ValueSection
         title="Layout and fonts"
         categories={["grid", "size", "bp", "font"]}
       />
       <ValueSection title="Component tokens" categories={["button", "deck"]} />
+      <h2 className="type-title-2">Not yet replaced</h2>
+      <p>Old components, each deleted by its migration step (SPEC §11).</p>
+      <FormsSection />
+      <FeedbackSection />
+      <LayoutSection />
     </main>
   );
 }

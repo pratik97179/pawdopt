@@ -1,5 +1,5 @@
 import type { PetProfile } from "@/application/ports/PetRepository";
-import { Icon } from "@/ui/design-system/icons/Icon";
+import { Icon } from "@/ui/system/primitives/Icon/Icon";
 import { needs, pronouns, traits } from "./profileCopy";
 import styles from "./ProfileSections.module.css";
 

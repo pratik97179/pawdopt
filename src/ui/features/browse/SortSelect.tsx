@@ -1,7 +1,7 @@
 "use client";
 
 import type { BrowseSort } from "@/domain/pet/browseSort";
-import { Icon } from "@/ui/design-system/icons/Icon";
+import { Icon } from "@/ui/system/primitives/Icon/Icon";
 import styles from "./SortSelect.module.css";
 
 const OPTIONS: readonly { value: BrowseSort; label: string }[] = [

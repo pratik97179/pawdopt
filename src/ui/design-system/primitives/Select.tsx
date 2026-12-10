@@ -1,5 +1,5 @@
 import type { SelectHTMLAttributes } from "react";
-import { Icon } from "../icons/Icon";
+import { Icon } from "@/ui/system/primitives/Icon/Icon";
 import { Field, type FieldProps } from "./Field";
 import styles from "./Field.module.css";
 

@@ -83,7 +83,9 @@ src/app/           routes: data loading and composing features
    - Structural regions are compound parts: `Dialog.Title`, `Dialog.Body`, `Dialog.Actions`.
    - A single piece of supporting content is a named prop: `icon`, `hint`, `badge`.
    - Use `children` over render props.
-4. **Controlled and uncontrolled:** every stateful component accepts `value` + `onValueChange` or `defaultValue`, through a shared `useControllable`. Open state uses `open` + `onOpenChange` or `defaultOpen`.
+4. **Controlled and uncontrolled:** every stateful component accepts `value` + `onValueChange` or `defaultValue`. Open state uses `open` + `onOpenChange` or `defaultOpen`. Binary controls use `checked` + `onCheckedChange` or `defaultChecked`, because a checkbox's native `value` is the string it submits.
+   - Drawn controls (`Range`, the compositions) keep their state through the shared `useControllable` (foundations).
+   - Native controls (`TextInput`, `TextArea`, `Checkbox`, `Switch`) leave the state to the element, which already supports both modes; they only add the value callback, and only when one is passed, so they stay usable from Server Components.
 5. **Callbacks:**
    - Value controls emit values, never DOM events: `onValueChange(value)`.
    - Continuous controls separate preview from commit: `onValueChange` while dragging, `onValueCommit` on release.
@@ -140,6 +142,7 @@ Primitives are named by material: `paper-50…200`, `ink-400…900`, `ember-100/
 | `color-well`, `color-well-deep` | recessed areas, resting controls |
 | `color-veil` | scrim behind overlays and photo captions |
 | `color-ink`, `-ink-soft`, `-ink-quiet`, `-ink-faint` | text, strongest to weakest |
+| `color-ink-deep` | hover of ink fills |
 | `color-ink-inverse` | text on strong fills |
 | `color-line`, `color-line-firm` | hairlines, control outlines |
 | `color-accent`, `-accent-wash`, `-accent-ink` | brand emphasis: fill, tint, text-safe |
@@ -214,6 +217,9 @@ Rules:
 <Text role="title" as="h1" tone="ink">Meet Sheru</Text>
 ```
 All of these are Server Components. Spacing between siblings comes only from layout primitives.
+- Token-valued props (`gap`, `tone`, `round`, `elevation`, `padding`) become CSS custom properties on the element; variants become data attributes.
+- `Text` picks its element from the role (`hero` and `title` are `h1`, `heading` `h2`, `subheading` `h3`, `caption` and `figure` `span`, the rest `p`); `as` overrides it, so heading levels stay a document decision.
+- `className` on these is for placement by the parent only (a grid area, a sticky offset), never for look.
 
 ### 6.2 Actions
 ```tsx
@@ -221,9 +227,19 @@ All of these are Server Components. Spacing between siblings comes only from lay
 <Action emphasis="secondary" intent="critical" pending={saving} onClick={remove}>Remove</Action>
 <IconAction icon="share" label="Share Sheru" emphasis="quiet" />
 ```
-- `pending` shows a spinner and sets `aria-busy`; the label stays for width stability.
-- Press feedback is `scale(var(--motion-scale-press))` on `:active`.
-- The deck's pass and like buttons are `IconAction size="large"` inside `MatchDeck` (pets layer). Their hover colours become component tokens there, not system tokens.
+| Axis | Values | Default |
+|---|---|---|
+| `emphasis` | `primary` (ink fill), `secondary` (well fill), `raised` (card fill with `shadow-float`, for controls floating over content), `quiet` (no fill) | `primary` for `Action`, `quiet` for `IconAction` |
+| `intent` | `neutral`, `critical` | `neutral` |
+| `size` | `regular`, `large` | `regular`. `Action`: `size-control` / `size-control-large` tall. `IconAction`: `size-target-min` / `size-control` square. |
+| `fit` (`Action` only) | `content`, `fill` (the parent's width) | `content` |
+
+- `icon` is a leading icon on `Action`, and the only content of `IconAction`, whose `label` is required.
+- `pending` shows a `Spinner`, sets `aria-busy` and ignores presses. The label stays (hidden) for width stability and the button keeps focus; a pending submit button turns into `type="button"`, so a second press cannot resubmit. A disabled or pending link drops its `href`.
+- Press feedback is `scale(var(--motion-scale-press))` on `:active`, with the `snappy` spring.
+- Both share `Action/Action.module.css`. Each emphasis sets component tokens (`--action-fill`, `--action-fill-hover`, `--action-ink`, `--action-shadow`); a pattern restyles an action by overriding those tokens, never its rules. Variant rules are wrapped in `:where()` (one class of specificity), so a pattern's override such as `.pass button { --action-fill-hover: … }` always wins.
+- Neither needs `"use client"`: they attach no handler of their own.
+- The deck's pass and like buttons are `IconAction emphasis="raised" size="large"`. `MatchDeck` (pets layer) sets their `--action-fill-hover` and its own lift and icon colours.
 
 ### 6.3 Inputs and Field
 ```tsx
@@ -237,7 +253,13 @@ All of these are Server Components. Spacing between siblings comes only from lay
        format={(km) => `${km} km`}
        value={km} onValueChange={preview} onValueCommit={apply} />
 ```
-`Range` is the stretchy slider (today's `RadiusSlider`) with domain units removed. It uses a native `<input type="range">` underneath for keyboard and AT support, with the custom visual on top.
+`Range` is the stretchy slider (formerly `RadiusSlider`) with domain units removed.
+- A native `<input type="range">` underneath carries keyboard, form and assistive-tech support. It takes no pointer events; the drawn track handles the drag and focuses the input.
+- `marks` draws ticks and `labels` writes values under the track (first left-aligned, last right-aligned, the rest centred), both through `format`.
+- Each key press is a change and a commit at once.
+- The search-radius settings (0 to 30 km, ticks and labels) live once in `features/browse/radiusRange.ts`.
+
+`TextInput` and `TextArea` are the native controls with the system look; `Checkbox` and `Switch` are native checkboxes (the switch with `role="switch"`) that carry their own label, hint and error.
 
 ### 6.4 Choices
 All choice compositions share one data contract and one selection behaviour:
@@ -352,6 +374,7 @@ Motion sits in foundations and is independent of component styling. Any layer ma
 | Scale | `press` .97, `enter` .96, `emphasis` 1.04, `bump` 1.18, `pop` .6, `seed` .3, `settle` .98 |
 | Turn, blur | `turn-tilt` -3deg, `blur-soft` 4px |
 | Stagger | `tight` 30ms, `loose` 60ms, `cap` 240ms total; the cap stops long lists from dragging |
+| Loop | `loop-spin` 700ms, `loop-shimmer` 1400ms. Indeterminate indicators (`Spinner`, `Placeholder`) run at a constant rate, so they are linear loops, not springs. Calm mode: the spinner breathes (opacity) instead of turning, the placeholder holds still. |
 
 - Durations time delays and sequencing only; motion takes its length from its spring.
 - `elastic` is the boldest spring, kept for the halo bursts, the deck and emphasis.
@@ -523,6 +546,7 @@ Field data needs collection: Next's `useReportWebVitals` sending to an endpoint,
 
 ### 10.4 Gallery as living specification
 - `/dev/design-system` (dev-only, already 404s in production) is built from colocated `*.showcase.tsx` files.
+- Each showcase renders `system/showcase/Showcase` (purpose, examples through `Showcase.Example`, keyboard, ARIA, tokens). `PrimitiveShowcases` lists them by job; compositions get their own list in step 5. Examples use uncontrolled props (`defaultValue`, `defaultChecked`) so the gallery needs no state of its own.
 - Each component entry shows: purpose, variants, states, composition examples, keyboard map, ARIA notes and tokens used.
 - Motion entries follow §7.7.
 - The gallery is documentation, built as part of each step. It is not a verification step.
@@ -531,25 +555,26 @@ Field data needs collection: Next's `useReportWebVitals` sending to an endpoint,
 
 ## 11. Migration sequence
 
-The sequence is expand → migrate → contract. Each step is one commit.
+Steps 1 to 3 laid foundations; step 4 began the replacement. From step 4 on, **each step replaces one area end to end in one commit**: build the new parts, port every consumer, delete the old files and their gallery section. Nothing old is restyled, extended or kept as an alias in the meantime; an old component is either untouched or gone. The gallery shows only the new system plus, under "Not yet replaced", the old sections still waiting for their step.
 
 **Scope rule for this migration:**
 - No tests, lint, typecheck, screenshots or manual verification are run. No time is spent reading test output.
 - No new verification tooling is added.
 - Existing tests are not updated unless asked; tests that import removed modules are listed in the step's commit message for you to decide on.
 
-**Rollback:** any step is reverted with a single commit revert. Old names stay as aliases until the contract step, so a partly migrated tree still works.
+**Rollback:** any step is reverted with a single commit revert. Because a step deletes only what it fully replaced, the tree works after every step.
 
 | # | Step | Delivers |
 |---|---|---|
 | 1 | Tokens v2 | New `tokens.json` (primitive and semantic tiers, motion tokens), generated css and ts with literal unions, spring→`linear()` compile with fallbacks, old names kept as aliases |
 | 2 | Platform and motion | `platform.ts` detection; motion engine, channels, presets with calm variants; `Presence`, `Stagger`, `Morph`, `Flow`, `Reveal`; every motion a spring; burst and location motion ported to it; `useAnchor` brought forward from step 3, since burst stand-ins must follow their reflowing trigger |
 | 3 | Behaviours | `useRovingFocus`, `useDismiss`, `useFocusScope`, `useTopLayer` (with portal fallback), `useScrollLock`, tab order queries; bursts and the location picker ported onto them. `useControllable` moves to step 4 with the primitives that consume it; the modal trap to step 5 with `Dialog`. |
-| 4 | Primitives | `useControllable`; Text, Stack, Row, Grid, Surface, Action, IconAction, inputs, Range, media, feedback, with showcase entries |
-| 5 | Compositions | Field, choices (burst kit, already on the top layer since step 3), overlays, Toaster, PrintStack, EmptyState, with showcase entries; z-index 190/200 removed |
-| 6 | Pets layer | PetPrint, MatchDeck, CriteriaSentence and DistanceDial moved; domain code removed from the system |
-| 7 | Features | Migrate `/`, then `/pets`, `/pets/[id]`, then auth |
-| 8 | Contract | Delete `design-system/`, drop aliases, finish the gallery, add layer READMEs |
+| 4 | Primitives | `useControllable`; Text, Stack, Row, Grid, Surface, Icon (moved from `design-system/icons`), Action, IconAction, TextInput, TextArea, Checkbox, Switch, Range, Avatar, Photo, Badge, Spinner, Placeholder, with showcase entries in the gallery. Button, IconButton, RoundAction, RadiusSlider, Skeleton, Spinner, Avatar, AvatarStack, Pill, Checkbox and Switch are replaced and deleted; their consumers are ported. `TextField` and `TextArea` (old) now render the new inputs inside the old `Field` until step 5. Tokens added: `color-ink-deep`, `motion-loop-*`. |
+| 5 | Fields and choices | `Field` (label, hint, error, counter) over TextInput, TextArea and `Dropdown` (native select); `Segments`, `ChipSet`, `TileSet`; the burst kit (`BurstLayer`, `useBurst`) with `SentenceChoice` and `FacetChoice`. Deletes Field, TextField, TextArea (old), Select, InlineSelect, Chips, Choice, SegmentedControl, RadioTiles, useRovingGroup, WordBurst, PhotoBurst, PopoverPill, SentenceFilter, `patterns/useBurst`, and the gallery Forms section. Consumers: auth forms, ConfirmDialog, FilterBar, FilterPanel, SortSelect, home sentence. |
+| 6 | Overlays and feedback | `Dialog` (modal `showModal`, focus trap), `ConfirmDialog`, `Sheet`, `Lightbox`, `Toaster`, `EmptyState`, `StatusPage`; z-index 190/200 removed. Deletes useModalDialog, Dialog.module.css, the old Sheet, Gallery/Lightbox, toast, EmptyState, StatusPage, and the gallery Feedback section. |
+| 7 | Pets layer | `ui/pets`: `PetPrint` (PetTile), `PrintStack` (Gallery), `MatchDeck` with its card, actions and empty state, `MatchCount`, `CriteriaSentence`, `DistanceDial`, `FitMeter` (Meter); deck gestures through the motion engine. Deletes `patterns/MatchDeck`, PetTile, MatchCount, Meter. |
+| 8 | Page chrome and features | `features/layout`: `AppShell`, `TopNav`, `TabBar`, `PageGrid`, `StickyPanel`, `MobileActionBar`, `Breadcrumbs`, `ScrollBar`; pages composed from Text, Stack, Row and Grid instead of `type-*` classes and ad-hoc margins; splash choreography on motion presets. Deletes `design-system/layout` and the gallery Layout section. |
+| 9 | Contract | Delete what is left of `design-system/` (gallery moves to `system/showcase`), drop legacy token aliases and `type-*` classes, add layer READMEs, list the tests that import removed paths. |
 
 ---
 

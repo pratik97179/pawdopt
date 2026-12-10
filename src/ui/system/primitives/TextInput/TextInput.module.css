@@ -1,0 +1,35 @@
+/* Shared by TextInput and TextArea. */
+.control {
+  --control-line: var(--color-line-firm);
+
+  width: 100%;
+  min-height: var(--size-control);
+  padding: 0 var(--space-4);
+  border: var(--border-hairline) solid var(--control-line);
+  border-radius: var(--round-control);
+  background: var(--color-card);
+  color: var(--color-ink);
+  font: inherit;
+  font-size: max(1rem, var(--text-body-size));
+  transition: border-color var(--motion-spring-snappy-duration) var(--motion-spring-snappy);
+}
+
+.control::placeholder {
+  color: var(--color-ink-quiet);
+}
+
+.control[aria-invalid="true"] {
+  --control-line: var(--color-critical);
+}
+
+.control:disabled {
+  background: var(--color-well);
+  color: var(--color-ink-soft);
+  cursor: not-allowed;
+}
+
+textarea.control {
+  min-height: calc(var(--size-control) * 2.5);
+  padding: var(--space-3) var(--space-4);
+  resize: vertical;
+}

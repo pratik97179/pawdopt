@@ -1,0 +1,124 @@
+/* Shared by Action and IconAction: one look per emphasis, one press. */
+.action {
+  --action-fill: transparent;
+  --action-fill-hover: var(--color-well);
+  --action-ink: var(--color-ink);
+  --action-shadow: none;
+  --action-height: var(--size-control);
+  --action-inset: var(--space-5);
+  --action-disabled-opacity: 0.5;
+
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-near);
+  min-height: var(--action-height);
+  padding: 0 var(--action-inset);
+  border: 0;
+  border-radius: var(--round-pill);
+  background-color: var(--action-fill);
+  box-shadow: var(--action-shadow);
+  color: var(--action-ink);
+  font: inherit;
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform var(--motion-spring-snappy-duration) var(--motion-spring-snappy),
+    background-color var(--motion-spring-snappy-duration) var(--motion-spring-snappy);
+}
+
+.action:where([data-size="large"]) {
+  --action-height: var(--size-control-large);
+  --action-inset: var(--space-7);
+  font-size: var(--text-body-size);
+}
+
+.action:where([data-fit="fill"]) {
+  display: flex;
+  width: 100%;
+}
+
+.action:where([data-shape="icon"]) {
+  --action-height: var(--size-target-min);
+  width: var(--action-height);
+  padding: 0;
+}
+
+.action:where([data-shape="icon"][data-size="large"]) {
+  --action-height: var(--size-control);
+}
+
+.action:where([data-emphasis="primary"]) {
+  --action-fill: var(--color-ink);
+  --action-fill-hover: var(--color-ink-deep);
+  --action-ink: var(--color-ink-inverse);
+}
+
+.action:where([data-emphasis="secondary"]) {
+  --action-fill: var(--color-well);
+  --action-fill-hover: var(--color-well-deep);
+}
+
+.action:where([data-emphasis="raised"]) {
+  --action-fill: var(--color-card);
+  --action-fill-hover: var(--color-well);
+  --action-shadow: var(--shadow-float);
+}
+
+.action:where([data-intent="critical"]) {
+  --action-ink: var(--color-critical);
+  --action-fill-hover: var(--color-critical-wash);
+}
+
+.action:where([data-intent="critical"][data-emphasis="primary"]) {
+  --action-fill: var(--color-critical);
+  --action-fill-hover: color-mix(in oklab, var(--color-critical), var(--color-ink-deep) 14%);
+  --action-ink: var(--color-ink-inverse);
+}
+
+.action:where([data-intent="critical"][data-emphasis="secondary"]) {
+  --action-fill: var(--color-critical-wash);
+  --action-fill-hover: color-mix(in oklab, var(--color-critical-wash), var(--color-critical) 12%);
+}
+
+.action:active:not(:disabled, [aria-disabled="true"], [aria-busy="true"]) {
+  transform: scale(var(--motion-scale-press));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .action:hover:not(:disabled, [aria-disabled="true"], [aria-busy="true"]) {
+    background-color: var(--action-fill-hover);
+  }
+}
+
+.action:disabled,
+.action[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: var(--action-disabled-opacity);
+}
+
+.action[aria-busy="true"] {
+  cursor: progress;
+}
+
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-near);
+}
+
+.action[aria-busy="true"] .label {
+  visibility: hidden;
+}
+
+.busy {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}

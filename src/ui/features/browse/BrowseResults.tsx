@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { BrowseSort } from "@/domain/pet/browseSort";
 import { EmptyState } from "@/ui/design-system/patterns/EmptyState";
 import { PetTile } from "@/ui/design-system/patterns/PetTile";
-import { Button } from "@/ui/design-system/primitives/Button";
+import { Action } from "@/ui/system/primitives/Action/Action";
 import styles from "./BrowseResults.module.css";
 import type { BrowsePageData, LoadMorePets } from "./browsePageData";
 import { SortSelect } from "./SortSelect";
@@ -100,9 +100,9 @@ export function BrowseResults({
         </p>
       )}
       {cursor && (
-        <Button variant="secondary" loading={loading} onClick={showMore}>
+        <Action emphasis="secondary" pending={loading} onClick={showMore}>
           Show more
-        </Button>
+        </Action>
       )}
     </div>
   );

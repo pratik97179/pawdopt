@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Icon } from "../icons/Icon";
+import { Icon } from "@/ui/system/primitives/Icon/Icon";
 import styles from "./Breadcrumbs.module.css";
 
 export type Crumb = Readonly<{ label: string; href?: string }>;

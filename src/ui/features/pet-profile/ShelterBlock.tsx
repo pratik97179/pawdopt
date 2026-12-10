@@ -1,9 +1,8 @@
 import Link from "next/link";
 import type { PetShelter } from "@/application/ports/PetRepository";
-import { Icon } from "@/ui/design-system/icons/Icon";
-import { Avatar } from "@/ui/design-system/primitives/Avatar";
-import { Button } from "@/ui/design-system/primitives/Button";
-import { Pill } from "@/ui/design-system/primitives/Pill";
+import { Avatar } from "@/ui/system/primitives/Avatar/Avatar";
+import { Action } from "@/ui/system/primitives/Action/Action";
+import { Badge } from "@/ui/system/primitives/Badge/Badge";
 import { replyLabel } from "./profileCopy";
 import styles from "./ShelterBlock.module.css";
 
@@ -18,7 +17,7 @@ export function ShelterBlock({ shelter }: Readonly<{ shelter: PetShelter }>) {
         <Avatar
           name={shelter.name}
           src={shelter.logoPath ?? undefined}
-          size={64}
+          size="large"
         />
         <div>
           <Link href={`/shelters/${shelter.slug}`} className="type-headline">
@@ -27,9 +26,9 @@ export function ShelterBlock({ shelter }: Readonly<{ shelter: PetShelter }>) {
           <p className={styles.where}>
             {shelter.locality}, Bengaluru
             {shelter.verified && (
-              <Pill variant="positive" icon="shield-check">
+              <Badge tone="positive" icon="shield-check">
                 Verified
-              </Pill>
+              </Badge>
             )}
           </p>
         </div>
@@ -44,10 +43,9 @@ export function ShelterBlock({ shelter }: Readonly<{ shelter: PetShelter }>) {
           <dd>{shelter.adoptions}</dd>
         </div>
       </dl>
-      <Button variant="secondary" disabled>
-        <Icon name="message" size={16} />
+      <Action emphasis="secondary" icon="message" disabled>
         Message the shelter
-      </Button>
+      </Action>
       <p className={styles.hint}>Apply first to message</p>
     </section>
   );

@@ -9,13 +9,14 @@ import {
 } from "react";
 import { haversineKm } from "@/domain/geo/haversine";
 import { CITY, type Place } from "@/domain/matching/criteria";
-import { Icon } from "@/ui/design-system/icons/Icon";
+import { Icon } from "@/ui/system/primitives/Icon/Icon";
 import { shortDistance } from "@/ui/design-system/patterns/MatchDeck/deckCard.utils";
 import type { PlaceResult } from "./mapbox";
 import { Morph } from "@/ui/system/foundations/motion/Morph";
 import { presets } from "@/ui/system/foundations/motion/presets";
 import { useMotionScope } from "@/ui/system/foundations/motion/scope";
-import { RadiusSlider } from "@/ui/design-system/primitives/RadiusSlider/RadiusSlider";
+import { Range } from "@/ui/system/primitives/Range/Range";
+import { radiusRange } from "@/ui/features/browse/radiusRange";
 import { usePlaceSearch } from "./usePlaceSearch";
 import styles from "./LocationPicker.module.css";
 
@@ -204,10 +205,11 @@ export function LocationCard({
             <div className={styles.inner}>
               <Explainer place={place} km={km} />
               {place ? (
-                <RadiusSlider
+                <Range
+                  {...radiusRange}
                   value={km}
-                  onInput={setDragKm}
-                  onCommit={(next) => {
+                  onValueChange={setDragKm}
+                  onValueCommit={(next) => {
                     setDragKm(null);
                     if (next !== radiusKm) onRadius(next);
                   }}

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { PageGrid } from "@/ui/design-system/layout/PageGrid";
-import { Button } from "@/ui/design-system/primitives/Button";
+import { Action } from "@/ui/system/primitives/Action/Action";
 import { signOutAction } from "../../signOutAction";
 
 export const metadata: Metadata = { title: "Settings" };
@@ -11,9 +11,9 @@ export default function SettingsPage() {
     <PageGrid>
       <h1 className="type-title-1">Settings</h1>
       <form action={signOutAction}>
-        <Button type="submit" variant="secondary">
+        <Action type="submit" emphasis="secondary">
           Sign out
-        </Button>
+        </Action>
       </form>
     </PageGrid>
   );

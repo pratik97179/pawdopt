@@ -1,0 +1,50 @@
+.entry {
+  padding: var(--space-block);
+  border-radius: var(--round-card);
+  background: var(--color-card);
+  box-shadow: var(--shadow-rest);
+  scroll-margin-top: var(--space-zone);
+}
+
+.examples {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-cluster);
+}
+
+.contract {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-near) var(--space-cluster);
+  margin: 0;
+  padding-top: var(--space-cluster);
+  border-top: var(--border-hairline) solid var(--color-line);
+  color: var(--color-ink-soft);
+  font-size: var(--text-caption-size);
+  line-height: var(--text-caption-line);
+}
+
+.contract dt {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.contract dd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-hug) var(--space-near);
+  margin: 0;
+}
+
+.contract code,
+.contract kbd {
+  padding: 0 var(--space-hug);
+  border-radius: var(--space-hug);
+  background: var(--color-well);
+  font-size: inherit;
+}
+
+.examples > :only-child {
+  flex: 1 1 100%;
+}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { Icon } from "@/ui/design-system/icons/Icon";
+import { Icon } from "@/ui/system/primitives/Icon/Icon";
 import { PetTile, type PetTileData } from "@/ui/design-system/patterns/PetTile";
 import styles from "./NearbyShelf.module.css";
 

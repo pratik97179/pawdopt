@@ -1,4 +1,4 @@
-import { Button } from "../primitives/Button";
+import { Action } from "@/ui/system/primitives/Action/Action";
 import styles from "./EmptyState.module.css";
 
 type Action = Readonly<
@@ -32,13 +32,13 @@ export function EmptyState({
       <p className="type-title-3">{message}</p>
       {action &&
         (action.href !== undefined ? (
-          <Button href={action.href} variant="secondary">
+          <Action href={action.href} emphasis="secondary">
             {action.label}
-          </Button>
+          </Action>
         ) : (
-          <Button onClick={action.onClick} variant="secondary">
+          <Action onClick={action.onClick} emphasis="secondary">
             {action.label}
-          </Button>
+          </Action>
         ))}
     </div>
   );

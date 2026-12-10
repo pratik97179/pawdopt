@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { NavAccount } from "@/ui/design-system/layout/navAccount";
-import { Avatar } from "@/ui/design-system/primitives/Avatar";
+import { Avatar } from "@/ui/system/primitives/Avatar/Avatar";
 import styles from "./AccountMenu.module.css";
 
 /**
@@ -71,7 +71,7 @@ export function AccountMenu({ account }: Readonly<{ account: NavAccount }>) {
           }
         }}
       >
-        <Avatar name={account.name} size={40} decorative />
+        <Avatar name={account.name} aria-hidden />
       </button>
       {open && (
         <div

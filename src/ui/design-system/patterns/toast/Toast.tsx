@@ -1,5 +1,4 @@
-import { Icon } from "../../icons/Icon";
-import { IconButton } from "../../primitives/IconButton";
+import { IconAction } from "@/ui/system/primitives/IconAction/IconAction";
 import type { ToastAction } from "./ToastProvider";
 import styles from "./Toast.module.css";
 
@@ -28,9 +27,7 @@ export function Toast({
           {action.label}
         </button>
       )}
-      <IconButton aria-label="Dismiss" onClick={onDismiss}>
-        <Icon name="x" size={16} />
-      </IconButton>
+      <IconAction icon="x" label="Dismiss" onClick={onDismiss} />
     </div>
   );
 }

@@ -1,6 +1,5 @@
-import { Icon } from "../../icons/Icon";
-import { Button } from "../../primitives/Button";
-import { RoundAction } from "../../primitives/RoundAction";
+import { Action } from "@/ui/system/primitives/Action/Action";
+import { IconAction } from "@/ui/system/primitives/IconAction/IconAction";
 import styles from "./MatchDeck.module.css";
 
 /**
@@ -19,19 +18,27 @@ export function DeckActions({
   return (
     <div className={styles.actions}>
       <span className={`${styles.tip} ${styles.pass}`} data-tip="Not for me">
-        <RoundAction aria-label="Not for me" onClick={onPass}>
-          <Icon name="x" />
-        </RoundAction>
+        <IconAction
+          icon="x"
+          label="Not for me"
+          emphasis="raised"
+          size="large"
+          onClick={onPass}
+        />
       </span>
       <span
         className={`${styles.tip} ${styles.like}`}
         data-tip="Shortlist is coming soon"
       >
-        <RoundAction aria-label="Save to shortlist" disabled>
-          <Icon name="heart" />
-        </RoundAction>
+        <IconAction
+          icon="heart"
+          label="Save to shortlist"
+          emphasis="raised"
+          size="large"
+          disabled
+        />
       </span>
-      <Button href={meet.href}>Meet {meet.name}</Button>
+      <Action href={meet.href}>Meet {meet.name}</Action>
     </div>
   );
 }

@@ -2,9 +2,7 @@
 
 import { useState } from "react";
 import { Meter } from "../primitives/Meter";
-import { Skeleton } from "../primitives/Skeleton";
-import { Spinner } from "../primitives/Spinner";
-import { Button } from "../primitives/Button";
+import { Action } from "@/ui/system/primitives/Action/Action";
 import { ConfirmDialog } from "../patterns/ConfirmDialog";
 import { EmptyState } from "../patterns/EmptyState";
 import { Sheet } from "../patterns/Sheet";
@@ -12,7 +10,7 @@ import { useToast } from "../patterns/toast/ToastProvider";
 import styles from "./gallery.module.css";
 import { Section } from "./Section";
 
-/** Meter, Spinner, Skeleton, Toast, ConfirmDialog, Sheet and EmptyState with live demos. */
+/** Meter, Toast, ConfirmDialog, Sheet and EmptyState with live demos. */
 export function FeedbackSection() {
   const toast = useToast();
   const [confirm, setConfirm] = useState<"simple" | "typed" | null>(null);
@@ -29,25 +27,16 @@ export function FeedbackSection() {
         </div>
       </div>
       <div className={styles.matrix}>
-        <span className={styles.value}>Spinner and Skeleton</span>
-        <div className={styles.row}>
-          <Spinner label="Loading pets" />
-          <Skeleton width="8rem" height="1rem" />
-          <Skeleton width="3rem" height="3rem" round />
-          <Skeleton width="12rem" height="6rem" />
-        </div>
-      </div>
-      <div className={styles.matrix}>
         <span className={styles.value}>Toast</span>
         <div className={styles.row}>
-          <Button
-            variant="secondary"
+          <Action
+            emphasis="secondary"
             onClick={() => toast.show("Saved to your shortlist")}
           >
             Show toast
-          </Button>
-          <Button
-            variant="secondary"
+          </Action>
+          <Action
+            emphasis="secondary"
             onClick={() =>
               toast.show("Removed from your shortlist", {
                 action: { label: "Undo", onAction: () => {} },
@@ -55,21 +44,21 @@ export function FeedbackSection() {
             }
           >
             Show toast with undo
-          </Button>
+          </Action>
         </div>
       </div>
       <div className={styles.matrix}>
         <span className={styles.value}>ConfirmDialog and Sheet</span>
         <div className={styles.row}>
-          <Button variant="secondary" onClick={() => setConfirm("simple")}>
+          <Action emphasis="secondary" onClick={() => setConfirm("simple")}>
             Open confirm dialog
-          </Button>
-          <Button variant="secondary" onClick={() => setConfirm("typed")}>
+          </Action>
+          <Action emphasis="secondary" onClick={() => setConfirm("typed")}>
             Open type-to-confirm dialog
-          </Button>
-          <Button variant="secondary" onClick={() => setSheet(true)}>
+          </Action>
+          <Action emphasis="secondary" onClick={() => setSheet(true)}>
             Open sheet
-          </Button>
+          </Action>
         </div>
       </div>
       <div className={styles.matrix}>

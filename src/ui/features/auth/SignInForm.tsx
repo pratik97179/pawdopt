@@ -2,8 +2,8 @@
 
 import { signIn } from "next-auth/react";
 import { useActionState, useEffect, useState } from "react";
-import { GoogleMark } from "@/ui/design-system/icons/GoogleMark";
-import { Button } from "@/ui/design-system/primitives/Button";
+import { GoogleMark } from "@/ui/system/primitives/Icon/GoogleMark";
+import { Action } from "@/ui/system/primitives/Action/Action";
 import { TextField } from "@/ui/design-system/primitives/TextField";
 import { useToast } from "@/ui/design-system/patterns/toast/ToastProvider";
 import styles from "./SignInForm.module.css";
@@ -47,9 +47,9 @@ export function SignInForm({ next, linkExpired, action }: Props) {
           We sent a sign-in link to <strong>{state.email}</strong>. It works for
           24 hours.
         </p>
-        <Button variant="ghost" onClick={() => setDismissed(true)}>
+        <Action emphasis="quiet" onClick={() => setDismissed(true)}>
           Use a different email
-        </Button>
+        </Action>
       </section>
     );
   }
@@ -64,17 +64,16 @@ export function SignInForm({ next, linkExpired, action }: Props) {
           That link has expired. Send a new one.
         </p>
       )}
-      <Button
-        variant="primary"
-        size="lg"
-        block
+      <Action
+        size="large"
+        fit="fill"
         onClick={() => signIn("google", { redirectTo: next })}
       >
         <span className={styles.google}>
           <GoogleMark size={20} />
           Continue with Google
         </span>
-      </Button>
+      </Action>
       <p className={styles.divider}>or</p>
       <form
         action={(formData) => {
@@ -94,9 +93,9 @@ export function SignInForm({ next, linkExpired, action }: Props) {
           placeholder="name@example.com"
           error={state.status === "invalid" ? state.message : undefined}
         />
-        <Button variant="secondary" type="submit" loading={pending} block>
+        <Action emphasis="secondary" type="submit" pending={pending} fit="fill">
           Email me a sign-in link
-        </Button>
+        </Action>
       </form>
     </section>
   );

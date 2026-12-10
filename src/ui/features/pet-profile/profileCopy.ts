@@ -1,5 +1,5 @@
 import type { PetProfile } from "@/application/ports/PetRepository";
-import type { IconName } from "@/ui/design-system/icons/names";
+import type { IconName } from "@/ui/system/primitives/Icon/names";
 import {
   ageLabel,
   WAITING_PILL_DAYS,

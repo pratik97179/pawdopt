@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import type { BrowseQuery } from "@/application/dto/browsePets";
 import { ChipGroup, ChipToggle } from "@/ui/design-system/primitives/Chips";
-import { Switch } from "@/ui/design-system/primitives/Switch";
+import { Switch } from "@/ui/system/primitives/Switch/Switch";
 import {
   AGES,
   ANY,
@@ -107,7 +107,7 @@ export function FilterPanel({ query, count, onChange, onClear }: Props) {
         <Switch
           label="Include reserved"
           checked={query.reserved === true}
-          onChange={(e) => flag("reserved")(e.target.checked)}
+          onCheckedChange={flag("reserved")}
         />
         {count > 0 && (
           <button type="button" className={styles.clear} onClick={onClear}>

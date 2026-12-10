@@ -1,4 +1,4 @@
-import type { IconName } from "../icons/names";
+import type { IconName } from "@/ui/system/primitives/Icon/names";
 
 export type NavItem = Readonly<{ label: string; href: string; icon: IconName }>;
 

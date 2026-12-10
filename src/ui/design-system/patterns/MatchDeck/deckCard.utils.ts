@@ -1,5 +1,5 @@
 import { REASON_COPY } from "@/domain/matching/reasons";
-import type { IconName } from "../../icons/names";
+import type { IconName } from "@/ui/system/primitives/Icon/names";
 
 export type DeckCardData = Readonly<{
   id: string;

@@ -79,12 +79,6 @@
   opacity: 0.7;
 }
 
-textarea.control {
-  min-height: 7.5rem;
-  padding: var(--space-3) var(--space-4);
-  resize: vertical;
-}
-
 .selectWrap {
   position: relative;
 }

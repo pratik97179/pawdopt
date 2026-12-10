@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Icon } from "../icons/Icon";
-import type { IconName } from "../icons/names";
+import { Icon } from "@/ui/system/primitives/Icon/Icon";
+import type { IconName } from "@/ui/system/primitives/Icon/names";
 import styles from "./Choice.module.css";
 import { useRovingGroup } from "./useRovingGroup";
 

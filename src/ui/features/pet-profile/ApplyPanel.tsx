@@ -1,8 +1,8 @@
 import type { PetProfile } from "@/application/ports/PetRepository";
-import { Icon } from "@/ui/design-system/icons/Icon";
+import { Icon } from "@/ui/system/primitives/Icon/Icon";
 import { MobileActionBar } from "@/ui/design-system/layout/MobileActionBar";
 import { StickyPanel } from "@/ui/design-system/layout/StickyPanel";
-import { Button } from "@/ui/design-system/primitives/Button";
+import { Action } from "@/ui/system/primitives/Action/Action";
 import { feeLabel, replyLabel } from "./profileCopy";
 import styles from "./ApplyPanel.module.css";
 
@@ -16,14 +16,14 @@ function closedNote(pet: PetProfile): string | null {
 
 function ApplyButton({ pet }: Readonly<{ pet: PetProfile }>) {
   return (
-    <Button
+    <Action
       href={`/pets/${pet.id}/apply`}
-      size="lg"
-      block
+      size="large"
+      fit="fill"
       disabled={closedNote(pet) !== null}
     >
       Apply to adopt
-    </Button>
+    </Action>
   );
 }
 

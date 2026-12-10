@@ -4,7 +4,7 @@ import { PageGrid, type GridLayout } from "../layout/PageGrid";
 import { StickyPanel } from "../layout/StickyPanel";
 import { TabBar } from "../layout/TabBar";
 import { TopNav } from "../layout/TopNav";
-import { Button } from "../primitives/Button";
+import { Action } from "@/ui/system/primitives/Action/Action";
 import styles from "./gallery.module.css";
 import { Section } from "./Section";
 
@@ -36,7 +36,7 @@ export function LayoutSection() {
         <span className={styles.value}>StickyPanel</span>
         <StickyPanel label="Apply">
           <p className="type-headline">Adoption fee</p>
-          <Button block>Apply to adopt</Button>
+          <Action fit="fill">Apply to adopt</Action>
         </StickyPanel>
       </div>
       <div className={styles.matrix}>
@@ -44,7 +44,7 @@ export function LayoutSection() {
         <div className={styles.preview}>
           <MobileActionBar label="Apply">
             <span className="type-headline">Fee 2,500</span>
-            <Button>Apply to adopt</Button>
+            <Action>Apply to adopt</Action>
           </MobileActionBar>
         </div>
       </div>

@@ -1,8 +1,7 @@
 "use client";
 
 import { useId, useRef, type PointerEvent, type ReactNode } from "react";
-import { Icon } from "../icons/Icon";
-import { IconButton } from "../primitives/IconButton";
+import { IconAction } from "@/ui/system/primitives/IconAction/IconAction";
 import styles from "./Sheet.module.css";
 import { useModalDialog } from "./useModalDialog";
 
@@ -69,9 +68,7 @@ export function Sheet({ open, title, onClose, children }: Props) {
           <h2 id={titleId} className="type-title-3">
             {title}
           </h2>
-          <IconButton aria-label="Close" onClick={onClose}>
-            <Icon name="x" size={20} />
-          </IconButton>
+          <IconAction icon="x" label="Close" onClick={onClose} />
         </header>
         <div className={styles.body}>{children}</div>
       </div>

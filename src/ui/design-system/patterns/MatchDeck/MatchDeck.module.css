@@ -335,6 +335,7 @@
 
 .pass button,
 .like button {
+  --action-fill-hover: var(--color-card);
   transition:
     transform var(--motion-base) var(--ease-spring),
     box-shadow var(--motion-base) var(--ease-out),
@@ -357,7 +358,6 @@
 @media (hover: hover) {
   .pass button:hover,
   .like button:hover {
-    background: var(--color-bg-raised);
     box-shadow: var(--shadow-pop);
     transform: translateY(-0.1875rem);
   }

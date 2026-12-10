@@ -1,8 +1,7 @@
 "use client";
 
-import { Icon } from "@/ui/design-system/icons/Icon";
 import { useToast } from "@/ui/design-system/patterns/toast/ToastProvider";
-import { Button } from "@/ui/design-system/primitives/Button";
+import { Action } from "@/ui/system/primitives/Action/Action";
 
 /** Opens the system share sheet, or copies the page address where there is none. */
 export function ShareButton({ title }: Readonly<{ title: string }>) {
@@ -25,9 +24,8 @@ export function ShareButton({ title }: Readonly<{ title: string }>) {
   }
 
   return (
-    <Button variant="ghost" onClick={share}>
-      <Icon name="share" size={16} />
+    <Action emphasis="quiet" icon="share" onClick={share}>
       Share
-    </Button>
+    </Action>
   );
 }

@@ -31,12 +31,6 @@
   right: var(--space-4);
 }
 
-.close button,
-.controls button {
-  background: var(--color-bg-raised);
-  color: var(--color-text-primary);
-}
-
 .controls {
   display: flex;
   align-items: center;

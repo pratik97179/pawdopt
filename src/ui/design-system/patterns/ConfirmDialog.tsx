@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { Button } from "../primitives/Button";
+import { Action } from "@/ui/system/primitives/Action/Action";
 import { TextField } from "../primitives/TextField";
 import styles from "./Dialog.module.css";
 import { useModalDialog } from "./useModalDialog";
@@ -65,16 +65,16 @@ export function ConfirmDialog({
         />
       )}
       <div className={styles.actions}>
-        <Button variant="secondary" onClick={reset(onCancel)}>
+        <Action emphasis="secondary" onClick={reset(onCancel)}>
           {cancelLabel}
-        </Button>
-        <Button
-          variant={destructive ? "danger" : "primary"}
+        </Action>
+        <Action
+          intent={destructive ? "critical" : "neutral"}
           disabled={blocked}
           onClick={reset(onConfirm)}
         >
           {confirmLabel}
-        </Button>
+        </Action>
       </div>
     </dialog>
   );

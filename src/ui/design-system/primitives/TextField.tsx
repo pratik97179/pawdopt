@@ -1,24 +1,14 @@
-import type { InputHTMLAttributes } from "react";
+import type { ComponentProps } from "react";
+import { TextInput } from "@/ui/system/primitives/TextInput/TextInput";
 import { Field, type FieldProps } from "./Field";
-import styles from "./Field.module.css";
 
-type Props = FieldProps &
-  Omit<InputHTMLAttributes<HTMLInputElement>, "id" | "className" | "size"> &
-  Readonly<{ state?: "focus" }>;
+type Props = FieldProps & Omit<ComponentProps<typeof TextInput>, "id">;
 
 /** Single-line input with a visible label, optional hint and error. */
-export function TextField({ label, hint, error, id, state, ...input }: Props) {
+export function TextField({ label, hint, error, id, ...input }: Props) {
   return (
     <Field label={label} hint={hint} error={error} id={id}>
-      {(aria) => (
-        <input
-          type="text"
-          {...input}
-          {...aria}
-          data-state={state}
-          className={styles.control}
-        />
-      )}
+      {(aria) => <TextInput {...input} {...aria} />}
     </Field>
   );
 }

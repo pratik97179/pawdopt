@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Sheet } from "@/ui/design-system/patterns/Sheet";
-import { Button } from "@/ui/design-system/primitives/Button";
+import { Action } from "@/ui/system/primitives/Action/Action";
 import { FilterPanel } from "./FilterPanel";
 import styles from "./FilterSheet.module.css";
 import { useFilterParams } from "./useFilterParams";
@@ -18,14 +18,14 @@ export function FilterSheet({ total }: Readonly<{ total: number }>) {
 
   return (
     <div className={styles.bar}>
-      <Button variant="secondary" onClick={() => setOpen(true)}>
+      <Action emphasis="secondary" onClick={() => setOpen(true)}>
         Filters
         {count > 0 && (
           <span className={styles.count} aria-label={`${count} active`}>
             {count}
           </span>
         )}
-      </Button>
+      </Action>
       <Sheet open={open} title="Filters" onClose={() => setOpen(false)}>
         <div className={styles.body}>
           <FilterPanel
@@ -34,9 +34,9 @@ export function FilterSheet({ total }: Readonly<{ total: number }>) {
             onChange={setFilter}
             onClear={clear}
           />
-          <Button block loading={pending} onClick={() => setOpen(false)}>
+          <Action fit="fill" pending={pending} onClick={() => setOpen(false)}>
             {`Show ${total} ${total === 1 ? "pet" : "pets"}`}
-          </Button>
+          </Action>
         </div>
       </Sheet>
     </div>

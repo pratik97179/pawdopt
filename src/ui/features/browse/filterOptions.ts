@@ -1,4 +1,4 @@
-import type { IconName } from "@/ui/design-system/icons/names";
+import type { IconName } from "@/ui/system/primitives/Icon/names";
 import type { ChipOption } from "@/ui/design-system/primitives/Chips";
 
 /** Value of the option that clears a filter. */

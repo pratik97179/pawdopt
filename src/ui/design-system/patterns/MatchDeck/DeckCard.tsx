@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, type HTMLAttributes, type Ref, type RefObject } from "react";
 import Image from "next/image";
 import { photoVariantPath } from "@/domain/pet/PhotoVariants";
-import { Icon } from "../../icons/Icon";
+import { Icon } from "@/ui/system/primitives/Icon/Icon";
 import {
   MAX_FIT_REASONS,
   WAITING_PILL_DAYS,

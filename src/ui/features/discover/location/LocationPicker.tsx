@@ -3,7 +3,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { Place } from "@/domain/matching/criteria";
-import { Icon } from "@/ui/design-system/icons/Icon";
+import { Icon } from "@/ui/system/primitives/Icon/Icon";
 import { useDismiss } from "@/ui/system/foundations/behaviours/useDismiss";
 import { useFocusScope } from "@/ui/system/foundations/behaviours/useFocusScope";
 import { useScrollLock } from "@/ui/system/foundations/behaviours/useScrollLock";

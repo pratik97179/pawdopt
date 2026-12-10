@@ -1,0 +1,14 @@
+.surface {
+  min-width: 0;
+  margin: 0;
+  padding: var(--surface-padding, 0);
+  border: 0;
+  border-radius: var(--surface-round, 0);
+  background: var(--surface-fill);
+  box-shadow: var(--surface-shadow, none);
+  list-style: none;
+}
+
+.surface[data-tone="veil"] {
+  color: var(--color-ink-inverse);
+}

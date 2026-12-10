@@ -1,5 +1,5 @@
 import type { PetProfile } from "@/application/ports/PetRepository";
-import { Pill } from "@/ui/design-system/primitives/Pill";
+import { Badge } from "@/ui/system/primitives/Badge/Badge";
 import { headerPills } from "./profileCopy";
 import { ShareButton } from "./ShareButton";
 import styles from "./PetHeader.module.css";
@@ -13,7 +13,7 @@ export function PetHeader({ pet }: Readonly<{ pet: PetProfile }>) {
         <ul className={styles.pills}>
           {headerPills(pet).map(({ text, warm }) => (
             <li key={text}>
-              <Pill variant={warm ? "warm" : "neutral"}>{text}</Pill>
+              <Badge tone={warm ? "accent" : "neutral"}>{text}</Badge>
             </li>
           ))}
         </ul>

@@ -2,8 +2,8 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import { Icon } from "../../icons/Icon";
-import { Button } from "../../primitives/Button";
+import { Icon } from "@/ui/system/primitives/Icon/Icon";
+import { Action } from "@/ui/system/primitives/Action/Action";
 import { Lightbox } from "./Lightbox";
 import styles from "./Gallery.module.css";
 
@@ -66,10 +66,9 @@ export function Gallery({
             {seen + 1} / {photos.length}
           </span>
           <span className={styles.all}>
-            <Button variant="secondary" onClick={() => setOpenAt(0)}>
-              <Icon name="grid" size={16} />
+            <Action emphasis="secondary" icon="grid" onClick={() => setOpenAt(0)}>
               Show all photos
-            </Button>
+            </Action>
           </span>
         </>
       )}

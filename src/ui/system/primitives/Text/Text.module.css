@@ -1,0 +1,88 @@
+.text {
+  margin: 0;
+  color: var(--text-tone, inherit);
+  font-family: var(--role-family);
+  font-size: var(--role-size);
+  line-height: var(--role-line);
+  font-weight: var(--role-weight);
+  letter-spacing: var(--role-tracking);
+  font-variant-numeric: var(--role-numeric, normal);
+  text-wrap: pretty;
+}
+
+.text:is(h1, h2, h3, h4) {
+  text-wrap: balance;
+}
+
+.text[data-role="hero"] {
+  --role-family: var(--text-hero-family);
+  --role-size: var(--text-hero-size);
+  --role-line: var(--text-hero-line);
+  --role-weight: var(--text-hero-weight);
+  --role-tracking: var(--text-hero-tracking);
+}
+
+.text[data-role="sentence"] {
+  --role-family: var(--text-sentence-family);
+  --role-size: var(--text-sentence-size);
+  --role-line: var(--text-sentence-line);
+  --role-weight: var(--text-sentence-weight);
+  --role-tracking: var(--text-sentence-tracking);
+}
+
+.text[data-role="title"] {
+  --role-family: var(--text-title-family);
+  --role-size: var(--text-title-size);
+  --role-line: var(--text-title-line);
+  --role-weight: var(--text-title-weight);
+  --role-tracking: var(--text-title-tracking);
+}
+
+.text[data-role="heading"] {
+  --role-family: var(--text-heading-family);
+  --role-size: var(--text-heading-size);
+  --role-line: var(--text-heading-line);
+  --role-weight: var(--text-heading-weight);
+  --role-tracking: var(--text-heading-tracking);
+}
+
+.text[data-role="subheading"] {
+  --role-family: var(--text-subheading-family);
+  --role-size: var(--text-subheading-size);
+  --role-line: var(--text-subheading-line);
+  --role-weight: var(--text-subheading-weight);
+  --role-tracking: var(--text-subheading-tracking);
+}
+
+.text[data-role="body"] {
+  --role-family: var(--text-body-family);
+  --role-size: var(--text-body-size);
+  --role-line: var(--text-body-line);
+  --role-weight: var(--text-body-weight);
+  --role-tracking: var(--text-body-tracking);
+}
+
+.text[data-role="note"] {
+  --role-family: var(--text-note-family);
+  --role-size: var(--text-note-size);
+  --role-line: var(--text-note-line);
+  --role-weight: var(--text-note-weight);
+  --role-tracking: var(--text-note-tracking);
+}
+
+.text[data-role="caption"] {
+  --role-family: var(--text-caption-family);
+  --role-size: var(--text-caption-size);
+  --role-line: var(--text-caption-line);
+  --role-weight: var(--text-caption-weight);
+  --role-tracking: var(--text-caption-tracking);
+}
+
+.text[data-role="figure"] {
+  --role-family: var(--text-figure-family);
+  --role-size: var(--text-figure-size);
+  --role-line: var(--text-figure-line);
+  --role-weight: var(--text-figure-weight);
+  --role-tracking: var(--text-figure-tracking);
+  --role-numeric: var(--text-figure-numeric);
+}

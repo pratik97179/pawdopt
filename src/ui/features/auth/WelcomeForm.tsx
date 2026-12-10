@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { Button } from "@/ui/design-system/primitives/Button";
+import { Action } from "@/ui/system/primitives/Action/Action";
 import { RadioTiles } from "@/ui/design-system/primitives/RadioTiles";
 import { TextField } from "@/ui/design-system/primitives/TextField";
 import styles from "./WelcomeForm.module.css";
@@ -65,9 +65,9 @@ export function WelcomeForm({ defaultName, next, action }: Props) {
           defaultValue={defaultName}
           error={errors.name}
         />
-        <Button type="submit" size="lg" loading={pending} block>
+        <Action type="submit" size="large" pending={pending} fit="fill">
           Continue
-        </Button>
+        </Action>
       </form>
     </section>
   );
