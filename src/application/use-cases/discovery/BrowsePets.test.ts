@@ -1,20 +1,11 @@
 import { describe, expect, it } from "vitest";
-import {
-  InMemoryLocalities,
-  InMemoryPets,
-} from "../../../../tests/support/InMemoryDiscovery";
+import { InMemoryPets } from "../../../../tests/support/InMemoryDiscovery";
 import { pet as traits } from "@/domain/matching/fixtures";
 import type { MatchablePet } from "@/domain/matching/MatchablePet";
 import type { Species } from "@/domain/pet/Pet";
 import type { MatchCandidate } from "../../ports/PetRepository";
+import { parseBrowseQuery } from "../../dto/browsePets";
 import { browsePets, toBrowseFilters } from "./BrowsePets";
-
-const locality = {
-  id: "7b6f2a52-1c1a-4f5e-9d4e-0a6f3a1b2c01",
-  name: "Indiranagar",
-  lat: 12.971891,
-  lng: 77.641154,
-};
 
 const candidate = (
   id: string,
@@ -37,7 +28,6 @@ const candidate = (
 
 const deps = (rows: readonly MatchCandidate[]) => ({
   pets: new InMemoryPets(rows),
-  localities: new InMemoryLocalities([locality]),
 });
 
 const rows = [
@@ -116,7 +106,7 @@ describe("browsePets", () => {
 
   it("ignores unknown and invalid values", async () => {
     expect(
-      await ids({ species: "ferret", age: "x", radius: "7", kids: "yes" }),
+      await ids({ species: "ferret", age: "x", radius: "31", kids: "yes" }),
     ).toHaveLength(5);
   });
 
@@ -128,11 +118,22 @@ describe("browsePets", () => {
     });
   });
 
-  it("returns NOT_FOUND for an unknown area", async () => {
-    const result = await browsePets(deps(rows), {
-      locality: "11111111-1111-4111-8111-111111111111",
+  it("reads a place and any whole radius up to 30 km from the URL", () => {
+    const query = parseBrowseQuery({
+      near: "Indiranagar",
+      lat: "12.97",
+      lng: "77.64",
+      radius: "13",
     });
-    expect(result).toMatchObject({ ok: false, error: { code: "NOT_FOUND" } });
+    expect(query).toMatchObject({ near: "Indiranagar", lat: 12.97, lng: 77.64 });
+    expect(toBrowseFilters(query).radiusKm).toBe(13);
+  });
+
+  it("filters radius 0 to the area's own streets and ignores bad radii", () => {
+    expect(toBrowseFilters(parseBrowseQuery({ radius: "0" })).radiusKm).toBe(1);
+    expect(parseBrowseQuery({ radius: "31" }).radius).toBeUndefined();
+    expect(parseBrowseQuery({ radius: "abc" }).radius).toBeUndefined();
+    expect(parseBrowseQuery({ lat: "95" }).lat).toBeUndefined();
   });
 });
 

@@ -11,8 +11,8 @@ import { Section } from "./Section";
 
 const sizes = [
   { value: "any", label: "Any size" },
-  { value: "small", label: "Small" },
-  { value: "large", label: "Large" },
+  { value: "small", label: "Nugget" },
+  { value: "large", label: "Big floof" },
 ];
 const species = [
   { value: "dog", label: "a dog" },

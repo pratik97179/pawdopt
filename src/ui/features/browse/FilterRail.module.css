@@ -1,9 +1,0 @@
-.rail {
-  display: none;
-}
-
-@media (width >= 64rem) {
-  .rail {
-    display: block;
-  }
-}

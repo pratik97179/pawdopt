@@ -1,15 +1,17 @@
 .slot {
   position: relative;
   display: inline-grid;
-  font-family: var(--type-sentence-family);
+  font-family: var(--font-serif);
   font-size: inherit;
+  font-style: italic;
   letter-spacing: inherit;
 }
 
 .sizer {
   display: none;
   grid-area: 1 / 1;
-  padding-right: 1.1em;
+  padding-right: 0.6em;
+  font-weight: 400;
   visibility: hidden;
   white-space: pre;
 }
@@ -18,18 +20,19 @@
   grid-area: 1 / 1;
   appearance: none;
   margin: 0;
-  padding: 0 1.1em 0 0;
+  padding: 0 0.6em 0 0;
   border: 0;
-  border-bottom: 2px solid var(--color-accent-soft);
+  border-bottom: 3px solid var(--color-accent);
   border-radius: 0;
   background: transparent;
-  color: var(--color-accent-ink);
+  color: var(--color-text-primary);
   font: inherit;
+  font-weight: 400;
   letter-spacing: inherit;
-  line-height: 1.1;
+  line-height: 1.15;
   cursor: pointer;
   field-sizing: content;
-  transition: border-color var(--motion-base) var(--ease-out);
+  transition: background-color var(--motion-base) var(--ease-out);
 }
 
 @supports not (field-sizing: content) {
@@ -45,10 +48,10 @@
 .slot::after {
   content: "";
   position: absolute;
-  right: 0.15em;
+  right: 0.1em;
   top: 50%;
-  width: 0.34em;
-  height: 0.34em;
+  width: 0.2em;
+  height: 0.2em;
   border-right: 2px solid var(--color-accent);
   border-bottom: 2px solid var(--color-accent);
   transform: translateY(-75%) rotate(45deg);
@@ -64,7 +67,7 @@
 
 @media (hover: hover) {
   .select:hover {
-    border-color: var(--color-accent);
+    background: var(--color-accent-soft);
   }
 }
 

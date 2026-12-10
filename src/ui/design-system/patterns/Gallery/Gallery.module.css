@@ -1,0 +1,122 @@
+.gallery {
+  position: relative;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: var(--space-2);
+  height: clamp(22rem, 40vw, 34rem);
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  list-style: none;
+}
+
+.grid li {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-bg-subtle);
+}
+
+.grid li:first-child {
+  grid-row: span 2;
+}
+
+.grid li:nth-child(n + 4) {
+  display: none;
+}
+
+.grid[data-count="1"] li {
+  grid-column: 1 / -1;
+}
+
+.grid[data-count="2"] li {
+  grid-row: span 2;
+}
+
+.grid button {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+
+.grid button:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: -3px;
+}
+
+.grid img {
+  object-fit: cover;
+  transition: transform var(--motion-slow) var(--ease-out);
+}
+
+.grid button:hover img {
+  transform: scale(var(--motion-zoom-photo));
+}
+
+.all {
+  position: absolute;
+  right: var(--space-4);
+  bottom: var(--space-4);
+}
+
+.counter {
+  display: none;
+}
+
+.empty {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: var(--space-2);
+  aspect-ratio: 16 / 7;
+  border-radius: var(--radius-xl);
+  background: var(--color-bg-subtle);
+  color: var(--color-text-muted);
+}
+
+@media (width < 47.5rem) {
+  .gallery {
+    margin-inline: calc(-1 * var(--space-edge));
+  }
+
+  .grid {
+    display: flex;
+    gap: 0;
+    height: auto;
+    aspect-ratio: 4 / 3.6;
+    overflow-x: auto;
+    border-radius: 0;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .grid li,
+  .grid li:nth-child(n + 4) {
+    display: block;
+    flex: 0 0 100%;
+    scroll-snap-align: start;
+  }
+
+  .all {
+    display: none;
+  }
+
+  .counter {
+    position: absolute;
+    right: var(--space-4);
+    bottom: var(--space-4);
+    display: block;
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-pill);
+    background: var(--color-overlay-scrim);
+    color: var(--color-bg-raised);
+    font-size: var(--type-footnote-size);
+  }
+}

@@ -1,6 +1,6 @@
 import {
   DEFAULT_RADIUS_KM,
-  RADIUS_OPTIONS_KM,
+  RADIUS_STEPS_KM,
   type MatchSelection,
 } from "./criteria";
 
@@ -20,8 +20,8 @@ export function relaxations(selection: MatchSelection): readonly Loosening[] {
     });
   }
   const radius = selection.radiusKm ?? DEFAULT_RADIUS_KM;
-  const wider = RADIUS_OPTIONS_KM.find((km) => km > radius);
-  if (wider) {
+  const wider = RADIUS_STEPS_KM.find((km) => km > radius);
+  if (selection.place && wider) {
     list.push({
       label: `Widen to ${wider} km`,
       selection: { ...selection, radiusKm: wider },

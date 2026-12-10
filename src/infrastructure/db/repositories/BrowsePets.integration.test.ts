@@ -2,13 +2,11 @@ import { afterAll, beforeAll, expect, it } from "vitest";
 import { createTestDb, resetTestDb } from "../../../../tests/support/db";
 import { browsePets } from "@/application/use-cases/discovery/BrowsePets";
 import { BROWSE_SORTS } from "@/domain/pet/browseSort";
-import { DrizzleLocalityRepository } from "./DrizzleLocalityRepository";
 import { DrizzlePetRepository } from "./DrizzlePetRepository";
 
 const db = createTestDb();
 const deps = {
   pets: new DrizzlePetRepository(db),
-  localities: new DrizzleLocalityRepository(db),
 };
 const answers = { home: "flat", household: "adults", away: "few_hours" };
 

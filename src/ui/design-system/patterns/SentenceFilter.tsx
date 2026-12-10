@@ -10,8 +10,8 @@ import {
   type HomeKind,
   type Household,
 } from "@/domain/matching/criteria";
-import { InlineSelect } from "../primitives/InlineSelect";
 import type { Option } from "../primitives/Select";
+import { WordBurst } from "./WordBurst/WordBurst";
 import styles from "./SentenceFilter.module.css";
 
 const HOME_LABELS: Record<HomeKind, string> = {
@@ -49,28 +49,28 @@ export function SentenceFilter({
   return (
     <p className={`type-sentence ${styles.sentence}`}>
       I live in{" "}
-      <InlineSelect
+      <WordBurst
         label="Home"
         options={options(HOME_KINDS, HOME_LABELS)}
         value={value.home}
-        onChange={(e) => onChange({ home: e.target.value as HomeKind })}
+        onChange={(next) => onChange({ home: next as HomeKind })}
       />{" "}
       with{" "}
       <span className={styles.keep}>
-        <InlineSelect
+        <WordBurst
           label="Household"
           options={options(HOUSEHOLDS, HOUSEHOLD_LABELS)}
           value={value.household}
-          onChange={(e) => onChange({ household: e.target.value as Household })}
+          onChange={(next) => onChange({ household: next as Household })}
         />
         ,
       </span>{" "}
       and I&apos;m out{" "}
-      <InlineSelect
+      <WordBurst
         label="Time away"
         options={options(AWAY_SPANS, AWAY_LABELS)}
         value={value.away}
-        onChange={(e) => onChange({ away: e.target.value as AwaySpan })}
+        onChange={(next) => onChange({ away: next as AwaySpan })}
       />
       .
     </p>

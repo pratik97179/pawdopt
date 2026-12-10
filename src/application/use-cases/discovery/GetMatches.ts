@@ -1,7 +1,7 @@
 import {
-  DEFAULT_LOCALITY_NAME,
-  DEFAULT_RADIUS_KM,
+  searchArea,
   type MatchCriteria,
+  type Place,
 } from "@/domain/matching/criteria";
 import { reasons } from "@/domain/matching/reasons";
 import { score } from "@/domain/matching/score";
@@ -9,10 +9,6 @@ import { domainError } from "@/domain/shared/DomainError";
 import { err, ok, type Result } from "@/domain/shared/Result";
 import { getMatchesSchema } from "../../dto/getMatches";
 import type { DismissalRepository } from "../../ports/DismissalRepository";
-import type {
-  Locality,
-  LocalityRepository,
-} from "../../ports/LocalityRepository";
 import type { PetRepository, PetSummary } from "../../ports/PetRepository";
 import {
   comparePositions,
@@ -34,13 +30,13 @@ export type MatchPage = Readonly<{
   hidden: number;
   items: readonly MatchItem[];
   nextCursor: string | null;
-  locality: Locality;
+  /** The chosen place, or null when the whole city is searched. */
+  place: Place | null;
   radiusKm: number;
 }>;
 
 type Deps = Readonly<{
   pets: PetRepository;
-  localities: LocalityRepository;
   dismissals?: DismissalRepository;
 }>;
 
@@ -54,14 +50,14 @@ export type Viewer = Readonly<{
 /**
  * Finds available pets that fit a home description, best fit first.
  * Scoring lives in the domain; the repository only filters.
- * @param deps pet and locality stores
+ * @param deps pet and dismissal stores
  * @param input criteria, optional cursor and page size
  * @param viewer pets to leave out because they were dismissed
  * @returns the page with the total match count and how many matches were
- * hidden by dismissals, or VALIDATION / NOT_FOUND
+ * hidden by dismissals, or VALIDATION
  */
 export async function getMatches(
-  { pets, localities, dismissals }: Deps,
+  { pets, dismissals }: Deps,
   input: unknown,
   viewer: Viewer = {},
 ): Promise<Result<MatchPage>> {
@@ -71,24 +67,18 @@ export async function getMatches(
   }
   const { criteria: answers, cursor, limit } = parsed.data;
 
-  const locality = answers.localityId
-    ? await localities.findById(answers.localityId)
-    : await localities.findByName(DEFAULT_LOCALITY_NAME);
-  if (!locality)
-    return err(domainError("NOT_FOUND", "We don't know that area."));
-
   const start = cursor ? decodeCursor(cursor) : null;
   if (cursor && !start) {
     return err(domainError("VALIDATION", "That page link is out of date."));
   }
 
-  const radiusKm = answers.radiusKm ?? DEFAULT_RADIUS_KM;
+  const area = searchArea(answers);
   const criteria: MatchCriteria = {
     home: answers.home,
     household: answers.household,
     away: answers.away,
-    origin: { lat: locality.lat, lng: locality.lng },
-    radiusKm,
+    origin: area.origin,
+    radiusKm: area.radiusKm,
   };
 
   const hiddenIds = new Set(viewer.dismissedPetIds);
@@ -130,8 +120,8 @@ export async function getMatches(
     hidden: candidates.length - visible.length,
     items,
     nextCursor,
-    locality,
-    radiusKm,
+    place: answers.place ?? null,
+    radiusKm: area.shownKm,
   });
 }
 

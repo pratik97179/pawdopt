@@ -1,0 +1,30 @@
+.km {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3rem;
+  color: var(--color-accent-ink);
+  font: italic 400 4.5rem/1 var(--font-serif);
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.km small {
+  color: var(--color-text-secondary);
+  font: 600 1rem/1 var(--font-text);
+  letter-spacing: 0;
+}
+
+.feel {
+  margin-top: 0.35rem;
+  color: var(--color-text-secondary);
+  font: 500 0.875rem/1.2 var(--font-text);
+}
+
+.slider {
+  justify-self: stretch;
+  margin-top: 0.4rem;
+  padding: 0.6rem 1.1rem 0.7rem;
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-raised);
+  box-shadow: var(--shadow-pop);
+}

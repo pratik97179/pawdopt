@@ -7,7 +7,7 @@ const page: MatchPage = {
   hidden: 0,
   nextCursor: null,
   radiusKm: 10,
-  locality: { id: "l1", name: "Indiranagar", lat: 12.97, lng: 77.64 },
+  place: { name: "Indiranagar", lat: 12.97, lng: 77.64 },
   items: [
     {
       pet: {
@@ -31,12 +31,13 @@ const page: MatchPage = {
 it("keeps the total as the count and builds a card per item", () => {
   const summary = toMatchSummary(page);
   expect(summary.count).toBe(12);
-  expect(summary.locality).toBe("Indiranagar");
+  expect(summary.place?.name).toBe("Indiranagar");
   expect(summary.cards).toEqual([
     {
       id: "p1",
       name: "Biscuit",
       announce: "Biscuit, beagle, 2 years",
+      about: "Beagle, 2 years",
       detail: "Beagle, 2 years, 3 km away",
       distance: "3 km away",
       reasons: ["Fine in a flat", "Good with kids"],

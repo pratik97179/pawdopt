@@ -1,4 +1,4 @@
-import type { MatchSelection } from "@/domain/matching/criteria";
+import type { MatchSelection, Place } from "@/domain/matching/criteria";
 import type { DeckCardData } from "@/ui/design-system/patterns/MatchDeck/deckCard.utils";
 
 export type LoosenSuggestion = Readonly<{
@@ -10,8 +10,8 @@ export type CriteriaResult =
   | {
       ok: true;
       count: number;
-      locality: string;
-      localityId: string;
+      /** The chosen place, or null when the whole city is searched. */
+      place: Place | null;
       radiusKm: number;
       hidden: number;
       loosen: LoosenSuggestion | null;

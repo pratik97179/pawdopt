@@ -28,7 +28,7 @@ export function BrowseResults({
   params,
   loadMore,
 }: Readonly<{ page: BrowsePageData; params: Params; loadMore: LoadMorePets }>) {
-  const { clear, setSort, pending } = useFilterParams();
+  const { clear, count, setSort, pending } = useFilterParams();
   const [pets, setPets] = useState(page.pets);
   const [cursor, setCursor] = useState(page.nextCursor);
   const [loading, setLoading] = useState(false);
@@ -45,7 +45,7 @@ export function BrowseResults({
   if (page.total === 0) {
     return (
       <EmptyState
-        message="No pets match those filters."
+        message="Not a whisker matches those filters."
         action={{ label: "Clear filters", onClick: clear }}
       />
     );
@@ -71,9 +71,16 @@ export function BrowseResults({
   return (
     <div className={styles.results} aria-busy={pending}>
       <div className={styles.toolbar}>
-        <p role="status" className="type-body">
-          {page.total === 1 ? "1 pet" : `${page.total} pets`}
-        </p>
+        <div className={styles.count}>
+          <p role="status" className="type-body">
+            {page.total === 1 ? "1 pet" : `${page.total} pets`}
+          </p>
+          {count > 0 && (
+            <button type="button" className={styles.clear} onClick={clear}>
+              Clear filters
+            </button>
+          )}
+        </div>
         <SortSelect
           value={sort}
           fitAvailable={page.fitAvailable}

@@ -1,0 +1,19 @@
+.page {
+  padding-block: 0 var(--space-9);
+}
+
+.body {
+  margin-top: var(--space-8);
+}
+
+@media (width >= 64rem) {
+  .side {
+    padding-left: var(--space-8);
+  }
+}
+
+@media (width < 47.5rem) {
+  .page {
+    padding-bottom: calc(var(--space-16) + var(--space-9));
+  }
+}
