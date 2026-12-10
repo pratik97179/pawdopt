@@ -12,11 +12,11 @@ describe("criteria cookie", () => {
     expect(decodeCriteria(encodeCriteria(answers))).toEqual(answers);
   });
 
-  it("round-trips the area and radius", () => {
+  it("round-trips the place and radius", () => {
     const selection = {
       ...DEFAULT_ANSWERS,
-      localityId: "7b6f2a52-1c1a-4f5e-9d4e-0a6f3a1b2c01",
-      radiusKm: 25,
+      place: { name: "Indiranagar", lat: 12.971891, lng: 77.641154 },
+      radiusKm: 0,
     };
     expect(decodeCriteria(encodeCriteria(selection))).toEqual(selection);
   });

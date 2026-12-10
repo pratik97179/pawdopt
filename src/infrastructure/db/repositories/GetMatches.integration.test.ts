@@ -1,18 +1,15 @@
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { createTestDb, resetTestDb } from "../../../../tests/support/db";
-import { DrizzleLocalityRepository } from "./DrizzleLocalityRepository";
 import { DrizzlePetRepository } from "./DrizzlePetRepository";
 import { getMatches } from "@/application/use-cases/discovery/GetMatches";
 
 const db = createTestDb();
-const deps = {
-  pets: new DrizzlePetRepository(db),
-  localities: new DrizzleLocalityRepository(db),
-};
+const deps = { pets: new DrizzlePetRepository(db) };
 const answers = {
   home: "flat",
   household: "adults",
   away: "few_hours",
+  place: { name: "Indiranagar", lat: 12.971891, lng: 77.641154 },
 } as const;
 
 beforeAll(() => resetTestDb());
@@ -23,7 +20,7 @@ it("matches seeded pets for the default home description", async () => {
 
   expect(result.ok).toBe(true);
   if (!result.ok) return;
-  expect(result.value.locality.name).toBe("Indiranagar");
+  expect(result.value.place?.name).toBe("Indiranagar");
   expect(result.value.total).toBeGreaterThan(0);
   expect(result.value.items.length).toBe(result.value.total);
   for (const item of result.value.items) {
@@ -60,9 +57,13 @@ it("only shrinks the set when constraints are added", async () => {
   }
 });
 
-it("returns nothing for a tiny radius", async () => {
+it("keeps radius 0 to the place's own streets", async () => {
   const result = await getMatches(deps, {
-    criteria: { ...answers, radiusKm: 0.001 },
+    criteria: { ...answers, radiusKm: 0 },
   });
-  expect(result.ok && result.value.total <= 1).toBe(true);
+  expect(result.ok).toBe(true);
+  if (!result.ok) return;
+  for (const item of result.value.items) {
+    expect(item.distanceKm).toBeLessThanOrEqual(1);
+  }
 });

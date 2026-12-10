@@ -6,6 +6,7 @@ const strict: MatchSelection = {
   home: "flat",
   household: "kids",
   away: "most_of_day",
+  place: { name: "Indiranagar", lat: 12.97, lng: 77.64 },
   radiusKm: 5,
 };
 
@@ -29,14 +30,14 @@ describe("relaxations", () => {
   });
 
   it("offers nothing when already as loose as it gets", () => {
-    expect(
-      relaxations({
-        home: "house",
-        household: "adults",
-        away: "few_hours",
-        radiusKm: 25,
-      }),
-    ).toEqual([]);
+    const loose = { home: "house", household: "adults", away: "few_hours" } as const;
+    expect(relaxations({ ...loose, place: strict.place, radiusKm: 30 })).toEqual([]);
+    expect(relaxations({ ...loose, radiusKm: 5 })).toEqual([]);
+  });
+
+  it("widens odd radii to the next step", () => {
+    expect(relaxations({ ...strict, radiusKm: 13 })[1].label).toBe("Widen to 25 km");
+    expect(relaxations({ ...strict, radiusKm: 27 })[1].label).toBe("Widen to 30 km");
   });
 
   it("treats a missing radius as the 10 km default", () => {

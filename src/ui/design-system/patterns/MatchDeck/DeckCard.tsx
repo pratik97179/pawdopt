@@ -1,14 +1,18 @@
 import type { HTMLAttributes, Ref } from "react";
 import Image from "next/image";
 import { photoVariantPath } from "@/domain/pet/PhotoVariants";
-import { Button } from "../../primitives/Button";
-import { Pill } from "../../primitives/Pill";
-import { FitReasons } from "../FitReasons";
-import { WAITING_PILL_DAYS, type DeckCardData } from "./deckCard.utils";
+import { Icon } from "../../icons/Icon";
+import {
+  MAX_FIT_REASONS,
+  WAITING_PILL_DAYS,
+  reasonIcon,
+  type DeckCardData,
+} from "./deckCard.utils";
 import styles from "./MatchDeck.module.css";
 
 /**
- * One pet in the deck: photo, waiting pill, name, detail line, reasons and link.
+ * One pet in the deck as a photo print: photo, name and distance, with breed and age,
+ * fit reasons as icon tiles and the days waiting revealed when the print opens.
  * @param pet card content
  * @param position 0 for the top card, 1 and 2 stacked behind, "hide" beyond
  * @param index zero-based place in the deck
@@ -16,6 +20,8 @@ import styles from "./MatchDeck.module.css";
  * @param leaving true while the card animates out
  * @param innerRef ref to the card element
  * @param gesture pointer handlers for the top card
+ * @param open true when a tap has opened the print
+ * @param onToggle called when the print is tapped
  */
 export function DeckCard({
   pet,
@@ -25,6 +31,8 @@ export function DeckCard({
   leaving = false,
   innerRef,
   gesture,
+  open = false,
+  onToggle,
 }: Readonly<{
   pet: DeckCardData;
   position: 0 | 1 | 2 | "hide";
@@ -33,44 +41,65 @@ export function DeckCard({
   leaving?: boolean;
   innerRef?: Ref<HTMLElement>;
   gesture?: HTMLAttributes<HTMLElement>;
+  open?: boolean;
+  onToggle?: () => void;
 }>) {
   const top = position === 0;
+  const tiles = pet.reasons.slice(0, MAX_FIT_REASONS).flatMap((reason) => {
+    const icon = reasonIcon(reason);
+    return icon ? [{ reason, icon }] : [];
+  });
   return (
     <article
       ref={innerRef}
       className={styles.card}
       data-pos={position}
       data-leaving={leaving ? "left" : undefined}
+      data-open={open || undefined}
       {...gesture}
+      onClick={onToggle}
       aria-roledescription="slide"
       aria-label={`${index + 1} of ${total}`}
       aria-hidden={top ? undefined : true}
       inert={top ? undefined : true}
     >
-      {pet.photo && (
-        <Image
-          src={photoVariantPath(pet.photo.pathBase, 800)}
-          alt={pet.photo.alt}
-          fill
-          draggable={false}
-          sizes="(width >= 64rem) 30rem, (width >= 48rem) 26rem, 90vw"
-          priority={top}
-          className={styles.photo}
-        />
-      )}
-      {pet.waitingDays >= WAITING_PILL_DAYS && (
-        <span className={styles.wait}>
-          <Pill variant="warm">Waiting {pet.waitingDays} days</Pill>
-        </span>
-      )}
-      <div className={styles.over}>
-        <h2 className="type-title-2">{pet.name}</h2>
-        <p className={styles.line}>{pet.detail}</p>
-        <FitReasons reasons={pet.reasons} />
-        <div className={styles.meet}>
-          <Button href={`/pets/${pet.id}`} size="md">
-            Meet {pet.name}
-          </Button>
+      <div className={styles.photo}>
+        {pet.photo && (
+          <Image
+            src={photoVariantPath(pet.photo.pathBase, 800)}
+            alt={pet.photo.alt}
+            fill
+            draggable={false}
+            sizes="(width >= 48rem) 27rem, 90vw"
+            priority={top}
+          />
+        )}
+      </div>
+      <div className={styles.caption}>
+        <div className={styles.title}>
+          <h2>{pet.name}</h2>
+          <span>
+            <Icon name="pin" size={14} />
+            {pet.distance}
+          </span>
+        </div>
+        <div className={styles.info}>
+          <p className={styles.about}>{pet.about}</p>
+          {tiles.length > 0 && (
+            <ul aria-label="Why it fits" className={styles.traits}>
+              {tiles.map(({ reason, icon }) => (
+                <li key={reason}>
+                  <Icon name={icon} size={22} />
+                  {reason}
+                </li>
+              ))}
+            </ul>
+          )}
+          {pet.waitingDays >= WAITING_PILL_DAYS && (
+            <p className={styles.wait}>
+              <strong>{pet.waitingDays} days</strong> waiting for a home
+            </p>
+          )}
         </div>
       </div>
     </article>

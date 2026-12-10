@@ -7,25 +7,27 @@ import {
   useTransition,
   type ReactNode,
 } from "react";
-import type { Locality } from "@/application/ports/LocalityRepository";
-import type { MatchSelection } from "@/domain/matching/criteria";
+import {
+  DEFAULT_RADIUS_KM,
+  type MatchSelection,
+} from "@/domain/matching/criteria";
 import { PageGrid } from "@/ui/design-system/layout/PageGrid";
 import { MatchDeck } from "@/ui/design-system/patterns/MatchDeck/MatchDeck";
 import { MatchCount } from "@/ui/design-system/patterns/MatchCount";
 import { SentenceFilter } from "@/ui/design-system/patterns/SentenceFilter";
-import { AlsoGoodFit } from "./AlsoGoodFit";
-import { AreaPicker } from "./AreaPicker";
-import { nextMatches } from "./nextMatches";
+import Link from "next/link";
 import { browseHref } from "./browseHref";
+import { LocationPicker } from "./location/LocationPicker";
+import { countScope } from "./location/rangeText";
 import type { CriteriaResult, Summary } from "./criteriaResult";
+import styles from "./DiscoverHero.module.css";
 
 /**
- * Discover hero: sentence filter, match count and the deck, side by side from bp-medium,
- * then the next matches below.
+ * Discover hero, one viewport tall: location pill, sentence filter, match count and a
+ * link to every fitting pet beside the deck.
  * @param greeting heading shown above the sentence
  * @param initial answers to start from
- * @param summary count and area for those answers
- * @param localities every locality, sorted by name
+ * @param summary count and place for those answers
  * @param update server action that saves answers and returns the new count
  * @param dismiss server action that hides a pet and returns the refreshed deck
  */
@@ -33,25 +35,19 @@ export function DiscoverHero({
   greeting,
   initial,
   summary,
-  localities,
   update,
   dismiss,
 }: Readonly<{
   greeting: ReactNode;
   initial: MatchSelection;
   summary: Summary;
-  localities: readonly Locality[];
   update: (selection: MatchSelection) => Promise<CriteriaResult>;
   dismiss: (
     petId: string,
     selection: MatchSelection,
   ) => Promise<CriteriaResult>;
 }>) {
-  const [answers, setAnswers] = useState<MatchSelection>({
-    ...initial,
-    localityId: summary.localityId,
-    radiusKm: summary.radiusKm,
-  });
+  const [answers, setAnswers] = useState<MatchSelection>(initial);
   const [shown, setShown] = useState(summary);
   const [error, setError] = useState<string | null>(null);
   const [bump, setBump] = useState(false);
@@ -103,45 +99,40 @@ export function DiscoverHero({
   };
 
   return (
-    <>
-      <PageGrid layout="5/7" as="section">
-        <div>
-          {greeting}
-          <SentenceFilter value={optimistic} onChange={change} />
-          <AreaPicker
-            localities={localities}
-            localityId={optimistic.localityId ?? shown.localityId}
-            radiusKm={optimistic.radiusKm ?? shown.radiusKm}
-            onChange={change}
-          />
+    <PageGrid layout="5/7" as="section" fill>
+      <div className={styles.intro}>
+        {greeting}
+        <LocationPicker
+          place={optimistic.place ?? null}
+          radiusKm={optimistic.radiusKm ?? DEFAULT_RADIUS_KM}
+          onChange={change}
+        />
+        <SentenceFilter value={optimistic} onChange={change} />
+        <div className={styles.result}>
           <MatchCount
             count={shown.count}
-            locality={shown.locality}
-            radiusKm={shown.radiusKm}
+            scope={countScope(shown.place, shown.radiusKm)}
             bump={bump}
           />
-          {error ? (
-            <p className="type-body" role="alert">
-              {error}
-            </p>
-          ) : null}
+          <Link href={browseHref(answers)} className={styles.all}>
+            See them all
+          </Link>
         </div>
-        <MatchDeck
-          cards={shown.cards}
-          count={shown.count}
-          hidden={shown.hidden}
-          loosen={shown.loosen}
-          busy={pending}
-          onDismiss={pass}
-          onLoosen={change}
-        />
-      </PageGrid>
-      <PageGrid as="div">
-        <AlsoGoodFit
-          pets={nextMatches(shown.cards)}
-          browseHref={browseHref(answers)}
-        />
-      </PageGrid>
-    </>
+        {error ? (
+          <p className="type-body" role="alert">
+            {error}
+          </p>
+        ) : null}
+      </div>
+      <MatchDeck
+        cards={shown.cards}
+        count={shown.count}
+        hidden={shown.hidden}
+        loosen={shown.loosen}
+        busy={pending}
+        onDismiss={pass}
+        onLoosen={change}
+      />
+    </PageGrid>
   );
 }

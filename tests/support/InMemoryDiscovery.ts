@@ -1,11 +1,8 @@
 import type {
-  Locality,
-  LocalityRepository,
-} from "@/application/ports/LocalityRepository";
-import type {
   BrowseCandidate,
   BrowseFilters,
   MatchCandidate,
+  PetProfile,
   PetRepository,
 } from "@/application/ports/PetRepository";
 import type { MatchCriteria } from "@/domain/matching/criteria";
@@ -14,24 +11,15 @@ import { isMatch } from "@/domain/matching/specifications";
 const DAY_MS = 86_400_000;
 const LISTED_EPOCH = Date.UTC(2026, 0, 1);
 
-export class InMemoryLocalities implements LocalityRepository {
-  constructor(private readonly rows: readonly Locality[]) {}
-
-  async listAll() {
-    return [...this.rows].sort((a, b) => a.name.localeCompare(b.name));
-  }
-
-  async findById(id: string) {
-    return this.rows.find((row) => row.id === id) ?? null;
-  }
-
-  async findByName(name: string) {
-    return this.rows.find((row) => row.name === name) ?? null;
-  }
-}
-
 export class InMemoryPets implements PetRepository {
-  constructor(private readonly rows: readonly MatchCandidate[]) {}
+  constructor(
+    private readonly rows: readonly MatchCandidate[],
+    private readonly profiles: readonly PetProfile[] = [],
+  ) {}
+
+  async findProfile(id: string) {
+    return this.profiles.find((profile) => profile.id === id) ?? null;
+  }
 
   async findMatches(criteria: MatchCriteria) {
     return this.rows

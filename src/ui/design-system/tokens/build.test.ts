@@ -28,7 +28,7 @@ describe("tokens.json", () => {
     ["space-1", "0.25rem"],
     ["space-16", "4rem"],
     ["space-section", "clamp(3rem, 6vw, 5rem)"],
-    ["space-edge", "clamp(1.25rem, 4vw, 3rem)"],
+    ["space-edge", "clamp(2rem, 5vw, 4rem)"],
     ["radius-xl", "2rem"],
     ["radius-lg", "1.375rem"],
     ["radius-md", "0.875rem"],
@@ -38,7 +38,7 @@ describe("tokens.json", () => {
     ["motion-slow", "450ms"],
     ["ease-out", "cubic-bezier(.2,.8,.2,1)"],
     ["ease-spring", "cubic-bezier(.34,1.4,.5,1)"],
-    ["size-wrap", "80rem"],
+    ["size-wrap", "120rem"],
     ["size-nav", "4.25rem"],
     ["bp-compact", "47.5rem"],
     ["bp-medium", "64rem"],
@@ -49,7 +49,7 @@ describe("tokens.json", () => {
 
   it.each([
     ["display", "clamp(2.75rem, 6.2vw, 5.5rem)", "1.02", "600", "-0.035em"],
-    ["sentence", "clamp(2rem, 3.6vw, 3.125rem)", "1.18", "600", "-0.03em"],
+    ["sentence", "clamp(1.5rem, 1rem + 1.6vw, 2.5rem)", "1.32", "300", "-0.02em"],
     ["title-1", "clamp(2.25rem, 4.4vw, 3.5rem)", "1.05", "600", "-0.03em"],
     ["title-2", "clamp(1.625rem, 2.6vw, 2.125rem)", "1.12", "600", "-0.025em"],
     ["title-3", "1.375rem", "1.25", "600", "-0.02em"],

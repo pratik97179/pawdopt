@@ -1,10 +1,16 @@
 "use client";
 
 import { useState } from "react";
+import { Icon } from "../icons/Icon";
+import type { IconName } from "../icons/names";
 import styles from "./Choice.module.css";
 import { useRovingGroup } from "./useRovingGroup";
 
-export type Segment = Readonly<{ value: string; label: string }>;
+export type Segment = Readonly<{
+  value: string;
+  label: string;
+  icon?: IconName;
+}>;
 
 type Props = Readonly<{
   label: string;
@@ -13,9 +19,15 @@ type Props = Readonly<{
   defaultValue?: string;
   onChange?: (value: string) => void;
   disabled?: boolean;
+  size?: "md" | "sm";
+  shape?: "pill" | "square";
 }>;
 
-/** Two to four mutually exclusive options with a sliding indicator. */
+/**
+ * Two to four mutually exclusive options with a sliding indicator.
+ * @param size "sm" matches the height of filter pills
+ * @param shape "square" rounds the corners instead of fully rounding the ends
+ */
 export function SegmentedControl({
   label,
   segments,
@@ -23,6 +35,8 @@ export function SegmentedControl({
   defaultValue,
   onChange,
   disabled,
+  size = "md",
+  shape = "pill",
 }: Props) {
   const [own, setOwn] = useState(defaultValue ?? segments[0]?.value);
   const current = value ?? own;
@@ -44,6 +58,8 @@ export function SegmentedControl({
       aria-label={label}
       className={styles.segmented}
       data-disabled={disabled || undefined}
+      data-size={size}
+      data-shape={shape}
       style={
         {
           "--segments": segments.length,
@@ -67,6 +83,7 @@ export function SegmentedControl({
           className={styles.segment}
           onClick={() => pick(i)}
         >
+          {segment.icon && <Icon name={segment.icon} size={16} />}
           {segment.label}
         </button>
       ))}

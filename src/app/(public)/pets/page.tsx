@@ -1,33 +1,58 @@
 import type { Metadata } from "next";
 import { PageGrid } from "@/ui/design-system/layout/PageGrid";
 import { BrowseResults } from "@/ui/features/browse/BrowseResults";
-import { FilterRail } from "@/ui/features/browse/FilterRail";
+import { FilterBar } from "@/ui/features/browse/FilterBar";
 import { FilterSheet } from "@/ui/features/browse/FilterSheet";
+import { NearbyShelf } from "@/ui/features/browse/NearbyShelf";
 import { loadMorePets } from "./actions";
-import { loadBrowse } from "./loadBrowse";
+import {
+  loadBrowse,
+  loadFilterPreviews,
+  type BrowseParams,
+} from "./loadBrowse";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = { title: "Browse pets" };
 
-type Props = Readonly<{
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}>;
+const SHELF_SIZE = 8;
+const SHELF_MIN_TOTAL = 6;
 
-/** Browse every available pet; filters and sort live in the URL query. */
+type Props = Readonly<{ searchParams: Promise<BrowseParams> }>;
+
+/**
+ * Browse every available pet; filters and sort live in the URL query.
+ * The closest pets that fit get a shelf above the full list, unless the list is
+ * already sorted by distance or too short to need one.
+ */
 export default async function PetsPage({ searchParams }: Props) {
   const params = await searchParams;
-  const result = await loadBrowse(params);
+  const nearest = { ...params, sort: "nearest", cursor: undefined };
+  const [result, nearby, previews] = await Promise.all([
+    loadBrowse(params),
+    params.sort === "nearest" ? null : loadBrowse(nearest),
+    loadFilterPreviews(params),
+  ]);
+  const shelf =
+    result.ok && nearby?.ok && result.page.total >= SHELF_MIN_TOTAL
+      ? nearby.page.pets.slice(0, SHELF_SIZE)
+      : [];
 
   return (
-    <PageGrid layout="4/8">
-      <FilterRail />
+    <PageGrid>
       <section aria-labelledby="browse-title" className={styles.main}>
-        <h1 id="browse-title" className="type-title-1">
-          Every pet looking for a home
-        </h1>
+        <header className={styles.head}>
+          <h1 id="browse-title" className="type-title-1">
+            Every pet looking for a home
+          </h1>
+          <FilterBar
+            previews={previews}
+            total={result.ok ? result.page.total : 0}
+          />
+        </header>
         {result.ok ? (
           <>
             <FilterSheet total={result.page.total} />
+            {shelf.length > 0 && <NearbyShelf pets={shelf} />}
             <BrowseResults
               key={JSON.stringify(params)}
               page={result.page}

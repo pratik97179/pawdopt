@@ -1,13 +1,9 @@
 import { z } from "zod";
-import {
-  AWAY_SPANS,
-  HOME_KINDS,
-  HOUSEHOLDS,
-  RADIUS_OPTIONS_KM,
-} from "@/domain/matching/criteria";
+import { AWAY_SPANS, HOME_KINDS, HOUSEHOLDS } from "@/domain/matching/criteria";
 import { BROWSE_SORTS } from "@/domain/pet/browseSort";
 import { AGE_BANDS } from "@/domain/pet/ageBand";
 import { PET_SEXES, PET_SIZES, SPECIES } from "@/domain/pet/Pet";
+import { placeSchema, radiusSchema } from "./matchAnswers";
 
 export const BROWSE_PAGE_SIZE = 24;
 
@@ -20,16 +16,8 @@ const flag = z
 const choice = <T extends readonly [string, ...string[]]>(values: T) =>
   z.enum(values).optional().catch(undefined);
 
-const radius = z
-  .string()
-  .transform(Number)
-  .pipe(
-    z
-      .number()
-      .refine((km) => RADIUS_OPTIONS_KM.some((option) => option === km)),
-  )
-  .optional()
-  .catch(undefined);
+const numberParam = <T extends z.ZodNumber>(schema: T) =>
+  z.coerce.number().pipe(schema).optional().catch(undefined);
 
 const querySchema = z.object({
   species: choice(SPECIES),
@@ -41,8 +29,10 @@ const querySchema = z.object({
   dogs: flag,
   flat: flag,
   reserved: flag,
-  radius,
-  locality: z.uuid().optional().catch(undefined),
+  radius: numberParam(radiusSchema),
+  near: placeSchema.shape.name.optional().catch(undefined),
+  lat: numberParam(placeSchema.shape.lat),
+  lng: numberParam(placeSchema.shape.lng),
   sort: choice(BROWSE_SORTS),
   home: choice(HOME_KINDS),
   household: choice(HOUSEHOLDS),

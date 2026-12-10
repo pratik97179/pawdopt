@@ -6,7 +6,7 @@ export default function NotFound() {
   return (
     <SessionShell>
       <StatusPage
-        message="We can't find that page."
+        message="We sniffed everywhere. That page isn't here."
         action={{ label: "Back to Discover", href: "/" }}
       />
     </SessionShell>

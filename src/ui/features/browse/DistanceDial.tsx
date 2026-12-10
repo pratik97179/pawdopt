@@ -1,0 +1,58 @@
+"use client";
+
+import { useLayoutEffect, useRef, useState } from "react";
+import { MAX_RADIUS_KM } from "@/domain/matching/criteria";
+import { calm, liquid } from "@/ui/design-system/motion";
+import { RadiusSlider } from "@/ui/design-system/primitives/RadiusSlider/RadiusSlider";
+import styles from "./DistanceDial.module.css";
+
+/** How far a radius feels, from a stroll to most of the city. */
+function feel(km: number): string {
+  if (km <= 2) return "A short walk";
+  if (km <= 8) return "A quick ride";
+  if (km <= 18) return "Across town";
+  return "Most of the city";
+}
+
+/**
+ * Distance as one slider under a big kilometre readout that springs as it
+ * changes. The readout follows the drag; the filter changes on release.
+ * @param value the chosen radius, or undefined for any distance
+ * @param onCommit called with the radius once the slider is let go
+ */
+export function DistanceDial({
+  value,
+  onCommit,
+}: Readonly<{ value: number | undefined; onCommit: (km: number) => void }>) {
+  const [draft, setDraft] = useState<number | null>(null);
+  const km = draft ?? value ?? MAX_RADIUS_KM;
+  const readout = useRef<HTMLOutputElement>(null);
+
+  useLayoutEffect(() => {
+    if (calm()) return;
+    readout.current?.animate(
+      [{ transform: "scale(1.18) rotate(-3deg)" }, { transform: "none" }],
+      { duration: 520, easing: liquid() },
+    );
+  }, [km]);
+
+  return (
+    <>
+      <output ref={readout} className={styles.km} aria-live="polite">
+        {value === undefined && draft === null ? "Any" : km}
+        <small>km</small>
+      </output>
+      <span className={styles.feel}>{feel(km)}</span>
+      <div className={styles.slider}>
+        <RadiusSlider
+          value={km}
+          onInput={setDraft}
+          onCommit={(next) => {
+            setDraft(next);
+            onCommit(next);
+          }}
+        />
+      </div>
+    </>
+  );
+}

@@ -34,11 +34,11 @@ test("a visitor browses every pet and filters are kept in the URL", async ({
   await expect(countText(page)).toBeVisible();
   const all = await total(page);
   expect(all).toBeGreaterThan(0);
-  const tile = page.getByRole("link", { name: /km away/ }).first();
+  const tile = page.getByRole("link", { name: / \d+ days/ }).first();
   await expect(tile).toHaveAttribute("href", /^\/pets\/.+/);
 
   const cats = page
-    .getByRole("complementary", { name: "Filters" })
+    .getByRole("group", { name: "Filters" })
     .getByRole("radio", { name: "Cats" });
   await clickUntil(
     () => cats.click(),
@@ -50,7 +50,7 @@ test("a visitor browses every pet and filters are kept in the URL", async ({
   await expect(page).toHaveURL(/species=cat/);
   await expect(
     page
-      .getByRole("complementary", { name: "Filters" })
+      .getByRole("group", { name: "Filters" })
       .getByRole("radio", { name: "Cats" }),
   ).toBeChecked();
 
@@ -69,7 +69,7 @@ test("unknown query values are ignored", async ({ page }) => {
 test("filters that match nothing offer to clear them", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await open(page, "/pets?species=cat&size=large&age=baby&radius=5&sex=male");
-  await expect(page.getByText("No pets match those filters.")).toBeVisible();
+  await expect(page.getByText("Not a whisker matches those filters.")).toBeVisible();
 
   const clear = page.getByRole("button", { name: "Clear filters" }).first();
   await clickUntil(
@@ -107,7 +107,7 @@ test("on a phone, the Filters sheet applies and closes", async ({ page }) => {
 });
 
 const distances = async (page: Page) =>
-  (await page.getByRole("link", { name: /km away/ }).allInnerTexts()).map(
+  (await page.getByRole("link", { name: / \d+ days/ }).allInnerTexts()).map(
     (text) => Number(text.match(/(\d+) km away/)?.[1] ?? 0),
   );
 

@@ -1,9 +1,10 @@
 import {
-  DEFAULT_LOCALITY_NAME,
-  DEFAULT_RADIUS_KM,
+  filterRadiusKm,
+  searchArea,
   type CriteriaAnswers,
   type MatchCriteria,
   type MatchSelection,
+  type Place,
 } from "@/domain/matching/criteria";
 import { score } from "@/domain/matching/score";
 import { isInAgeBand } from "@/domain/pet/ageBand";
@@ -21,10 +22,6 @@ import {
   type BrowseQuery,
 } from "../../dto/browsePets";
 import type {
-  Locality,
-  LocalityRepository,
-} from "../../ports/LocalityRepository";
-import type {
   BrowseCandidate,
   BrowseFilters,
   PetRepository,
@@ -34,12 +31,11 @@ export type BrowsePage = Readonly<{
   total: number;
   items: readonly BrowseCandidate[];
   nextCursor: string | null;
-  locality: Locality;
   sort: BrowseSort;
   fitAvailable: boolean;
 }>;
 
-type Deps = Readonly<{ pets: PetRepository; localities: LocalityRepository }>;
+type Deps = Readonly<{ pets: PetRepository }>;
 
 /**
  * Maps parsed query filters to the repository's column filters.
@@ -55,9 +51,22 @@ export function toBrowseFilters(query: BrowseQuery): BrowseFilters {
     goodWithCats: query.cats,
     goodWithDogs: query.dogs,
     flatFriendly: query.flat,
-    radiusKm: query.radius,
+    radiusKm:
+      query.radius === undefined ? undefined : filterRadiusKm(query.radius),
     includeReserved: query.reserved ?? false,
   };
+}
+
+/** The place distances are measured from: the one in the URL, else the viewer's saved one. */
+function placeFor(
+  query: BrowseQuery,
+  saved: MatchSelection | null,
+): Place | null {
+  const { near, lat, lng } = query;
+  if (lat !== undefined && lng !== undefined) {
+    return { name: near ?? "", lat, lng };
+  }
+  return saved?.place ?? null;
 }
 
 /** The sentence answers that drive "best fit", from the URL or the viewer's saved ones. */
@@ -75,24 +84,18 @@ function criteriaFor(
  * Unknown or invalid query values are ignored rather than rejected. Best fit is
  * offered only when sentence answers are in the URL or saved; it is then the
  * default, otherwise newest is.
- * @param deps pet and locality stores
+ * @param deps pet store
  * @param params raw URL query params, including an optional `cursor`
  * @param saved the viewer's saved answers, or null
- * @returns a page with the total count, or NOT_FOUND for an unknown area, or
- * VALIDATION for a cursor that cannot be read
+ * @returns a page with the total count, or VALIDATION for a cursor that
+ * cannot be read
  */
 export async function browsePets(
-  { pets, localities }: Deps,
+  { pets }: Deps,
   params: Readonly<Record<string, string | string[] | undefined>>,
   saved: MatchSelection | null = null,
 ): Promise<Result<BrowsePage>> {
   const query = parseBrowseQuery(params);
-  const locality = query.locality
-    ? await localities.findById(query.locality)
-    : await localities.findByName(DEFAULT_LOCALITY_NAME);
-  if (!locality)
-    return err(domainError("NOT_FOUND", "We don't know that area."));
-
   const start = query.cursor ? decodeCursor(query.cursor) : null;
   if (query.cursor && !start) {
     return err(domainError("VALIDATION", "That page link is out of date."));
@@ -105,13 +108,16 @@ export async function browsePets(
       ? "newest"
       : (query.sort ?? (fitAvailable ? "best" : "newest"));
 
-  const origin = { lat: locality.lat, lng: locality.lng };
-  const candidates = await pets.browse(toBrowseFilters(query), origin);
+  const area = searchArea({
+    place: placeFor(query, saved) ?? undefined,
+    radiusKm: query.radius,
+  });
+  const candidates = await pets.browse(toBrowseFilters(query), area.origin);
   const { age } = query;
   const criteria: MatchCriteria | null = answers && {
     ...answers,
-    origin,
-    radiusKm: query.radius ?? DEFAULT_RADIUS_KM,
+    origin: area.origin,
+    radiusKm: area.radiusKm,
   };
 
   const ranked = candidates
@@ -142,7 +148,6 @@ export async function browsePets(
       last && after.length > BROWSE_PAGE_SIZE
         ? encodeCursor(last.position)
         : null,
-    locality,
     sort,
     fitAvailable,
   });

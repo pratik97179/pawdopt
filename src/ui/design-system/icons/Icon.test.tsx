@@ -7,7 +7,7 @@ import { iconPaths } from "./paths";
 describe("icon set", () => {
   it("has the PRD icon count with unique names", () => {
     expect(new Set(iconNames).size).toBe(iconNames.length);
-    expect(iconNames).toHaveLength(45);
+    expect(iconNames).toHaveLength(47);
   });
 
   it.each(iconNames)("%s has path data", (name) => {

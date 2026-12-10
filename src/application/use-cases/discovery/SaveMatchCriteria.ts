@@ -4,25 +4,20 @@ import { err, ok, type Result } from "@/domain/shared/Result";
 import type { Actor } from "../../Actor";
 import { matchAnswersSchema } from "../../dto/matchAnswers";
 import type { AdopterProfileRepository } from "../../ports/AdopterProfileRepository";
-import type { LocalityRepository } from "../../ports/LocalityRepository";
 
-type Deps = Readonly<{
-  profiles: AdopterProfileRepository;
-  localities: LocalityRepository;
-}>;
+type Deps = Readonly<{ profiles: AdopterProfileRepository }>;
 
 /**
- * Validates the sentence answers, radius and area and stores them on an
+ * Validates the sentence answers, place and radius and stores them on an
  * adopter's profile. Guests and other roles are validated only; the caller
  * keeps them in a cookie.
- * @param deps adopter profile and locality stores
+ * @param deps adopter profile store
  * @param actor the signed-in user, or null for a guest
- * @param input the answers with optional localityId and radiusKm, unvalidated
- * @returns the validated selection and whether it was stored, or
- * VALIDATION / NOT_FOUND
+ * @param input the answers with optional place and radiusKm, unvalidated
+ * @returns the validated selection and whether it was stored, or VALIDATION
  */
 export async function saveMatchCriteria(
-  { profiles, localities }: Deps,
+  { profiles }: Deps,
   actor: Actor | null,
   input: unknown,
 ): Promise<Result<{ answers: MatchSelection; stored: boolean }>> {
@@ -33,10 +28,6 @@ export async function saveMatchCriteria(
         criteria: "Choose one of the listed options.",
       }),
     );
-  }
-  const { localityId } = parsed.data;
-  if (localityId && !(await localities.findById(localityId))) {
-    return err(domainError("NOT_FOUND", "We don't know that area."));
   }
   if (actor?.role !== "adopter") {
     return ok({ answers: parsed.data, stored: false });

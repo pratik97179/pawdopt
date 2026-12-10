@@ -13,8 +13,8 @@ import {
 } from "@/domain/matching/specifications";
 import type { Database } from "../connection";
 import { petPhotos, pets, shelters } from "../schema";
-
-const MONTHS_PER_YEAR = 12;
+import { ageInMonths, waitingDaysSql } from "./petColumns";
+import { findPetProfile } from "./petProfileQuery";
 
 /** Great-circle distance in km between the shelter and a point, as SQL. */
 function distanceKmSql(lat: number, lng: number): SQL<number> {
@@ -24,8 +24,6 @@ function distanceKmSql(lat: number, lng: number): SQL<number> {
     power(sin(radians(${shelters.lng} - ${lng}::float8) / 2), 2)
   ))))::float8`;
 }
-
-const waitingDaysSql = sql<number>`coalesce(floor(extract(epoch from (now() - ${pets.listedAt})) / 86400), 0)::int`;
 
 /** Hard constraints that translate to column predicates. */
 function constraints(criteria: MatchCriteria): SQL[] {
@@ -60,6 +58,10 @@ function browseConstraints(filters: BrowseFilters): SQL[] {
 
 export class DrizzlePetRepository implements PetRepository {
   constructor(private readonly db: Database) {}
+
+  findProfile(id: string) {
+    return findPetProfile(this.db, id);
+  }
 
   async findMatches(
     criteria: MatchCriteria,
@@ -200,16 +202,4 @@ export class DrizzlePetRepository implements PetRepository {
       },
     }));
   }
-}
-
-function ageInMonths(estimate: number | null, birthDate: string | null) {
-  if (estimate !== null) return estimate;
-  if (!birthDate) return null;
-  const born = new Date(birthDate);
-  const now = new Date();
-  return (
-    (now.getUTCFullYear() - born.getUTCFullYear()) * MONTHS_PER_YEAR +
-    now.getUTCMonth() -
-    born.getUTCMonth()
-  );
 }

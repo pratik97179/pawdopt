@@ -1,5 +1,6 @@
 import type { MatchPage } from "@/application/use-cases/discovery/GetMatches";
 import {
+  cardAbout,
   cardAnnouncement,
   cardDetail,
   distanceLabel,
@@ -9,7 +10,7 @@ import type { LoosenSuggestion, Summary } from "./criteriaResult";
 export const DECK_SIZE = 9;
 
 /**
- * Turns a page of matches into the count, area and deck cards the screen shows.
+ * Turns a page of matches into the count, place and deck cards the screen shows.
  * @param page matches from GetMatches
  * @param loosen the change to suggest when nothing fits, if any
  * @returns summary with the total as the count and one card per item
@@ -21,8 +22,7 @@ export function toMatchSummary(
   return {
     ok: true,
     count: page.total,
-    locality: page.locality.name,
-    localityId: page.locality.id,
+    place: page.place,
     radiusKm: page.radiusKm,
     hidden: page.hidden,
     loosen,
@@ -34,6 +34,7 @@ export function toMatchSummary(
         item.pet.breed,
         item.pet.ageMonths,
       ),
+      about: cardAbout(item.pet.breed, item.pet.ageMonths),
       detail: cardDetail(item.pet.breed, item.pet.ageMonths, item.distanceKm),
       distance: distanceLabel(item.distanceKm),
       reasons: item.reasons,
