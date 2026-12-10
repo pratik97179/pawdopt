@@ -99,8 +99,7 @@ export function LocationCard({
     shownName.current = placeName;
   }, [placeName, motion]);
 
-  const pick = async ({ name, lat, lng }: PlaceResult) => {
-    await motion.stagger([...body.current!.querySelectorAll("li")], presets.sink, { step: "tight" });
+  const pick = ({ name, lat, lng }: PlaceResult) => {
     setText("");
     setActive(0);
     onPlace({ name, lat, lng });
@@ -117,7 +116,7 @@ export function LocationCard({
     } else if (event.key === "ArrowUp" && results.length) {
       setActive(Math.max(current - 1, 0));
     } else if (event.key === "Enter" && results[current]) {
-      void pick(results[current]);
+      pick(results[current]);
     } else {
       return;
     }
@@ -178,7 +177,7 @@ export function LocationCard({
                     role="option"
                     aria-selected={i === current}
                     onPointerDown={(event) => event.preventDefault()}
-                    onClick={() => void pick(result)}
+                    onClick={() => pick(result)}
                   >
                     <span>
                       {result.name}

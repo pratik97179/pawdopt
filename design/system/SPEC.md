@@ -273,7 +273,7 @@ type Choice<V extends string> = Readonly<{
 
 **Shared internal kit** (`compositions/burst/`, not exported outside compositions):
 - `BurstLayer`: top-layer `popover`, halo, ghost of the trigger.
-- `useBurst`: open/close policy, roving focus, close on Tab, scroll or resize.
+- `useBurst`: open/close policy over the behaviours (`useTopLayer`, `useDismiss`, `useFocusScope`). Each pattern adds `useRovingFocus` on its options and `useAnchor` for its stand-in and panel.
 - The motion presets `scatter` / `gather` (§7.5).
 
 `SentenceChoice` and `FacetChoice` each keep their own semantic API.
@@ -289,11 +289,13 @@ type Choice<V extends string> = Readonly<{
 
 | Hook | Responsibility |
 |---|---|
-| `usePresence(open)` | Keeps the node mounted through exit motion. Cancels on reopen. |
-| `useTopLayer(kind)` | `showModal()` for modal, `showPopover()` for non-modal; portal at `depth-overlay` when `popover` is unsupported (§8). |
-| `useDismiss(opts)` | Escape, outside press, scroll, resize. Each is opt-in. It always runs, so dismissal does not depend on native light dismiss. |
-| `useFocusScope(opts)` | Initial focus, optional trap, restore to trigger. |
-| `useScrollLock(active)` | Locks scrolling without layout shift (`scrollbar-gutter`), with the iOS fix: `overflow: hidden` on `html` plus `overscroll-behavior: contain` on the overlay. |
+| `usePresence(open, leave)` | Returns `{ mounted, leaving }`. State flips at once; `leave` runs while the node stays mounted, which unmounts when it settles. Reopening mid-exit keeps the node, and the enter motion retargets. `Presence` is built on it. |
+| `useTopLayer(open)` | Returns props for the overlay's layer (rendered through a portal). Shown as a manual popover in the top layer where supported, otherwise a fixed layer at `depth-overlay` (§8). Modal `showModal()` stays with `Dialog` (step 5). |
+| `useDismiss(active, { on, inside, onDismiss })` | Escape, Tab, outside (a press or focus arriving outside the `inside` elements), page scroll, resize. Each is opt-in. The handler gets the reason and event, so a caller can steer focus. It always runs, so dismissal does not depend on native light dismiss. |
+| `useFocusScope(container, active, { initial, restore })` | Initial focus (first tabbable by default, after roving tabindex has picked its entry), restore on close only when focus was inside or lost. The modal trap lands with `Dialog` in step 5. |
+| `useRovingFocus(group, active)` | The §9 roving tabindex contract over the group's element children. |
+| `useScrollLock(active)` | Counted lock: `data-scroll-locked` on `html`, styled `overflow: hidden` in globals (the iOS-safe target); the layer sets `overscroll-behavior: contain`. Scrollbars are hidden app-wide, so no gutter is needed against layout shift. |
+| `tabbables(root)`, `tabbableAfter(el)` | Tab order queries, for focus restore that moves on (Tab out of a burst). |
 | `useAnchor(trigger, floating, placement, active)` | Keeps a floating element attached to its trigger: `over` (a stand-in laid on the trigger) or `below` (start or centre, flips above, kept inside the viewport edge). Measured (§8). |
 
 **Policies** (compositions):
@@ -338,6 +340,7 @@ Motion sits in foundations and is independent of component styling. Any layer ma
    - Neighbours that jump (to another line, or back along one) glide there with `Flow` instead of teleporting.
 4. **Spring fits direction and intent.** Entrances and moves use the bouncier springs; an element that leaves for good (the burst gather, a fade out) uses `gentle`, so it settles without a wobble.
 5. **Interruptible.** Anything a user can re-trigger retargets from its current state instead of restarting.
+   - **State never waits on motion.** A pick, close or dismiss changes state at once (value, trigger, focus, ARIA). Exit motion plays alongside through `usePresence`, which keeps the leaving node mounted (and `inert`) until it settles. No `await animation → setState` chains and no timed pauses before a close; motions that belong together run concurrently and overlap.
 6. **Calm mode** is a variant of every preset, not an off switch. Reduced motion keeps opacity and colour and drops travel and scale.
 
 ### 7.2 Tokens
@@ -441,7 +444,7 @@ Targets are current evergreen Chrome, Safari and Firefox, plus iOS Safari 17+. F
 
 | Feature | Detection | Fallback |
 |---|---|---|
-| Popover API (`popover`, `showPopover`, `:popover-open`) | `"showPopover" in HTMLElement.prototype` | Render through a portal at `depth-overlay` with `position: fixed`. `useDismiss` provides light dismiss, and `useFocusScope` the focus handling. |
+| Popover API (`popover`, `showPopover`, `:popover-open`) | `"showPopover" in HTMLElement.prototype` | `useTopLayer` keeps the same portal layer, fixed at `depth-overlay`. `useDismiss` provides dismissal and `useFocusScope` the focus handling on both paths. |
 | `<dialog>` + `showModal()` | `"showModal" in HTMLDialogElement.prototype` | Supported in all targets; same portal path as above if absent. |
 | Anchor positioning (`anchor-name`, `position-anchor`, `position-try`) | `CSS.supports("anchor-name: --a")`, `@supports (anchor-name: --a)` in CSS | Not used yet. `useAnchor` measures the trigger (`getBoundingClientRect`) every animation frame while active and places with `translate`, so it never collides with motion on `transform`. Scroll and resize events are not enough: reflow (a word changing, a line wrapping, a `Morph`) moves the trigger without any event. Native anchor positioning is revisited with the top-layer burst in step 5, where it must also match the viewport-edge clamp and keep anchors that are `visibility: hidden`. |
 | `@starting-style` | No direct `@supports` test exists. Gate on `transition-behavior: allow-discrete`, which shipped alongside it: `supports("entryTransitions")` in JS, `@supports (transition-behavior: allow-discrete)` in CSS modules. | Without it, `Presence` plays the enter preset through WAAPI after mount. The end state is identical, and content is never hidden waiting for an animation. |
@@ -541,9 +544,9 @@ The sequence is expand → migrate → contract. Each step is one commit.
 |---|---|---|
 | 1 | Tokens v2 | New `tokens.json` (primitive and semantic tiers, motion tokens), generated css and ts with literal unions, spring→`linear()` compile with fallbacks, old names kept as aliases |
 | 2 | Platform and motion | `platform.ts` detection; motion engine, channels, presets with calm variants; `Presence`, `Stagger`, `Morph`, `Flow`, `Reveal`; every motion a spring; burst and location motion ported to it; `useAnchor` brought forward from step 3, since burst stand-ins must follow their reflowing trigger |
-| 3 | Behaviours | `useControllable`, `useRovingFocus`, `useDismiss`, `useFocusScope`, `useTopLayer` (with portal fallback), `useAnchor` (with measured fallback), `useScrollLock` |
-| 4 | Primitives | Text, Stack, Row, Grid, Surface, Action, IconAction, inputs, Range, media, feedback, with showcase entries |
-| 5 | Compositions | Field, choices (plus burst kit on the top layer), overlays, Toaster, PrintStack, EmptyState, with showcase entries; z-index 190/200 removed |
+| 3 | Behaviours | `useRovingFocus`, `useDismiss`, `useFocusScope`, `useTopLayer` (with portal fallback), `useScrollLock`, tab order queries; bursts and the location picker ported onto them. `useControllable` moves to step 4 with the primitives that consume it; the modal trap to step 5 with `Dialog`. |
+| 4 | Primitives | `useControllable`; Text, Stack, Row, Grid, Surface, Action, IconAction, inputs, Range, media, feedback, with showcase entries |
+| 5 | Compositions | Field, choices (burst kit, already on the top layer since step 3), overlays, Toaster, PrintStack, EmptyState, with showcase entries; z-index 190/200 removed |
 | 6 | Pets layer | PetPrint, MatchDeck, CriteriaSentence and DistanceDial moved; domain code removed from the system |
 | 7 | Features | Migrate `/`, then `/pets`, `/pets/[id]`, then auth |
 | 8 | Contract | Delete `design-system/`, drop aliases, finish the gallery, add layer READMEs |

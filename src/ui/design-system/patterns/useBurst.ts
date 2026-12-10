@@ -1,91 +1,90 @@
 "use client";
 
-import {
-  useEffect,
-  useRef,
-  useState,
-  type KeyboardEvent,
-  type RefObject,
-} from "react";
+import { useRef, useState, type RefObject } from "react";
+import { tabbableAfter } from "@/ui/system/foundations/behaviours/tabbable";
+import { useDismiss, type DismissReason } from "@/ui/system/foundations/behaviours/useDismiss";
+import { useFocusScope } from "@/ui/system/foundations/behaviours/useFocusScope";
+import { useTopLayer } from "@/ui/system/foundations/behaviours/useTopLayer";
 import { gather, presets, scatter } from "@/ui/system/foundations/motion/presets";
 import { useMotionScope } from "@/ui/system/foundations/motion/scope";
+import { usePresence } from "@/ui/system/foundations/motion/usePresence";
 
-const NAV: Record<string, (i: number, n: number) => number> = {
-  ArrowRight: (i, n) => (i + 1) % n,
-  ArrowDown: (i, n) => (i + 1) % n,
-  ArrowLeft: (i, n) => (i - 1 + n) % n,
-  ArrowUp: (i, n) => (i - 1 + n) % n,
-  Home: () => 0,
-  End: (_, n) => n - 1,
-};
+type Parts = Readonly<{
+  /** the element the options burst from */
+  trigger: RefObject<HTMLElement | null>;
+  /** the panel: presses and focus inside it keep the burst open */
+  panel: RefObject<HTMLElement | null>;
+  /** the container whose children are the options */
+  options: RefObject<HTMLElement | null>;
+  /** elements that fade out while the options are pulled back */
+  fades: readonly RefObject<HTMLElement | null>[];
+}>;
+
+const DISMISS: readonly DismissReason[] = ["escape", "tab", "outside", "scroll", "resize"];
 
 /**
- * Open state shared by the burst patterns: options spring out of a trigger over
- * a halo and are pulled back into it on close. Escape or Tab closes and returns
- * focus to the trigger; resizing or scrolling closes without moving focus.
- * @param trigger the element the options burst from
- * @param items container whose children are the options
- * @param fades elements that fade out while the options are pulled back
- * @returns whether it is open, whether it is closing (the trigger's stand-in
- *   settles back into its resting look meanwhile), show, close, `burst` to spring the options out
- *   once placed, the motion scope for extra entrances, and a keydown handler
- *   that moves focus between the options with arrows, Home and End
+ * Open and close policy shared by the burst patterns: options spring out of
+ * a trigger over a halo, in the top layer, and are pulled back into it on
+ * close. Closing is immediate (the trigger, focus and ARIA update at once);
+ * the gather plays alongside while the layer stays mounted, and opening again
+ * mid-gather scatters from where the options are. Escape, a press outside the
+ * panel, scrolling or resizing close it and return focus to the trigger; Tab
+ * closes it and moves on to the control after the trigger (Shift+Tab lands on
+ * the trigger).
+ * @param parts the trigger, panel, options container and fading parts
+ * @returns whether it is open, whether the layer is mounted, whether it is
+ *   leaving (the trigger's stand-in settles back into its resting look
+ *   meanwhile), show, close, `burst` to spring the options out once placed,
+ *   the motion scope for extra entrances, and props for the layer element
+ *   (inert while leaving, so nothing in it can be pressed or tabbed to)
  */
-export function useBurst(
-  trigger: RefObject<HTMLElement | null>,
-  items: RefObject<HTMLElement | null>,
-  fades: readonly RefObject<HTMLElement | null>[],
-) {
+export function useBurst({ trigger, panel, options, fades }: Parts) {
   const [open, setOpen] = useState(false);
-  const busy = useRef(false);
-  const [closing, setClosing] = useState(false);
+  const leave = useRef<"trigger" | "onward">("trigger");
   const motion = useMotionScope();
 
-  const burst = (from: DOMRect) => {
-    if (!items.current) return;
-    void motion.stagger([...items.current.children], scatter(from), { step: "loose" });
-  };
-
-  const close = async (refocus = true) => {
-    if (!items.current || !trigger.current || busy.current) return;
-    busy.current = true;
-    setClosing(true);
+  const { mounted, leaving } = usePresence(open, () => {
+    if (!options.current || !trigger.current) return Promise.resolve();
     const into = trigger.current.getBoundingClientRect();
-    const done = await Promise.all([
-      motion.stagger([...items.current.children], gather(into), { step: "tight" }),
+    return Promise.all([
+      motion.stagger([...options.current.children], gather(into), { step: "tight" }),
       ...fades.flatMap((ref) => (ref.current ? [motion.run(ref.current, presets.fadeOut)] : [])),
     ]);
-    busy.current = false;
-    setClosing(false);
-    if (!done.every(Boolean)) return;
-    setOpen(false);
-    if (refocus) trigger.current?.focus();
+  });
+  const layer = { ...useTopLayer(mounted), inert: leaving };
+
+  const burst = (from: DOMRect) => {
+    if (!options.current) return;
+    fades.forEach((ref) => ref.current && motion.play(ref.current, presets.fadeIn));
+    void motion.stagger([...options.current.children], scatter(from), { step: "loose" });
   };
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (event: globalThis.KeyboardEvent) => {
-      if (event.key === "Escape" || event.key === "Tab") void close();
-    };
-    const away = () => void close(false);
-    document.addEventListener("keydown", onKey);
-    addEventListener("resize", away);
-    addEventListener("scroll", away, { passive: true });
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      removeEventListener("resize", away);
-      removeEventListener("scroll", away);
-    };
+  const close = () => setOpen(false);
+
+  useDismiss(open, {
+    on: DISMISS,
+    inside: [panel],
+    onDismiss: (reason, event) => {
+      if (reason === "tab") {
+        event.preventDefault();
+        leave.current = (event as KeyboardEvent).shiftKey ? "trigger" : "onward";
+      }
+      close();
+    },
   });
 
-  const move = (event: KeyboardEvent<HTMLElement>) => {
-    const step = NAV[event.key];
-    if (!step) return;
-    event.preventDefault();
-    const options = [...event.currentTarget.children] as HTMLElement[];
-    const at = options.indexOf(document.activeElement as HTMLElement);
-    options[step(Math.max(0, at), options.length)]?.focus();
+  useFocusScope(panel, open, {
+    restore: () => {
+      const from = trigger.current;
+      if (!from) return null;
+      return leave.current === "onward" ? (tabbableAfter(from) ?? from) : from;
+    },
+  });
+
+  const show = () => {
+    leave.current = "trigger";
+    setOpen(true);
   };
 
-  return { open, closing, show: () => setOpen(true), close, burst, motion, move };
+  return { open, mounted, leaving, show, close, burst, motion, layer };
 }

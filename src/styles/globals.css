@@ -20,6 +20,11 @@ html {
   text-size-adjust: 100%;
 }
 
+/* set by useScrollLock while an overlay holds the page still */
+html[data-scroll-locked] {
+  overflow: hidden;
+}
+
 body {
   margin: 0;
   overflow-x: clip;

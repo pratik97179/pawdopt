@@ -1,5 +1,5 @@
 import { isCalm } from "@/ui/system/foundations/motion/calm";
-import { BOUNCY, ELASTIC, IN_BACK } from "./curves";
+import { BOUNCY, ELASTIC, IN_BACK, OUT } from "./curves";
 import { stackOnto, wipeTo } from "./stack";
 
 type Dot = Readonly<{ x: number; y: number; r: number }>;
@@ -47,14 +47,22 @@ function inkOf(dot: HTMLElement): Dot {
 
 const circle = (r: number, at: Dot) => `circle(${r}px at ${at.x}px ${at.y}px)`;
 
-/** Lets the full stop swallow the sheet with a jelly wobble. */
+/**
+ * Lets the full stop swallow the sheet with a jelly wobble. The sheet's last
+ * circle is the dot's own size and place, so the dot takes over from it at
+ * rest and only then gulps (bulges and wobbles back), with no jump in shape.
+ */
 function settle(navDot: HTMLElement, at: Dot): void {
   const b = navDot.getBoundingClientRect();
   navDot.style.transformOrigin = `${at.x - b.left}px ${at.y - b.top}px`;
-  navDot.animate([{ transform: "scale(3.2, 2.2)" }, { transform: "none" }], {
-    duration: 900,
-    easing: ELASTIC,
-  });
+  navDot.animate(
+    [
+      { transform: "none", easing: OUT },
+      { transform: "scale(1.7, 1.35)", offset: 0.18, easing: ELASTIC },
+      { transform: "none" },
+    ],
+    { duration: 900 },
+  );
 }
 
 /** Hides the page's deck until the wipe reveals it. */
@@ -118,6 +126,7 @@ export async function handoff({ root, sheet, word, tagline, pile, shade }: Parts
       fill: "forwards",
     }).finished;
     await close;
+    sheet.style.visibility = "hidden";
     settle(navDot, dot);
     await Promise.all([flight, stacked]);
     if (onDeck) await wipeTo(pile, layer, shade, onDeck.el, uncover);

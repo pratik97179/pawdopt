@@ -6,6 +6,7 @@ import { createPortal } from "react-dom";
 import { photoVariantPath } from "@/domain/pet/PhotoVariants";
 import { Icon } from "../../icons/Icon";
 import { useAnchor, type Placement } from "@/ui/system/foundations/behaviours/useAnchor";
+import { useRovingFocus } from "@/ui/system/foundations/behaviours/useRovingFocus";
 import { Morph } from "@/ui/system/foundations/motion/Morph";
 import { presets } from "@/ui/system/foundations/motion/presets";
 import { durations } from "@/ui/system/foundations/tokens/tokens";
@@ -14,8 +15,6 @@ import styles from "./PhotoBurst.module.css";
 
 const OVER_PILL: Placement = { side: "over" };
 const UNDER_PILL: Placement = { side: "below", align: "center", gap: 0.9, edge: 1 };
-/** How long a single pick shows before the burst closes, in ms. */
-const SETTLE_MS = 520;
 
 export type PhotoChoice = Readonly<{
   id: string;
@@ -71,15 +70,17 @@ export function PhotoBurst({
   const ghost = useRef<HTMLSpanElement>(null);
   const ask = useRef<HTMLParagraphElement>(null);
   const tail = useRef<HTMLDivElement>(null);
-  const { open, closing, show, close, burst, motion, move } = useBurst(pill, row, [
-    halo,
-    ask,
-    tail,
-  ]);
+  const { open, mounted, leaving, show, close, burst, motion, layer } = useBurst({
+    trigger: pill,
+    panel,
+    options: row,
+    fades: [halo, ask, tail],
+  });
   const picked = value !== null;
   const text = value ?? label;
-  useAnchor(pill, ghost, OVER_PILL, open);
-  useAnchor(pill, panel, UNDER_PILL, open);
+  useAnchor(pill, ghost, OVER_PILL, mounted);
+  useAnchor(pill, panel, UNDER_PILL, mounted);
+  useRovingFocus(row, open && !children);
 
   useLayoutEffect(() => {
     if (!open) return;
@@ -88,17 +89,11 @@ export function PhotoBurst({
       step: "loose",
       delay: durations.settle,
     });
-    const first = row.current!.querySelector<HTMLElement>(
-      '[aria-checked="true"], [role="slider"]',
-    );
-    (first ?? (row.current!.firstElementChild as HTMLElement | null))?.focus({
-      preventScroll: true,
-    });
   }, [open]);
 
   const pick = (id: string) => {
     onToggle?.(id);
-    if (!multi) window.setTimeout(() => void close(), SETTLE_MS);
+    if (!multi) close();
   };
 
   return (
@@ -113,26 +108,21 @@ export function PhotoBurst({
           aria-haspopup="dialog"
           aria-expanded={open}
           aria-label={value ? `${label}: ${value}` : label}
-          onClick={() => (open ? void close() : show())}
+          onClick={() => (open ? close() : show())}
         >
           <span className={styles.label}>{text}</span>
           <Icon name="chevron-down" size={14} />
         </button>
       </Morph>
-      {open
+      {mounted
         ? createPortal(
-            <>
-              <div
-                ref={halo}
-                className={styles.halo}
-                aria-hidden="true"
-                onClick={() => void close()}
-              />
+            <div {...layer}>
+              <div ref={halo} className={styles.halo} aria-hidden="true" />
               <Morph on={text}>
                 <span
                   ref={ghost}
                   className={styles.ghost}
-                  data-closing={closing || undefined}
+                  data-closing={leaving || undefined}
                   data-set={value !== null || undefined}
                   aria-hidden="true"
                 >
@@ -160,7 +150,6 @@ export function PhotoBurst({
                     role={multi ? "group" : "radiogroup"}
                     aria-label={label}
                     className={styles.row}
-                    onKeyDown={move}
                   >
                     {choices.map((c) => (
                       <button
@@ -205,7 +194,7 @@ export function PhotoBurst({
                   <span aria-live="polite">{summary}</span>
                 </div>
               </div>
-            </>,
+            </div>,
             document.body,
           )
         : null}

@@ -1,12 +1,17 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { Place } from "@/domain/matching/criteria";
 import { Icon } from "@/ui/design-system/icons/Icon";
+import { useDismiss } from "@/ui/system/foundations/behaviours/useDismiss";
+import { useFocusScope } from "@/ui/system/foundations/behaviours/useFocusScope";
+import { useScrollLock } from "@/ui/system/foundations/behaviours/useScrollLock";
+import { useTopLayer } from "@/ui/system/foundations/behaviours/useTopLayer";
 import { LocationCard } from "./LocationCard";
 import { growFrom, presets, shrinkInto } from "@/ui/system/foundations/motion/presets";
 import { useMotionScope } from "@/ui/system/foundations/motion/scope";
+import { usePresence } from "@/ui/system/foundations/motion/usePresence";
 import { useLocateOnArrival } from "./useLocateOnArrival";
 import styles from "./LocationPicker.module.css";
 
@@ -19,7 +24,8 @@ type Patch = Readonly<{ place?: Place | undefined; radiusKm?: number }>;
 /**
  * The home page's location pill. On arrival it asks for the adopter's
  * position and names it; clicking it grows a card for searching an area and
- * setting how far to look.
+ * setting how far to look. Closing is immediate: the pill is back at once and
+ * the card shrinks into it, fading, while its contents sink away.
  * @param place the chosen place, or null
  * @param radiusKm the chosen radius
  * @param onChange called with the place or radius the adopter changed
@@ -36,8 +42,19 @@ export function LocationPicker({
   const [open, setOpen] = useState(false);
   const pill = useRef<HTMLButtonElement>(null);
   const card = useRef<HTMLDivElement>(null);
-  const closing = useRef(false);
+  const scrim = useRef<HTMLDivElement>(null);
   const motion = useMotionScope();
+  const { mounted, leaving } = usePresence(open, () => {
+    const el = card.current;
+    if (!el || !pill.current) return Promise.resolve();
+    return Promise.all([
+      motion.run(el, shrinkInto(pill.current.getBoundingClientRect())),
+      motion.run(el, presets.fadeOut),
+      motion.stagger([...el.children], presets.sink, { step: "tight" }),
+      scrim.current ? motion.run(scrim.current, presets.fadeOut) : null,
+    ]);
+  });
+  const layer = { ...useTopLayer(mounted), inert: leaving };
   const locating = useLocateOnArrival(place !== null, (found) =>
     onChange({ place: found }),
   );
@@ -57,36 +74,17 @@ export function LocationPicker({
     el.style.left = `${Math.max(edge, left)}px`;
     el.style.top = `${Math.max(edge, top)}px`;
     motion.play(el, growFrom(from));
+    motion.play(el, presets.fadeIn);
+    if (scrim.current) motion.play(scrim.current, presets.fadeIn);
     void motion.stagger([...el.children], presets.rise, { step: "tight" });
-    el.querySelector("input")?.focus({ preventScroll: true });
   }, [open]);
 
-  const close = async () => {
-    if (!card.current || !pill.current || closing.current) return;
-    closing.current = true;
-    const done = await motion.run(card.current, shrinkInto(pill.current.getBoundingClientRect()));
-    closing.current = false;
-    if (!done) return;
-    setOpen(false);
-    pill.current?.focus();
-  };
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") void close();
-    };
-    const onFocus = (event: FocusEvent) => {
-      const target = event.target as Node;
-      if (!card.current?.contains(target) && target !== pill.current) void close();
-    };
-    document.addEventListener("keydown", onKey);
-    document.addEventListener("focusin", onFocus);
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.removeEventListener("focusin", onFocus);
-    };
+  useDismiss(open, { on: ["escape", "outside"], inside: [card, pill], onDismiss: () => setOpen(false) });
+  useFocusScope(card, open, {
+    initial: () => card.current?.querySelector("input"),
+    restore: () => pill.current,
   });
+  useScrollLock(open);
 
   return (
     <div className={styles.picker}>
@@ -105,18 +103,20 @@ export function LocationPicker({
         <span className={styles.label}>{label}</span>
         <Icon name="chevron-down" size={14} />
       </button>
-      {open
+      {mounted
         ? createPortal(
-            <div className={styles.picker}>
-              <div className={styles.scrim} onClick={() => void close()} />
-              <LocationCard
-                ref={card}
-                place={place}
-                radiusKm={radiusKm}
-                onPlace={(next) => onChange({ place: next })}
-                onRadius={(km) => onChange({ radiusKm: km })}
-                onClear={() => onChange({ place: undefined })}
-              />
+            <div {...layer}>
+              <div className={styles.picker}>
+                <div ref={scrim} className={styles.scrim} />
+                <LocationCard
+                  ref={card}
+                  place={place}
+                  radiusKm={radiusKm}
+                  onPlace={(next) => onChange({ place: next })}
+                  onRadius={(km) => onChange({ radiusKm: km })}
+                  onClear={() => onChange({ place: undefined })}
+                />
+              </div>
             </div>,
             document.body,
           )

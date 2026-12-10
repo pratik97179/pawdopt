@@ -1,4 +1,4 @@
-import type { HTMLAttributes, Ref } from "react";
+import { useEffect, useLayoutEffect, useRef, type HTMLAttributes, type Ref, type RefObject } from "react";
 import Image from "next/image";
 import { photoVariantPath } from "@/domain/pet/PhotoVariants";
 import { Icon } from "../../icons/Icon";
@@ -18,6 +18,7 @@ import styles from "./MatchDeck.module.css";
  * @param index zero-based place in the deck
  * @param total number of cards in the deck
  * @param leaving true while the card animates out
+ * @param onLeft called once its leaving motion has finished
  * @param innerRef ref to the card element
  * @param gesture pointer handlers for the top card
  * @param open true when a tap has opened the print
@@ -29,6 +30,7 @@ export function DeckCard({
   index,
   total,
   leaving = false,
+  onLeft,
   innerRef,
   gesture,
   open = false,
@@ -39,19 +41,44 @@ export function DeckCard({
   index: number;
   total: number;
   leaving?: boolean;
+  onLeft?: () => void;
   innerRef?: Ref<HTMLElement>;
   gesture?: HTMLAttributes<HTMLElement>;
   open?: boolean;
   onToggle?: () => void;
 }>) {
-  const top = position === 0;
+  const own = useRef<HTMLElement | null>(null);
+  const latest = useRef(onLeft);
+  useLayoutEffect(() => {
+    latest.current = onLeft;
+  });
+
+  useEffect(() => {
+    const card = own.current;
+    if (!leaving || !card) return;
+    let live = true;
+    void Promise.allSettled(card.getAnimations().map((motion) => motion.finished)).then(() => {
+      if (live) latest.current?.();
+    });
+    return () => {
+      live = false;
+    };
+  }, [leaving]);
+
+  const attach = (node: HTMLElement | null) => {
+    own.current = node;
+    if (typeof innerRef === "function") innerRef(node);
+    else if (innerRef) (innerRef as RefObject<HTMLElement | null>).current = node;
+  };
+
+  const top = position === 0 && !leaving;
   const tiles = pet.reasons.slice(0, MAX_FIT_REASONS).flatMap((reason) => {
     const icon = reasonIcon(reason);
     return icon ? [{ reason, icon }] : [];
   });
   return (
     <article
-      ref={innerRef}
+      ref={attach}
       className={styles.card}
       data-pos={position}
       data-leaving={leaving ? "left" : undefined}

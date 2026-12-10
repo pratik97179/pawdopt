@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useState, type ReactNode } from "react";
+import { useLayoutEffect, type ReactNode } from "react";
 import { presets, type PresetName } from "./presets";
 import { useMotionScope } from "./scope";
+import { usePresence } from "./usePresence";
 import { useSlot } from "./useSlot";
 
 /**
@@ -25,28 +26,22 @@ export function Presence({
   exit?: PresetName;
   children: ReactNode;
 }>) {
-  const [mounted, setMounted] = useState(show);
   const { ref, element } = useSlot<HTMLElement>(children);
   const motion = useMotionScope();
-  if (show && !mounted) setMounted(true);
+  const { mounted } = usePresence(show, () =>
+    ref.current ? motion.run(ref.current, presets[exit]) : Promise.resolve(),
+  );
 
   useLayoutEffect(() => {
-    if (!show || !ref.current) return;
-    ref.current.removeAttribute("data-presence");
-    motion.play(ref.current, presets[enter]);
+    const el = ref.current;
+    if (!el) return;
+    if (show) {
+      el.removeAttribute("data-presence");
+      motion.play(el, presets[enter]);
+    } else {
+      el.setAttribute("data-presence", "leaving");
+    }
   }, [show, enter, motion, ref]);
-
-  useEffect(() => {
-    if (show || !mounted || !ref.current) return;
-    let live = true;
-    ref.current.setAttribute("data-presence", "leaving");
-    void motion.run(ref.current, presets[exit]).then((done) => {
-      if (live && done) setMounted(false);
-    });
-    return () => {
-      live = false;
-    };
-  }, [show, mounted, exit, motion, ref]);
 
   return mounted ? element : null;
 }

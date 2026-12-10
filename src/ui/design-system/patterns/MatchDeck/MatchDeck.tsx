@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { useRef, useState, type PointerEvent } from "react";
 import type { MatchSelection } from "@/domain/matching/criteria";
 import { DeckEmpty } from "./DeckEmpty";
 import { DeckActions } from "./DeckActions";
@@ -9,8 +9,6 @@ import { DeckSkeleton } from "./DeckSkeleton";
 import type { DeckCardData } from "./deckCard.utils";
 import { useDeckGesture } from "./useDeckGesture";
 import styles from "./MatchDeck.module.css";
-
-export const LEAVE_MS = 250;
 
 export type DeckLoosen = Readonly<{ label: string; selection: MatchSelection }>;
 
@@ -34,13 +32,15 @@ function untilt(event: PointerEvent<HTMLElement>) {
  * Stack of the best-fitting pets as photo prints: the top print in front, two fanned behind.
  * Hovering, focusing or tapping the deck opens the top print to show the pet's details.
  * "Not for me" works by button, ArrowLeft while focus is in the deck, or a
- * left swipe; the card animates out and then `onDismiss` runs.
+ * left swipe. A pass counts at once: `onDismiss` runs and the next print is
+ * on top straight away, while the passed one animates out above it. Passes
+ * can follow each other as fast as the adopter likes.
  * @param cards pets in rank order
  * @param count how many pets fit in total
  * @param hidden how many fitting pets are hidden by dismissals
  * @param loosen the one change that would give matches when none fit
  * @param busy marks the deck as updating while new matches load
- * @param onDismiss called with the pet id once its card has left
+ * @param onDismiss called with the pet id as soon as it is passed
  * @param onLoosen called when the suggested change is chosen
  */
 export function MatchDeck({
@@ -60,28 +60,25 @@ export function MatchDeck({
   onDismiss: (petId: string) => void;
   onLoosen: (selection: MatchSelection) => void;
 }>) {
-  const [leavingId, setLeavingId] = useState<string | null>(null);
+  const [gone, setGone] = useState<readonly DeckCardData[]>([]);
   const [announcement, setAnnouncement] = useState("");
   const [openId, setOpenId] = useState<string | null>(null);
   const topRef = useRef<HTMLElement>(null);
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const top = cards[0];
-
-  useEffect(() => () => clearTimeout(timer.current), []);
+  const staying = cards.filter((card) => !gone.some((left) => left.id === card.id));
+  const top = staying[0];
 
   const pass = () => {
-    if (!top || leavingId) return;
-    setLeavingId(top.id);
-    setAnnouncement(cards[1]?.announce ?? "");
-    timer.current = setTimeout(() => {
-      setLeavingId(null);
-      onDismiss(top.id);
-    }, LEAVE_MS);
+    if (!top) return;
+    setGone((list) => [...list, top]);
+    setAnnouncement(staying[1]?.announce ?? "");
+    onDismiss(top.id);
   };
+
+  const forget = (id: string) => setGone((list) => list.filter((left) => left.id !== id));
 
   const gesture = useDeckGesture(topRef, pass);
 
-  if (cards.length === 0) {
+  if (staying.length === 0) {
     if (count > 0) return <DeckSkeleton />;
     if (hidden > 0)
       return (
@@ -127,27 +124,33 @@ export function MatchDeck({
         onPointerMove={tilt}
         onPointerLeave={untilt}
       >
-        {cards.map((pet, index) => (
-          <DeckCard
-            key={pet.id}
-            pet={pet}
-            position={index < 3 ? (index as 0 | 1 | 2) : "hide"}
-            index={index}
-            total={cards.length}
-            leaving={pet.id === leavingId}
-            innerRef={index === 0 ? topRef : undefined}
-            gesture={index === 0 ? gesture : undefined}
-            open={pet.id === openId}
-            onToggle={
-              index === 0
-                ? () => {
-                    if (matchMedia("(hover: none)").matches)
-                      setOpenId(openId === pet.id ? null : pet.id);
-                  }
-                : undefined
-            }
-          />
-        ))}
+        {[...gone, ...staying].map((pet) => {
+          const leaving = gone.includes(pet);
+          const index = leaving ? 0 : staying.indexOf(pet);
+          const isTop = !leaving && index === 0;
+          return (
+            <DeckCard
+              key={pet.id}
+              pet={pet}
+              position={leaving ? 0 : index < 3 ? (index as 0 | 1 | 2) : "hide"}
+              index={index}
+              total={staying.length}
+              leaving={leaving}
+              onLeft={leaving ? () => forget(pet.id) : undefined}
+              innerRef={isTop ? topRef : undefined}
+              gesture={isTop ? gesture : undefined}
+              open={isTop && pet.id === openId}
+              onToggle={
+                isTop
+                  ? () => {
+                      if (matchMedia("(hover: none)").matches)
+                        setOpenId(openId === pet.id ? null : pet.id);
+                    }
+                  : undefined
+              }
+            />
+          );
+        })}
       </div>
       <p className={styles.hint} aria-hidden="true">
         <span className={styles.mouse}>Hover</span>
@@ -156,7 +159,6 @@ export function MatchDeck({
       </p>
       <DeckActions
         onPass={pass}
-        disabled={leavingId !== null}
         meet={{ name: top.name, href: `/pets/${top.id}` }}
       />
       <p className={styles.visuallyHidden} role="status" aria-live="polite">

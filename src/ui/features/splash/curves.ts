@@ -11,3 +11,6 @@ export const IN_BACK = "cubic-bezier(.6,-0.28,.735,.045)";
 
 /** Slow start and finish, quick through the middle. */
 export const IN_OUT = "cubic-bezier(.77,0,.175,1)";
+
+/** Fast start, gentle landing. */
+export const OUT = "cubic-bezier(.2,.8,.3,1)";
