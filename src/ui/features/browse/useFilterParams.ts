@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useMemo, useTransition } from "react";
+import { useCallback, useMemo, useOptimistic, useTransition } from "react";
 import {
   activeFilterCount,
   FILTER_KEYS,
@@ -12,7 +12,9 @@ import {
 export type FilterKey = (typeof FILTER_KEYS)[number];
 
 /**
- * Browse filters held in the URL query, edited with router.replace.
+ * Browse filters held in the URL query, edited with router.replace. A change
+ * shows at once: the query is optimistic until the navigation lands, so
+ * controls never wait on the server to reflect what was picked.
  * @returns the parsed query, the active filter count, setters (one key or
  *   several at once) and a pending flag
  */
@@ -21,24 +23,24 @@ export function useFilterParams() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [pending, startTransition] = useTransition();
+  const [search, showSearch] = useOptimistic(searchParams.toString());
 
   const query: BrowseQuery = useMemo(
-    () => parseBrowseQuery(Object.fromEntries(searchParams)),
-    [searchParams],
+    () => parseBrowseQuery(Object.fromEntries(new URLSearchParams(search))),
+    [search],
   );
 
   const replace = useCallback(
     (change: (params: URLSearchParams) => void) => {
-      const params = new URLSearchParams(searchParams);
+      const params = new URLSearchParams(search);
       change(params);
-      const search = params.toString();
-      startTransition(() =>
-        router.replace(search ? `${pathname}?${search}` : pathname, {
-          scroll: false,
-        }),
-      );
+      const next = params.toString();
+      startTransition(() => {
+        showSearch(next);
+        router.replace(next ? `${pathname}?${next}` : pathname, { scroll: false });
+      });
     },
-    [pathname, router, searchParams],
+    [pathname, router, search, showSearch],
   );
 
   const setFilters = useCallback(

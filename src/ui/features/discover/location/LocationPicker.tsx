@@ -5,7 +5,8 @@ import { createPortal } from "react-dom";
 import type { Place } from "@/domain/matching/criteria";
 import { Icon } from "@/ui/design-system/icons/Icon";
 import { LocationCard } from "./LocationCard";
-import { growFrom, shrinkInto } from "./motion";
+import { growFrom, presets, shrinkInto } from "@/ui/system/foundations/motion/presets";
+import { useMotionScope } from "@/ui/system/foundations/motion/scope";
 import { useLocateOnArrival } from "./useLocateOnArrival";
 import styles from "./LocationPicker.module.css";
 
@@ -36,6 +37,7 @@ export function LocationPicker({
   const pill = useRef<HTMLButtonElement>(null);
   const card = useRef<HTMLDivElement>(null);
   const closing = useRef(false);
+  const motion = useMotionScope();
   const locating = useLocateOnArrival(place !== null, (found) =>
     onChange({ place: found }),
   );
@@ -54,15 +56,17 @@ export function LocationPicker({
     const top = Math.min(from.top - FRAME_REM * rem, innerHeight - edge - el.offsetHeight);
     el.style.left = `${Math.max(edge, left)}px`;
     el.style.top = `${Math.max(edge, top)}px`;
-    growFrom(el, pill.current!, [...el.children] as HTMLElement[]);
+    motion.play(el, growFrom(from));
+    void motion.stagger([...el.children], presets.rise, { step: "tight" });
     el.querySelector("input")?.focus({ preventScroll: true });
   }, [open]);
 
   const close = async () => {
-    if (!card.current || closing.current) return;
+    if (!card.current || !pill.current || closing.current) return;
     closing.current = true;
-    await shrinkInto(card.current, pill.current!);
+    const done = await motion.run(card.current, shrinkInto(pill.current.getBoundingClientRect()));
     closing.current = false;
+    if (!done) return;
     setOpen(false);
     pill.current?.focus();
   };

@@ -23,11 +23,20 @@
 }
 
 .pill svg {
+  flex: none;
   color: var(--color-text-muted);
+}
+
+/* the pill as its own popover's trigger: the chevron turns while expanded */
+.trigger {
+  composes: pill;
+}
+
+.trigger svg {
   transition: transform var(--motion-base) var(--ease-spring);
 }
 
-.pill[aria-expanded="true"] svg {
+.trigger[aria-expanded="true"] svg {
   transform: rotate(180deg);
 }
 
@@ -76,7 +85,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .pill,
-  .pill svg,
+  .trigger svg,
   .panel {
     transition: none;
     animation: none;

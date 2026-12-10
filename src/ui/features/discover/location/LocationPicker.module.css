@@ -68,7 +68,7 @@
   z-index: 190;
   background: rgb(251 248 244 / 0.45);
   backdrop-filter: blur(2px);
-  animation: fade-in 360ms var(--ease-out);
+  animation: fade-in var(--motion-spring-snappy-duration) var(--motion-spring-snappy);
 }
 
 @keyframes fade-in {

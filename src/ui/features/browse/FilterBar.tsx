@@ -1,6 +1,7 @@
 "use client";
 
 import { PhotoBurst } from "@/ui/design-system/patterns/PhotoBurst/PhotoBurst";
+import { Flow } from "@/ui/system/foundations/motion/Flow";
 import { SegmentedControl } from "@/ui/design-system/primitives/SegmentedControl";
 import {
   choiceId,
@@ -61,54 +62,55 @@ export function FilterBar({
         value={query.species ?? ANY}
         onChange={(v) => setFilter("species", v === ANY ? undefined : v)}
       />
-      <div className={styles.pills}>
-        {FACETS.map((facet) => (
+      <Flow>
+        <div className={styles.pills}>
+          {FACETS.map((facet) => (
+            <PhotoBurst
+              key={facet.label}
+              label={facet.label}
+              value={shown(facet)}
+              question={facet.question}
+              clearLabel={facet.clear}
+              multi={facet.multi}
+              choices={facet.choices.map((c) => {
+                const preview = previews[choiceId(c)];
+                return {
+                  id: choiceId(c),
+                  label: c.label,
+                  detail: pets(preview?.total ?? 0),
+                  photo: preview?.photo ?? null,
+                  selected: isOn(c),
+                };
+              })}
+              summary={summary}
+              onToggle={(id) => toggle(facet, facet.choices.find((c) => choiceId(c) === id)!)}
+              onClear={() => clear(facet)}
+            />
+          ))}
           <PhotoBurst
-            key={facet.label}
-            label={facet.label}
-            value={shown(facet)}
-            question={facet.question}
-            clearLabel={facet.clear}
-            multi={facet.multi}
-            choices={facet.choices.map((c) => {
-              const preview = previews[choiceId(c)];
-              return {
-                id: choiceId(c),
-                label: c.label,
-                detail: pets(preview?.total ?? 0),
-                photo: preview?.photo ?? null,
-                selected: isOn(c),
-              };
-            })}
+            label="Distance"
+            value={query.radius === undefined ? null : `${query.radius} km`}
+            question="How far?"
+            clearLabel="Any distance"
+            multi={false}
             summary={summary}
-            onToggle={(id) => toggle(facet, facet.choices.find((c) => choiceId(c) === id)!)}
-            onClear={() => clear(facet)}
-          />
-        ))}
-        <PhotoBurst
-          label="Distance"
-          value={query.radius === undefined ? null : `${query.radius} km`}
-          question="How far?"
-          clearLabel="Any distance"
-          multi={false}
-          summary={summary}
-          onClear={() => setFilter("radius", undefined)}
-        >
-          <DistanceDial
-            key={query.radius ?? "any"}
-            value={query.radius}
-            onCommit={(km) => setFilter("radius", String(km))}
-          />
-        </PhotoBurst>
-        <button
-          type="button"
-          className={styles.toggle}
-          aria-pressed={query.reserved === true}
-          onClick={() => setFilter("reserved", query.reserved ? undefined : "1")}
-        >
-          Include reserved
-        </button>
-      </div>
+            onClear={() => setFilter("radius", undefined)}
+          >
+            <DistanceDial
+              value={query.radius}
+              onCommit={(km) => setFilter("radius", String(km))}
+            />
+          </PhotoBurst>
+          <button
+            type="button"
+            className={styles.toggle}
+            aria-pressed={query.reserved === true}
+            onClick={() => setFilter("reserved", query.reserved ? undefined : "1")}
+          >
+            Include reserved
+          </button>
+        </div>
+      </Flow>
     </div>
   );
 }

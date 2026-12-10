@@ -2,7 +2,8 @@
 
 import { useLayoutEffect, useRef, useState } from "react";
 import { MAX_RADIUS_KM } from "@/domain/matching/criteria";
-import { calm, liquid } from "@/ui/design-system/motion";
+import { presets } from "@/ui/system/foundations/motion/presets";
+import { useMotionScope } from "@/ui/system/foundations/motion/scope";
 import { RadiusSlider } from "@/ui/design-system/primitives/RadiusSlider/RadiusSlider";
 import styles from "./DistanceDial.module.css";
 
@@ -16,7 +17,8 @@ function feel(km: number): string {
 
 /**
  * Distance as one slider under a big kilometre readout that springs as it
- * changes. The readout follows the drag; the filter changes on release.
+ * changes. The readout follows the drag; on release the drag hands over to
+ * the filter value, which the caller updates at once (optimistically).
  * @param value the chosen radius, or undefined for any distance
  * @param onCommit called with the radius once the slider is let go
  */
@@ -27,14 +29,11 @@ export function DistanceDial({
   const [draft, setDraft] = useState<number | null>(null);
   const km = draft ?? value ?? MAX_RADIUS_KM;
   const readout = useRef<HTMLOutputElement>(null);
+  const motion = useMotionScope();
 
   useLayoutEffect(() => {
-    if (calm()) return;
-    readout.current?.animate(
-      [{ transform: "scale(1.18) rotate(-3deg)" }, { transform: "none" }],
-      { duration: 520, easing: liquid() },
-    );
-  }, [km]);
+    if (readout.current) motion.play(readout.current, presets.bump);
+  }, [km, motion]);
 
   return (
     <>
@@ -48,7 +47,7 @@ export function DistanceDial({
           value={km}
           onInput={setDraft}
           onCommit={(next) => {
-            setDraft(next);
+            setDraft(null);
             onCommit(next);
           }}
         />

@@ -14,7 +14,7 @@
 
 .img {
   object-fit: cover;
-  transition: transform 900ms var(--ease-out);
+  transition: transform var(--motion-spring-gentle-duration) var(--motion-spring-gentle);
 }
 
 .flag {
@@ -77,7 +77,7 @@
     0 8px 24px rgb(20 16 14 / 0.12);
   white-space: nowrap;
   transform: translateY(calc(100% + var(--space-4)));
-  transition: transform 500ms var(--ease-spring);
+  transition: transform var(--motion-spring-liquid-duration) var(--motion-spring-liquid);
 }
 
 .line,

@@ -2,6 +2,12 @@
   composes: pill from "../PopoverPill.module.css";
 }
 
+/* the label gives way while the pill springs narrower; the chevron rides the edge */
+.label {
+  min-width: 0;
+  overflow: hidden;
+}
+
 .pill[data-open] {
   visibility: hidden;
 }
@@ -12,20 +18,36 @@
 
 /* a sharp copy of the pill over the halo, where the real one sits */
 .ghost {
+  composes: pill;
   position: fixed;
+  left: 0;
+  top: 0;
   z-index: 200;
   box-sizing: border-box;
   margin: 0;
   background: var(--color-bg-raised);
   pointer-events: none;
+  transition: background-color var(--motion-spring-gentle-duration) var(--motion-spring-gentle);
 }
 
+/* the copy carries the open look, and turns back within the close */
 .ghost svg {
   transform: rotate(180deg);
+  transition: transform var(--motion-spring-liquid-duration) var(--motion-spring-liquid);
+}
+
+.ghost[data-closing] {
+  background-color: transparent;
+}
+
+.ghost[data-closing] svg {
+  transform: none;
 }
 
 .burst {
   position: fixed;
+  left: 0;
+  top: 0;
   z-index: 200;
   display: grid;
   justify-items: center;
@@ -74,7 +96,7 @@
     0 0.9rem 2rem rgb(35 31 28 / 0.22);
   transition:
     box-shadow var(--motion-base) var(--ease-out),
-    scale 520ms var(--ease-liquid),
+    scale var(--motion-spring-liquid-duration) var(--motion-spring-liquid),
     filter var(--motion-base) var(--ease-out);
 }
 
@@ -96,7 +118,7 @@
   box-shadow: 0 0 0 0.2rem var(--color-bg-raised);
   color: var(--color-bg-raised);
   scale: 0;
-  transition: scale 460ms var(--ease-liquid);
+  transition: scale var(--motion-spring-liquid-duration) var(--motion-spring-liquid);
 }
 
 .name {
@@ -182,7 +204,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .photo,
-  .tick {
+  .tick,
+  .ghost svg {
     transition: none;
   }
 }

@@ -294,7 +294,7 @@ type Choice<V extends string> = Readonly<{
 | `useDismiss(opts)` | Escape, outside press, scroll, resize. Each is opt-in. It always runs, so dismissal does not depend on native light dismiss. |
 | `useFocusScope(opts)` | Initial focus, optional trap, restore to trigger. |
 | `useScrollLock(active)` | Locks scrolling without layout shift (`scrollbar-gutter`), with the iOS fix: `overflow: hidden` on `html` plus `overscroll-behavior: contain` on the overlay. |
-| `useAnchor(trigger)` | CSS anchor positioning where supported, measured fallback otherwise (§8). |
+| `useAnchor(trigger, floating, placement, active)` | Keeps a floating element attached to its trigger: `over` (a stand-in laid on the trigger) or `below` (start or centre, flips above, kept inside the viewport edge). Measured (§8). |
 
 **Policies** (compositions):
 
@@ -324,21 +324,19 @@ Motion sits in foundations and is independent of component styling. Any layer ma
 
 ### 7.1 Principles
 1. **Justify it.** Every animation serves spatial continuity, state change, feedback or explanation.
-2. **Match frequency.** The more often something happens, the shorter and subtler its motion.
-   - Hover, press and keyboard-driven moves (roving focus, arrow-key selection): short and subtle (`tap` or `quick`). They never delay the response or move focus late.
-   - Filters and pickers (tens a day): restrained.
-   - Overlays: standard.
-   - First match and celebration moments: may delight.
+2. **Fluid and elastic everywhere.** Every animation and transition is a spring: it bounces, stretches and settles. That includes changes of size, shape and layout. What varies with frequency is which spring, not whether it bounces.
+   - Hover, press, colour and keyboard-driven moves (roving focus, arrow-key selection): `snappy`. They never delay the response or move focus late.
+   - Size, layout, position and entrances (pickers, filters, reflow): `liquid`.
+   - Signature moments (bursts springing out, the deck, emphasis bumps): `elastic`.
+   - Exits and large surfaces: `gentle`, the least bounce.
    - Keyboard interaction is not excluded from motion. The rule is that motion must never block or slow input. A keypress takes effect immediately, and any animation runs alongside it and stays interruptible.
 3. **Prefer `transform` and `opacity`.** Only these two are reliably composited, off the main thread, in all engines.
    - Other properties are allowed when they are the right tool, at a known cost:
      - `clip-path`, `filter` (blur) and `background-color` repaint every frame on the main thread in most engines. Use them for short durations and small areas, never on long lists or large layers.
      - Layout properties (`width`, `height`, `top`, `left`, `margin`, `padding`, `grid-template-rows`) re-run layout every frame. Use them only when the transform equivalent is wrong, for example text reflowing while a container resizes, and keep them short and isolated (`contain: layout`).
-   - Today's `springWidth` and the `MatchDeck` height and `RadiusSlider` width transitions are re-evaluated case by case. Each moves to transform, FLIP or scale with counter-scale where that looks the same. Where it doesn't, it stays on the layout property with containment.
-4. **Easing fits direction and intent.**
-   - Entering: decelerate (`out`, or a spring).
-   - Exiting: accelerate (`in`) when the element leaves for good; decelerate (`out`) when it moves to a place the user follows; `in-out` for on-screen moves between two resting states.
-   - Today's `burstIn` gather uses an accelerating curve. That is appropriate for bubbles leaving into the trigger, and it stays, now as the `in` token.
+   - Size changes of inline content are real layout (`Morph`): the element springs to size and pushes its neighbours as it goes. Its content never wraps on the resizing axis (`nowrap` with clipping), so text does not reflow inside it.
+   - Neighbours that jump (to another line, or back along one) glide there with `Flow` instead of teleporting.
+4. **Spring fits direction and intent.** Entrances and moves use the bouncier springs; an element that leaves for good (the burst gather, a fade out) uses `gentle`, so it settles without a wobble.
 5. **Interruptible.** Anything a user can re-trigger retargets from its current state instead of restarting.
 6. **Calm mode** is a variant of every preset, not an off switch. Reduced motion keeps opacity and colour and drops travel and scale.
 
@@ -346,15 +344,14 @@ Motion sits in foundations and is independent of component styling. Any layer ma
 | Group | Tokens |
 |---|---|
 | Duration | `instant` 0, `tap` 120ms, `quick` 180ms, `settle` 240ms, `overlay` 320ms, `signature` 480ms |
-| Easing | `out` cubic-bezier(.23,1,.32,1), `in` cubic-bezier(.5,0,.75,0), `in-out` cubic-bezier(.77,0,.175,1), `drawer` cubic-bezier(.32,.72,0,1), `hover` ease |
-| Spring | `snappy` {duration .35, bounce .1}, `liquid` {duration .55, bounce .22}, `gentle` {duration .7, bounce 0}. Compiled at build time to `linear()` strings with a settle duration, plus a cubic-bezier fallback for engines without `linear()` (§8). |
+| Spring | `snappy` {duration .28, bounce .3}, `liquid` {duration .42, bounce .38}, `elastic` {duration .5, bounce .5}, `gentle` {duration .45, bounce .2}. Compiled at build time to `linear()` strings with a settle duration, plus a cubic-bezier fallback for engines without `linear()` (§8). CSS uses `var(--motion-spring-NAME-duration) var(--motion-spring-NAME)`. There are no cubic easing tokens; the legacy `--ease-*` and `--motion-fast/base/slow` aliases point at springs until step 8 removes them. |
 | Distance | `nudge` 0.25rem, `shift` 0.5rem, `travel` 1.5rem, plus element-relative percentages |
-| Scale | `press` .97, `enter` .96, `emphasis` 1.04 |
+| Scale | `press` .97, `enter` .96, `emphasis` 1.04, `bump` 1.18, `pop` .6, `seed` .3, `settle` .98 |
+| Turn, blur | `turn-tilt` -3deg, `blur-soft` 4px |
 | Stagger | `tight` 30ms, `loose` 60ms, `cap` 240ms total; the cap stops long lists from dragging |
 
-- UI motion stays at or under 300ms by default.
-- `overlay` and `signature` are the longer durations.
-- `signature` is reserved for the halo bursts and the deck, the product's one signature moment (`frontend-design`: spend boldness in one place).
+- Durations time delays and sequencing only; motion takes its length from its spring.
+- `elastic` is the boldest spring, kept for the halo bursts, the deck and emphasis.
 
 ### 7.3 Public API: declarative
 Components and features **describe** motion. They never call the engine.
@@ -373,15 +370,19 @@ Components and features **describe** motion. They never call the engine.
   {pets.map((p) => <PetPrint key={p.id} pet={p} />)}
 </Stagger>
 
-// 4. Shared layout: an element morphs from its previous box (FLIP) when the key changes.
-<Morph id="distance-readout" on={km}>…</Morph>
+// 4. Size morph: the child springs from its previous size when `on` changes, pushing its neighbours.
+<Morph on={shown}>…</Morph>
 
-// 5. Scroll reveal: progressive enhancement only.
-<Reveal preset="clipReveal" on="view">…</Reveal>
+// 5. Fluid reflow: items of the child that jump when layout changes glide to their new place.
+<Flow><p>{words}{choices}</p></Flow>
+
+// 6. Scroll reveal: progressive enhancement only.
+<Reveal preset="rise">…</Reveal>
 ```
 
 - Compositions own their signature motion internally. `FacetChoice` and `SentenceChoice` scatter and gather; `Sheet` and `MatchDeck` handle drag and release. Consumers get it by using the component, with no motion props.
 - Calm mode, cancellation on unmount and interruption are built into these primitives. A consumer cannot forget them.
+- Motion primitives add no DOM. Each takes exactly one child element and attaches to it (`useSlot` merges refs; `Reveal` merges its class), so they are valid in any content model, including inside `<p>`, and never break layout or child selectors. `Stagger` wraps the container whose items it animates.
 
 ### 7.4 Choosing a technique (internal)
 | Need | Technique | Why |
@@ -407,18 +408,18 @@ await motion.sequence([…steps]);
 motion.stagger(els, preset, { from: originRect, step: "tight" });
 ```
 
-Presets are plain data: keyframes, a token-based duration and easing, and a calm variant.
+Presets are plain data: a function of the element and calm mode that returns keyframes, a spring token and the channels it takes. Origin-aware presets are factories (`scatter(rect)`).
 
-| Family | Presets |
-|---|---|
-| Enter / exit | `rise`, `sink`, `fadeScale` (from `scale-enter`, origin-aware), `slideFromEdge` |
-| Reveal | `clipReveal` (inset, paint cost noted), `expand` (scaleY with counter-scale, or `grid-template-rows` when content reflows) |
-| Emphasis | `pulse` (scale-emphasis), `nudge` (attention), `shake` (invalid input; calm variant: colour flash) |
-| Shared layout | `morph(fromRect, toEl)` (FLIP), `scatter(items, origin)`, `gather(items, origin)` |
-| Gesture feedback | `press`, `follow` (direct transform), `release(velocity)` (spring), `rubberBand(overshoot)` |
+| Family | Built (step 2) | Added with their first consumer |
+|---|---|---|
+| Enter / exit | `fadeIn`, `fadeOut`, `rise`, `descend`, `sink`, `pop` | `fadeScale` (overlays, step 5), `slideFromEdge` (Sheet, step 5) |
+| Origin and reveal | `scatter(rect)`, `gather(rect)`, `growFrom(rect)`, `shrinkInto(rect)` | `expand` (step 5) |
+| Size and position | `resize(fromSize)`, used by `Morph`; `glide(offset)`, used by `Flow` | |
+| Emphasis | `bump` | `pulse`, `shake` with colour-flash calm variant (inputs, step 4) |
+| Gesture feedback | none yet | `press`, `follow`, `release(velocity)`, `rubberBand` (MatchDeck, step 6) |
 
 ### 7.6 Ownership, interruption, cancellation
-- **One owner per element per channel.** The engine keeps a `WeakMap<Element, Map<Channel, Animation>>`. Channels are `transform`, `opacity`, `clip`, `filter` and `layout`. Starting a new animation on a busy channel calls `commitStyles()` and then `cancel()` on the old one, so the new animation starts from where the element visually is. Two animations never fight over one property.
+- **One owner per element per channel.** The engine keeps a `WeakMap<Element, Map<Channel, Animation>>`. Channels are `transform`, `place` (the `translate` property, so a glide never fights an entrance or a bump), `opacity`, `clip`, `filter` and `layout`. Starting a new animation on a busy channel calls `commitStyles()` and then `cancel()` on the old one, so the new animation starts from where the element visually is. Two animations never fight over one property.
 - **Scope:** `useMotionScope` collects every handle it creates and cancels them on unmount, or when a passed `AbortSignal` fires. No stale animation resolves after unmount.
 - **State lives in React, motion follows it.** Components change state (`open`, `selected`), and motion reacts. React never waits on an animation to be correct. Only `Presence` delays unmount, for the exit.
 - **Orchestration:** `sequence` and `stagger` return a single cancellable handle. Reopening a burst mid-gather cancels the gather and scatters from the current positions.
@@ -442,10 +443,10 @@ Targets are current evergreen Chrome, Safari and Firefox, plus iOS Safari 17+. F
 |---|---|---|
 | Popover API (`popover`, `showPopover`, `:popover-open`) | `"showPopover" in HTMLElement.prototype` | Render through a portal at `depth-overlay` with `position: fixed`. `useDismiss` provides light dismiss, and `useFocusScope` the focus handling. |
 | `<dialog>` + `showModal()` | `"showModal" in HTMLDialogElement.prototype` | Supported in all targets; same portal path as above if absent. |
-| Anchor positioning (`anchor-name`, `position-anchor`, `position-try`) | `CSS.supports("anchor-name: --a")`, `@supports (anchor-name: --a)` in CSS | `useAnchor` measures the trigger (`getBoundingClientRect`) and positions with `transform`. It repositions on scroll and resize, throttled to animation frames, and flips when it would overflow the viewport. |
-| `@starting-style` | No direct `@supports` test exists. Gate on `CSS.supports("transition-behavior: allow-discrete")`, which shipped alongside it, and set `data-entry="css"` on `<html>`. | Without it, `Presence` plays the enter preset through WAAPI after mount. The end state is identical, and content is never hidden waiting for an animation. |
+| Anchor positioning (`anchor-name`, `position-anchor`, `position-try`) | `CSS.supports("anchor-name: --a")`, `@supports (anchor-name: --a)` in CSS | Not used yet. `useAnchor` measures the trigger (`getBoundingClientRect`) every animation frame while active and places with `translate`, so it never collides with motion on `transform`. Scroll and resize events are not enough: reflow (a word changing, a line wrapping, a `Morph`) moves the trigger without any event. Native anchor positioning is revisited with the top-layer burst in step 5, where it must also match the viewport-edge clamp and keep anchors that are `visibility: hidden`. |
+| `@starting-style` | No direct `@supports` test exists. Gate on `transition-behavior: allow-discrete`, which shipped alongside it: `supports("entryTransitions")` in JS, `@supports (transition-behavior: allow-discrete)` in CSS modules. | Without it, `Presence` plays the enter preset through WAAPI after mount. The end state is identical, and content is never hidden waiting for an animation. |
 | Discrete transitions (`transition-behavior: allow-discrete` on `display`, `overlay`) | `CSS.supports("transition-behavior: allow-discrete")` | `Presence` keeps the element mounted and plays the exit preset through WAAPI, then unmounts or hides it. |
-| `linear()` easing (spring tokens) | `@supports (transition-timing-function: linear(0, 1))` | Each spring token ships a cubic-bezier fallback (`snappy` → `out`, `liquid` → `out` with overshoot via `cubic-bezier(.34,1.4,.5,1)`, `gentle` → `out`). |
+| `linear()` easing (spring tokens) | `@supports (transition-timing-function: linear(0, 1))` | Each spring token ships an overshooting cubic-bezier fallback (`snappy` `cubic-bezier(.3,1.35,.5,1)`, `liquid` `(.34,1.56,.5,1)`, `elastic` `(.3,1.8,.45,1)`, `gentle` `(.3,1.2,.5,1)`): one overshoot instead of a settle, still elastic. |
 | Scroll-driven animations (`animation-timeline`) | `@supports (animation-timeline: view())` | Content renders in its final state. No reveal, and no JS scroll listener. |
 | `backdrop-filter` (halo, glass) | `@supports (backdrop-filter: blur(1px))` or `-webkit-` | Opaque `color-veil` scrim. |
 
@@ -539,7 +540,7 @@ The sequence is expand → migrate → contract. Each step is one commit.
 | # | Step | Delivers |
 |---|---|---|
 | 1 | Tokens v2 | New `tokens.json` (primitive and semantic tiers, motion tokens), generated css and ts with literal unions, spring→`linear()` compile with fallbacks, old names kept as aliases |
-| 2 | Platform and motion | `platform.ts` detection; motion engine, channels, presets with calm variants; `Presence`, `Stagger`, `Morph`, `Reveal`; burst and location motion ported to it |
+| 2 | Platform and motion | `platform.ts` detection; motion engine, channels, presets with calm variants; `Presence`, `Stagger`, `Morph`, `Flow`, `Reveal`; every motion a spring; burst and location motion ported to it; `useAnchor` brought forward from step 3, since burst stand-ins must follow their reflowing trigger |
 | 3 | Behaviours | `useControllable`, `useRovingFocus`, `useDismiss`, `useFocusScope`, `useTopLayer` (with portal fallback), `useAnchor` (with measured fallback), `useScrollLock` |
 | 4 | Primitives | Text, Stack, Row, Grid, Surface, Action, IconAction, inputs, Range, media, feedback, with showcase entries |
 | 5 | Compositions | Field, choices (plus burst kit on the top layer), overlays, Toaster, PrintStack, EmptyState, with showcase entries; z-index 190/200 removed |

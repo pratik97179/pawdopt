@@ -35,7 +35,7 @@
   margin-top: -0.1875rem;
   border-radius: 1rem;
   background: var(--color-accent);
-  transition: width 520ms var(--ease-liquid);
+  transition: width var(--motion-spring-liquid-duration) var(--motion-spring-liquid);
 }
 
 .tick {
@@ -65,8 +65,8 @@
     0 1px 3px rgb(0 0 0 / 0.18),
     0 4px 12px rgb(0 0 0 / 0.1);
   transition:
-    left 520ms var(--ease-liquid),
-    transform 400ms var(--ease-liquid);
+    left var(--motion-spring-liquid-duration) var(--motion-spring-liquid),
+    transform var(--motion-spring-liquid-duration) var(--motion-spring-liquid);
 }
 
 .track[data-dragging] .fill,

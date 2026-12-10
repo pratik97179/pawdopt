@@ -3,13 +3,13 @@
 import { useLayoutEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import type { Option } from "../../primitives/Select";
-import { burstOut, springWidth } from "../../motion";
+import { useAnchor, type Placement } from "@/ui/system/foundations/behaviours/useAnchor";
+import { Morph } from "@/ui/system/foundations/motion/Morph";
 import { useBurst } from "../useBurst";
 import styles from "./WordBurst.module.css";
 
-/** Gap between the word and its options, and the viewport edge margin, in rem. */
-const GAP_REM = 0.75;
-const EDGE_REM = 1;
+const OVER_WORD: Placement = { side: "over" };
+const UNDER_WORD: Placement = { side: "below", align: "start", gap: 0.75, edge: 1 };
 /** How long the picked option shows before the burst closes, in ms. */
 const SETTLE_MS = 280;
 
@@ -36,38 +36,19 @@ export function WordBurst({
   const list = useRef<HTMLDivElement>(null);
   const halo = useRef<HTMLDivElement>(null);
   const ghost = useRef<HTMLSpanElement>(null);
-  const lastWidth = useRef(0);
-  const { open, show, close, move } = useBurst(word, list, [halo, ghost]);
+  const { open, closing, show, close, burst, move } = useBurst(word, list, [halo]);
   const shown = options.find((o) => o.value === value)?.label ?? "";
-
-  useLayoutEffect(() => {
-    const el = word.current!;
-    if (lastWidth.current) springWidth(el, lastWidth.current);
-    lastWidth.current = el.offsetWidth;
-  }, [shown]);
+  useAnchor(word, ghost, OVER_WORD, open);
+  useAnchor(word, list, UNDER_WORD, open);
 
   useLayoutEffect(() => {
     if (!open) return;
-    const from = word.current!.getBoundingClientRect();
-    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
     const type = getComputedStyle(word.current!);
-    Object.assign(ghost.current!.style, {
-      left: `${from.left}px`,
-      top: `${from.top}px`,
-      width: `${from.width}px`,
-      height: `${from.height}px`,
-      font: type.font,
-      letterSpacing: type.letterSpacing,
-    });
-    const el = list.current!;
-    const edge = EDGE_REM * rem;
-    el.style.maxWidth = `${innerWidth - 2 * edge}px`;
-    const below = from.bottom + GAP_REM * rem;
-    const fits = below + el.offsetHeight <= innerHeight - edge;
-    el.style.top = `${fits ? below : from.top - GAP_REM * rem - el.offsetHeight}px`;
-    el.style.left = `${Math.max(edge, Math.min(from.left, innerWidth - edge - el.offsetWidth))}px`;
-    burstOut([...el.children], from);
-    el.querySelector<HTMLElement>('[aria-selected="true"]')?.focus({ preventScroll: true });
+    Object.assign(ghost.current!.style, { font: type.font, letterSpacing: type.letterSpacing });
+    burst(word.current!.getBoundingClientRect());
+    list.current!
+      .querySelector<HTMLElement>('[aria-selected="true"]')
+      ?.focus({ preventScroll: true });
   }, [open]);
 
   const pick = (next: string) => {
@@ -77,25 +58,34 @@ export function WordBurst({
 
   return (
     <span className={styles.slot}>
-      <button
-        ref={word}
-        type="button"
-        className={styles.word}
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        aria-label={`${label}: ${shown}`}
-        data-open={open || undefined}
-        onClick={() => (open ? void close() : show())}
-      >
-        {shown}
-      </button>
+      <Morph on={shown}>
+        <button
+          ref={word}
+          type="button"
+          className={styles.word}
+          aria-haspopup="listbox"
+          aria-expanded={open}
+          aria-label={`${label}: ${shown}`}
+          data-open={open || undefined}
+          onClick={() => (open ? void close() : show())}
+        >
+          {shown}
+        </button>
+      </Morph>
       {open
         ? createPortal(
             <>
               <div ref={halo} className={styles.halo} aria-hidden="true" onClick={() => void close()} />
-              <span ref={ghost} className={styles.ghost} aria-hidden="true">
-                {shown}
-              </span>
+              <Morph on={shown}>
+                <span
+                  ref={ghost}
+                  className={styles.ghost}
+                  data-closing={closing || undefined}
+                  aria-hidden="true"
+                >
+                  {shown}
+                </span>
+              </Morph>
               <div
                 ref={list}
                 role="listbox"

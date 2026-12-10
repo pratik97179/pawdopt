@@ -1,4 +1,4 @@
-import { calm } from "@/ui/design-system/motion";
+import { isCalm } from "@/ui/system/foundations/motion/calm";
 import { BOUNCY, ELASTIC, IN_BACK } from "./curves";
 import { stackOnto, wipeTo } from "./stack";
 
@@ -76,7 +76,7 @@ export async function handoff({ root, sheet, word, tagline, pile, shade }: Parts
   const navDot = brand?.querySelector<HTMLElement>("[data-dot]");
   const box = brand?.getBoundingClientRect();
 
-  if (calm() || !brand || !navDot || !box || !visible(box)) {
+  if (isCalm() || !brand || !navDot || !box || !visible(box)) {
     await root.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, fill: "forwards" }).finished;
     return;
   }

@@ -5,13 +5,15 @@ import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { photoVariantPath } from "@/domain/pet/PhotoVariants";
 import { Icon } from "../../icons/Icon";
-import { burstOut, calm } from "../../motion";
+import { useAnchor, type Placement } from "@/ui/system/foundations/behaviours/useAnchor";
+import { Morph } from "@/ui/system/foundations/motion/Morph";
+import { presets } from "@/ui/system/foundations/motion/presets";
+import { durations } from "@/ui/system/foundations/tokens/tokens";
 import { useBurst } from "../useBurst";
 import styles from "./PhotoBurst.module.css";
 
-/** Gap between the pill and the burst, and the viewport edge margin, in rem. */
-const GAP_REM = 0.9;
-const EDGE_REM = 1;
+const OVER_PILL: Placement = { side: "over" };
+const UNDER_PILL: Placement = { side: "below", align: "center", gap: 0.9, edge: 1 };
 /** How long a single pick shows before the burst closes, in ms. */
 const SETTLE_MS = 520;
 
@@ -69,47 +71,23 @@ export function PhotoBurst({
   const ghost = useRef<HTMLSpanElement>(null);
   const ask = useRef<HTMLParagraphElement>(null);
   const tail = useRef<HTMLDivElement>(null);
-  const { open, show, close, move } = useBurst(pill, row, [
+  const { open, closing, show, close, burst, motion, move } = useBurst(pill, row, [
     halo,
-    ghost,
     ask,
     tail,
   ]);
   const picked = value !== null;
   const text = value ?? label;
+  useAnchor(pill, ghost, OVER_PILL, open);
+  useAnchor(pill, panel, UNDER_PILL, open);
 
   useLayoutEffect(() => {
     if (!open) return;
-    const from = pill.current!.getBoundingClientRect();
-    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
-    Object.assign(ghost.current!.style, {
-      left: `${from.left}px`,
-      top: `${from.top}px`,
-      width: `${from.width}px`,
-      height: `${from.height}px`,
+    burst(pill.current!.getBoundingClientRect());
+    void motion.stagger([ask.current!, tail.current!], presets.descend, {
+      step: "loose",
+      delay: durations.settle,
     });
-    const el = panel.current!;
-    const edge = EDGE_REM * rem;
-    const centred = from.left + from.width / 2 - el.offsetWidth / 2;
-    el.style.top = `${from.bottom + GAP_REM * rem}px`;
-    el.style.left = `${Math.max(edge, Math.min(centred, innerWidth - edge - el.offsetWidth))}px`;
-    burstOut([...row.current!.children], from);
-    if (!calm()) {
-      [ask.current!, tail.current!].forEach((x, i) =>
-        x.animate(
-          [
-            { opacity: 0, transform: "translateY(-0.4rem)" },
-            { opacity: 1, transform: "none" },
-          ],
-          {
-            duration: 380,
-            delay: 200 + i * 120,
-            easing: "ease-out",
-            fill: "backwards",
-          },
-        ),
-      );
-    }
     const first = row.current!.querySelector<HTMLElement>(
       '[aria-checked="true"], [role="slider"]',
     );
@@ -125,20 +103,22 @@ export function PhotoBurst({
 
   return (
     <>
-      <button
-        ref={pill}
-        type="button"
-        className={styles.pill}
-        data-set={value !== null || undefined}
-        data-open={open || undefined}
-        aria-haspopup="dialog"
-        aria-expanded={open}
-        aria-label={value ? `${label}: ${value}` : label}
-        onClick={() => (open ? void close() : show())}
-      >
-        {text}
-        <Icon name="chevron-down" size={14} />
-      </button>
+      <Morph on={text}>
+        <button
+          ref={pill}
+          type="button"
+          className={styles.pill}
+          data-set={value !== null || undefined}
+          data-open={open || undefined}
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          aria-label={value ? `${label}: ${value}` : label}
+          onClick={() => (open ? void close() : show())}
+        >
+          <span className={styles.label}>{text}</span>
+          <Icon name="chevron-down" size={14} />
+        </button>
+      </Morph>
       {open
         ? createPortal(
             <>
@@ -148,15 +128,18 @@ export function PhotoBurst({
                 aria-hidden="true"
                 onClick={() => void close()}
               />
-              <span
-                ref={ghost}
-                className={`${styles.pill} ${styles.ghost}`}
-                data-set={value !== null || undefined}
-                aria-hidden="true"
-              >
-                {text}
-                <Icon name="chevron-down" size={14} />
-              </span>
+              <Morph on={text}>
+                <span
+                  ref={ghost}
+                  className={styles.ghost}
+                  data-closing={closing || undefined}
+                  data-set={value !== null || undefined}
+                  aria-hidden="true"
+                >
+                  <span className={styles.label}>{text}</span>
+                  <Icon name="chevron-down" size={14} />
+                </span>
+              </Morph>
               <div
                 ref={panel}
                 role="dialog"

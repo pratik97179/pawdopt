@@ -44,7 +44,7 @@ export function PopoverPill({
       <button
         ref={button}
         type="button"
-        className={styles.pill}
+        className={styles.trigger}
         data-set={value !== null || undefined}
         aria-expanded={open}
         aria-controls={panelId}

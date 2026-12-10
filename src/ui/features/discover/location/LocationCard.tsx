@@ -12,7 +12,9 @@ import { CITY, type Place } from "@/domain/matching/criteria";
 import { Icon } from "@/ui/design-system/icons/Icon";
 import { shortDistance } from "@/ui/design-system/patterns/MatchDeck/deckCard.utils";
 import type { PlaceResult } from "./mapbox";
-import { leave, popIn, riseIn, springHeight } from "./motion";
+import { Morph } from "@/ui/system/foundations/motion/Morph";
+import { presets } from "@/ui/system/foundations/motion/presets";
+import { useMotionScope } from "@/ui/system/foundations/motion/scope";
 import { RadiusSlider } from "@/ui/design-system/primitives/RadiusSlider/RadiusSlider";
 import { usePlaceSearch } from "./usePlaceSearch";
 import styles from "./LocationPicker.module.css";
@@ -73,7 +75,7 @@ export function LocationCard({
   const body = useRef<HTMLDivElement>(null);
   const chosen = useRef<HTMLSpanElement>(null);
   const input = useRef<HTMLInputElement>(null);
-  const height = useRef<number | null>(null);
+  const motion = useMotionScope();
 
   const query = text.trim();
   const search = usePlaceSearch(text, place ?? CITY);
@@ -84,32 +86,27 @@ export function LocationCard({
   const current = Math.min(active, Math.max(0, results.length - 1));
 
   useLayoutEffect(() => {
-    const el = body.current!;
-    if (height.current !== null && lastMode.current !== mode) {
-      springHeight(el, height.current);
-      riseIn([...(el.firstElementChild?.children ?? [])]);
-    }
+    if (lastMode.current === mode) return;
     lastMode.current = mode;
-    height.current = el.offsetHeight;
-  });
+    const rows = body.current?.firstElementChild?.children ?? [];
+    void motion.stagger([...rows], presets.rise, { step: "tight" });
+  }, [mode, motion]);
 
   const placeName = place?.name;
   const shownName = useRef(placeName);
   useLayoutEffect(() => {
-    if (placeName !== shownName.current && chosen.current) popIn(chosen.current);
+    if (placeName !== shownName.current && chosen.current) motion.play(chosen.current, presets.pop);
     shownName.current = placeName;
-  }, [placeName]);
+  }, [placeName, motion]);
 
   const pick = async ({ name, lat, lng }: PlaceResult) => {
-    await leave([...body.current!.querySelectorAll("li")]);
-    height.current = body.current!.offsetHeight;
+    await motion.stagger([...body.current!.querySelectorAll("li")], presets.sink, { step: "tight" });
     setText("");
     setActive(0);
     onPlace({ name, lat, lng });
   };
 
   const clear = () => {
-    height.current = body.current!.offsetHeight;
     onClear();
     input.current?.focus();
   };
@@ -168,57 +165,59 @@ export function LocationCard({
           </span>
         ) : null}
       </div>
-      <div ref={body} className={styles.body}>
-        {mode === "list" ? (
-          listing ? (
-            <ul id={LIST_ID} className={styles.list} role="listbox" aria-label="Areas">
-              {results.map((result, i) => (
-                <li
-                  key={`${result.name}|${result.context}`}
-                  id={optionId(i)}
-                  className={styles.row}
-                  role="option"
-                  aria-selected={i === current}
-                  onPointerDown={(event) => event.preventDefault()}
-                  onClick={() => void pick(result)}
-                >
-                  <span>
-                    {result.name}
-                    {result.context ? (
-                      <em className={styles.where}>, {result.context}</em>
-                    ) : null}
-                  </span>
-                  {place ? <small>{shortDistance(haversineKm(place, result))}</small> : null}
-                </li>
-              ))}
-            </ul>
-          ) : search.answered === query ? (
-            <div>
-              <p className={styles.none} role="status">
-                {search.failed
-                  ? "Can’t reach the map right now. Try again in a moment."
-                  : `No place called “${query}”.`}
-              </p>
-            </div>
+      <Morph on={mode}>
+        <div ref={body} className={styles.body}>
+          {mode === "list" ? (
+            listing ? (
+              <ul id={LIST_ID} className={styles.list} role="listbox" aria-label="Areas">
+                {results.map((result, i) => (
+                  <li
+                    key={`${result.name}|${result.context}`}
+                    id={optionId(i)}
+                    className={styles.row}
+                    role="option"
+                    aria-selected={i === current}
+                    onPointerDown={(event) => event.preventDefault()}
+                    onClick={() => void pick(result)}
+                  >
+                    <span>
+                      {result.name}
+                      {result.context ? (
+                        <em className={styles.where}>, {result.context}</em>
+                      ) : null}
+                    </span>
+                    {place ? <small>{shortDistance(haversineKm(place, result))}</small> : null}
+                  </li>
+                ))}
+              </ul>
+            ) : search.answered === query ? (
+              <div>
+                <p className={styles.none} role="status">
+                  {search.failed
+                    ? "Can’t reach the map right now. Try again in a moment."
+                    : `No place called “${query}”.`}
+                </p>
+              </div>
+            ) : (
+              <div />
+            )
           ) : (
-            <div />
-          )
-        ) : (
-          <div className={styles.inner}>
-            <Explainer place={place} km={km} />
-            {place ? (
-              <RadiusSlider
-                value={km}
-                onInput={setDragKm}
-                onCommit={(next) => {
-                  setDragKm(null);
-                  if (next !== radiusKm) onRadius(next);
-                }}
-              />
-            ) : null}
-          </div>
-        )}
-      </div>
+            <div className={styles.inner}>
+              <Explainer place={place} km={km} />
+              {place ? (
+                <RadiusSlider
+                  value={km}
+                  onInput={setDragKm}
+                  onCommit={(next) => {
+                    setDragKm(null);
+                    if (next !== radiusKm) onRadius(next);
+                  }}
+                />
+              ) : null}
+            </div>
+          )}
+        </div>
+      </Morph>
     </div>
   );
 }

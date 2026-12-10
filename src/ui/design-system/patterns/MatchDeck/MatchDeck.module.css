@@ -36,8 +36,8 @@
   box-shadow: var(--shadow-float);
   container-type: inline-size;
   transition:
-    transform 550ms var(--ease-spring),
-    box-shadow 550ms var(--ease-out),
+    transform var(--motion-spring-liquid-duration) var(--motion-spring-liquid),
+    box-shadow var(--motion-spring-snappy-duration) var(--motion-spring-snappy),
     opacity var(--motion-slow) var(--ease-out);
 }
 
@@ -84,13 +84,13 @@
   overflow: hidden;
   border-radius: 0.125rem;
   background: var(--color-bg-subtle);
-  transition: height 600ms var(--ease-out);
+  transition: height var(--motion-spring-gentle-duration) var(--motion-spring-gentle);
 }
 
 .photo img {
   object-fit: cover;
   object-position: 50% 35%;
-  transition: transform 900ms var(--ease-out);
+  transition: transform var(--motion-spring-gentle-duration) var(--motion-spring-gentle);
 }
 
 .caption {

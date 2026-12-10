@@ -66,11 +66,13 @@
   z-index: 190;
   background: color-mix(in srgb, var(--color-bg-page) 55%, transparent);
   backdrop-filter: blur(0.75rem) saturate(0.85);
-  animation: fade-in 360ms var(--ease-out);
+  animation: fade-in var(--motion-spring-snappy-duration) var(--motion-spring-snappy);
 }
 
 .ghost {
   position: fixed;
+  left: 0;
+  top: 0;
   z-index: 200;
   box-sizing: border-box;
   font-style: italic;
@@ -87,12 +89,20 @@
     color-mix(in srgb, var(--color-accent) 22%, transparent),
     transparent
   );
-  animation: fade-in 520ms var(--ease-out);
+  animation: fade-in var(--motion-spring-snappy-duration) var(--motion-spring-snappy);
+  transition: opacity var(--motion-spring-gentle-duration) var(--motion-spring-gentle);
+}
+
+.ghost[data-closing]::before {
+  opacity: 0;
 }
 
 .burst {
   position: fixed;
+  left: 0;
+  top: 0;
   z-index: 200;
+  max-width: calc(100vw - 2rem);
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
@@ -113,7 +123,7 @@
   transition:
     background var(--motion-base) var(--ease-out),
     color var(--motion-base) var(--ease-out),
-    transform 460ms var(--ease-liquid);
+    transform var(--motion-spring-liquid-duration) var(--motion-spring-liquid);
 }
 
 .option[aria-selected="true"] {

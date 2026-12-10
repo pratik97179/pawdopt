@@ -1,0 +1,26 @@
+@supports (animation-timeline: view()) {
+  .reveal {
+    animation: fade-in linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 25%;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal[data-reveal="rise"] {
+      animation-name: rise;
+    }
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--motion-distance-travel));
+  }
+}
