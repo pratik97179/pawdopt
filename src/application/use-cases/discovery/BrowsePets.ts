@@ -3,8 +3,9 @@ import {
   searchArea,
   type CriteriaAnswers,
   type MatchCriteria,
-  type MatchSelection,
   type Place,
+  type SavedSearch,
+  NOTHING_SAVED,
 } from "@/domain/matching/criteria";
 import { score } from "@/domain/matching/score";
 import { isInAgeBand } from "@/domain/pet/ageBand";
@@ -58,25 +59,22 @@ export function toBrowseFilters(query: BrowseQuery): BrowseFilters {
 }
 
 /** The place distances are measured from: the one in the URL, else the viewer's saved one. */
-function placeFor(
-  query: BrowseQuery,
-  saved: MatchSelection | null,
-): Place | null {
+function placeFor(query: BrowseQuery, saved: SavedSearch): Place | null {
   const { near, lat, lng } = query;
   if (lat !== undefined && lng !== undefined) {
     return { name: near ?? "", lat, lng };
   }
-  return saved?.place ?? null;
+  return saved.place ?? null;
 }
 
 /** The sentence answers that drive "best fit", from the URL or the viewer's saved ones. */
 function criteriaFor(
   query: BrowseQuery,
-  saved: MatchSelection | null,
+  saved: SavedSearch,
 ): CriteriaAnswers | null {
   const { home, household, away } = query;
   if (home && household && away) return { home, household, away };
-  return saved;
+  return saved.answers;
 }
 
 /**
@@ -86,14 +84,14 @@ function criteriaFor(
  * default, otherwise newest is.
  * @param deps pet store
  * @param params raw URL query params, including an optional `cursor`
- * @param saved the viewer's saved answers, or null
+ * @param saved the viewer's saved answers and location
  * @returns a page with the total count, or VALIDATION for a cursor that
  * cannot be read
  */
 export async function browsePets(
   { pets }: Deps,
   params: Readonly<Record<string, string | string[] | undefined>>,
-  saved: MatchSelection | null = null,
+  saved: SavedSearch = NOTHING_SAVED,
 ): Promise<Result<BrowsePage>> {
   const query = parseBrowseQuery(params);
   const start = query.cursor ? decodeCursor(query.cursor) : null;

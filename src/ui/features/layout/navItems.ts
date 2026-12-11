@@ -5,7 +5,7 @@ export type NavItem = Readonly<{ label: string; href: string; icon: IconName }>;
 export const topNavItems: readonly NavItem[] = [
   { label: "Discover", href: "/", icon: "search" },
   { label: "Pets", href: "/pets", icon: "paw" },
-  { label: "Shelters", href: "/shelters", icon: "pin" },
+  { label: "Map", href: "/map", icon: "map" },
 ];
 
 export const tabBarItems: readonly NavItem[] = [

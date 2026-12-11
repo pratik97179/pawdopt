@@ -17,8 +17,8 @@ import { MatchCount } from "@/ui/pets/MatchCount/MatchCount";
 import { CriteriaSentence } from "./CriteriaSentence";
 import Link from "next/link";
 import { browseHref } from "./browseHref";
-import { LocationPicker } from "./location/LocationPicker";
-import { countScope } from "./location/rangeText";
+import { LocationPicker } from "@/ui/features/location/LocationPicker";
+import { countScope } from "@/ui/features/location/rangeText";
 import type { CriteriaResult, Summary } from "./criteriaResult";
 import styles from "./DiscoverHero.module.css";
 

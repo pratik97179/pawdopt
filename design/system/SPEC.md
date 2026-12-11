@@ -27,6 +27,12 @@ The last three were installed for this revision from their official repositories
 - A published package or Figma library.
 - A redesign of brand colour or type.
 
+**Banned layouts (strict)**
+- No generic card compositions: never a card holding a row or column of smaller cards, and never tiles stacked as icon, title, then caption.
+- No rows of invisible cards and no clusters of pills.
+- No segmented controls inside a floating tray used as page navigation or category switching.
+- Every new screen starts from the brand's own objects: photo prints, the map, type set large, the serif sentence. It does not start from a box-and-grid template.
+
 ---
 
 ## 2. What revision 1 got wrong

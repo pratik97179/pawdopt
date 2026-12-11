@@ -1,28 +1,21 @@
-import { cookies } from "next/headers";
 import { auth, getActor } from "@/composition/auth";
-import { loadMatchCriteria } from "@/composition/criteria";
 import { DEFAULT_ANSWERS } from "@/domain/matching/criteria";
 import { PageGrid } from "@/ui/features/layout/PageGrid";
 import { DiscoverHero } from "@/ui/features/discover/DiscoverHero";
 import { Greeting } from "@/ui/features/discover/Greeting";
-import {
-  CRITERIA_COOKIE,
-  decodeCriteria,
-} from "@/ui/features/discover/criteriaCookie";
+import { viewerAnswers, viewerLocation } from "../viewer";
 import { dismissFromDeck, updateCriteria } from "./actions";
 import { loadSummary } from "./loadSummary";
 
 /** Discover: greeting, the home sentence, the match count and the deck. */
 export default async function Home() {
-  const [session, actor, cookieStore] = await Promise.all([
+  const [session, actor, saved, location] = await Promise.all([
     auth(),
     getActor(),
-    cookies(),
+    viewerAnswers(),
+    viewerLocation(),
   ]);
-  const answers =
-    (await loadMatchCriteria(actor)) ??
-    decodeCriteria(cookieStore.get(CRITERIA_COOKIE)?.value) ??
-    DEFAULT_ANSWERS;
+  const answers = { ...(saved ?? DEFAULT_ANSWERS), ...location };
   const summary = await loadSummary(actor, answers);
 
   if (!summary.ok) {

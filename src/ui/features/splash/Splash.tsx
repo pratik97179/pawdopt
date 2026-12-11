@@ -21,7 +21,7 @@ const SPOTS = [
   { x: "-31vw", y: "21vh", turn: "-11deg" },
 ] as const;
 
-/** True once the splash has run in this document; soft navigations back home skip it. */
+/** True once the splash has run in this document; it never plays again until a full reload. */
 let played = false;
 
 /**

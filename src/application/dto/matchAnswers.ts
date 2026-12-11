@@ -14,6 +14,11 @@ export const placeSchema = z.object({
 
 export const radiusSchema = z.number().int().min(0).max(MAX_RADIUS_KM);
 
+export const locationSchema = z.object({
+  place: placeSchema.optional(),
+  radiusKm: radiusSchema.optional(),
+});
+
 export const matchAnswersSchema = z.object({
   home: z.enum(HOME_KINDS),
   household: z.enum(HOUSEHOLDS),

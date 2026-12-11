@@ -16,6 +16,7 @@ import {
   encodeDismissed,
 } from "@/ui/features/discover/dismissedCookie";
 import type { CriteriaResult } from "@/ui/features/discover/criteriaResult";
+import { rememberLocation } from "../viewer";
 import { loadSummary } from "./loadSummary";
 
 /**
@@ -26,6 +27,8 @@ import { loadSummary } from "./loadSummary";
 export async function updateCriteria(input: unknown): Promise<CriteriaResult> {
   const saved = await saveMatchCriteria(await getActor(), input);
   if (!saved.ok) return { ok: false, message: saved.error.message };
+  const { place, radiusKm } = saved.value.answers;
+  await rememberLocation({ place, radiusKm });
 
   if (!saved.value.stored) {
     (await cookies()).set(

@@ -1,0 +1,118 @@
+import type { MapShelter } from "@/application/ports/ShelterRepository";
+import type { GeoPoint } from "@/domain/geo/haversine";
+import type { IconName } from "@/ui/system/primitives/Icon/names";
+
+export const CATEGORIES = [
+  { id: "shelters", label: "Shelters", kind: "Shelter", icon: "shelter", mapbox: "animal_shelter" },
+  { id: "vets", label: "Vets", kind: "Vet clinic", icon: "vet", mapbox: "veterinarian" },
+  { id: "stores", label: "Pet stores", kind: "Pet store", icon: "store", mapbox: "pet_store" },
+] as const satisfies readonly Readonly<{
+  id: string;
+  label: string;
+  kind: string;
+  icon: IconName;
+  mapbox: string;
+}>[];
+
+export type Category = (typeof CATEGORIES)[number]["id"];
+
+/** A pin on the map: a shelter on Pawdopt, or a place Mapbox knows of. */
+export type MapPlace = GeoPoint &
+  Readonly<{
+    id: string;
+    category: Category;
+    name: string;
+    area: string;
+    about: string;
+    phone: string;
+    /** Set for shelters on Pawdopt: their pets, count and verification. */
+    shelter?: MapShelter;
+  }>;
+
+/**
+ * Shapes a Pawdopt shelter as a map pin.
+ * @param shelter the shelter with its pets
+ * @returns its pin
+ */
+export function shelterPlace(shelter: MapShelter): MapPlace {
+  const { id, name, lat, lng, area, about } = shelter;
+  return { id, category: "shelters", name, lat, lng, area, about, phone: "", shelter };
+}
+
+/** Mapbox returns at most this many places per category. */
+const LIVE_LIMIT = "25";
+
+type Feature = Readonly<{
+  properties: Readonly<{
+    mapbox_id: string;
+    name: string;
+    full_address?: string;
+    address?: string;
+    place_formatted?: string;
+    coordinates: Readonly<{ latitude: number; longitude: number }>;
+    context?: Readonly<
+      Record<string, Readonly<{ name?: string }> | undefined>
+    >;
+    metadata?: Readonly<{ phone?: string }>;
+  }>;
+}>;
+
+async function findCategory(
+  category: (typeof CATEGORIES)[number],
+  near: GeoPoint,
+  token: string,
+  signal: AbortSignal,
+): Promise<MapPlace[]> {
+  const query = new URLSearchParams({
+    proximity: `${near.lng},${near.lat}`,
+    limit: LIVE_LIMIT,
+    language: "en",
+    access_token: token,
+  });
+  const response = await fetch(
+    `https://api.mapbox.com/search/searchbox/v1/category/${category.mapbox}?${query}`,
+    { signal },
+  );
+  if (!response.ok) throw new Error(`Mapbox answered ${response.status}`);
+  const body = (await response.json()) as { features?: Feature[] };
+  return (body.features ?? []).map(({ properties: p }) => ({
+    id: p.mapbox_id,
+    category: category.id,
+    name: p.name,
+    lat: p.coordinates.latitude,
+    lng: p.coordinates.longitude,
+    area: (
+      p.context?.neighborhood?.name ??
+      p.context?.locality?.name ??
+      p.context?.place?.name ??
+      ""
+    ).trim(),
+    about: p.full_address ?? p.address ?? p.place_formatted ?? "",
+    phone: p.metadata?.phone ?? "",
+  }));
+}
+
+/**
+ * Finds shelters, vets and pet stores near a point with Mapbox category search.
+ * A category Mapbox cannot answer for comes back empty.
+ * @param near the point to search around
+ * @param signal aborts a search for a location the viewer has moved from
+ * @returns the places, each once
+ */
+export async function findLivePlaces(
+  near: GeoPoint,
+  signal: AbortSignal,
+): Promise<MapPlace[]> {
+  const token = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
+  if (!token) return [];
+  const found = await Promise.all(
+    CATEGORIES.map((category) =>
+      findCategory(category, near, token, signal).catch((error: unknown) => {
+        if (signal.aborted) throw error;
+        return [];
+      }),
+    ),
+  );
+  const seen = new Set<string>();
+  return found.flat().filter(({ id }) => !seen.has(id) && Boolean(seen.add(id)));
+}

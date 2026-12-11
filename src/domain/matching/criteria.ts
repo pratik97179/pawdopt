@@ -34,8 +34,16 @@ export type CriteriaAnswers = Pick<
   "home" | "household" | "away"
 >;
 
-export type MatchSelection = CriteriaAnswers &
-  Readonly<{ place?: Place; radiusKm?: number }>;
+/** Where the viewer looks from: one place and radius shared by every page. */
+export type SearchLocation = Readonly<{ place?: Place; radiusKm?: number }>;
+
+export type MatchSelection = CriteriaAnswers & SearchLocation;
+
+/** What the viewer has saved: their sentence answers, if any, and their location. */
+export type SavedSearch = SearchLocation &
+  Readonly<{ answers: CriteriaAnswers | null }>;
+
+export const NOTHING_SAVED: SavedSearch = { answers: null };
 
 export const DEFAULT_ANSWERS: CriteriaAnswers = {
   home: "flat",

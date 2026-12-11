@@ -8,7 +8,11 @@ import { getPetProfile as getProfileUseCase } from "@/application/use-cases/disc
 import { browsePets as browseUseCase } from "@/application/use-cases/discovery/BrowsePets";
 import { previewBrowseOptions as previewUseCase } from "@/application/use-cases/discovery/PreviewBrowseOptions";
 import { suggestLoosening as suggestUseCase } from "@/application/use-cases/discovery/SuggestLoosening";
-import type { MatchSelection } from "@/domain/matching/criteria";
+import {
+  NOTHING_SAVED,
+  type MatchSelection,
+  type SavedSearch,
+} from "@/domain/matching/criteria";
 import { DrizzleDismissalRepository } from "@/infrastructure/db/repositories/DrizzleDismissalRepository";
 import type { GetMatchesInput } from "@/application/dto/getMatches";
 import { getDb } from "@/infrastructure/db/client";
@@ -59,12 +63,12 @@ export function dismissPet(actor: Actor | null, input: unknown) {
 /**
  * Runs BrowsePets against the database.
  * @param params raw URL query params, including an optional cursor
- * @param saved the viewer's saved sentence answers, or null
+ * @param saved the viewer's saved sentence answers and location
  * @returns the page of pets or an error
  */
 export function browsePets(
   params: Readonly<Record<string, string | string[] | undefined>>,
-  saved: MatchSelection | null = null,
+  saved: SavedSearch = NOTHING_SAVED,
 ) {
   return browseUseCase(matchDeps(), params, saved);
 }
@@ -73,13 +77,13 @@ export function browsePets(
  * Runs PreviewBrowseOptions against the database.
  * @param params the current URL query params
  * @param patches one set of params per filter choice
- * @param saved the viewer's saved sentence answers, or null
+ * @param saved the viewer's saved sentence answers and location
  * @returns per choice, the pet count and lead photo
  */
 export function previewBrowseOptions(
   params: Readonly<Record<string, string | string[] | undefined>>,
   patches: readonly Readonly<Record<string, string>>[],
-  saved: MatchSelection | null = null,
+  saved: SavedSearch = NOTHING_SAVED,
 ) {
   return previewUseCase(matchDeps(), params, patches, saved);
 }

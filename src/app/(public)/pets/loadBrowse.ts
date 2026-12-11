@@ -1,11 +1,5 @@
-import { cookies } from "next/headers";
-import { getActor } from "@/composition/auth";
-import { loadMatchCriteria } from "@/composition/criteria";
 import { browsePets, previewBrowseOptions } from "@/composition/discovery";
-import {
-  CRITERIA_COOKIE,
-  decodeCriteria,
-} from "@/ui/features/discover/criteriaCookie";
+import { viewerSearch } from "../viewer";
 import { toTile } from "@/ui/features/browse/petTile";
 import type { BrowsePageData } from "@/ui/features/browse/browsePageData";
 import {
@@ -17,15 +11,6 @@ import {
 export type BrowseParams = Readonly<
   Record<string, string | string[] | undefined>
 >;
-
-/** The viewer's saved sentence answers: from their profile, else the guest cookie. */
-async function viewerCriteria() {
-  const [actor, cookieStore] = await Promise.all([getActor(), cookies()]);
-  return (
-    (await loadMatchCriteria(actor)) ??
-    decodeCriteria(cookieStore.get(CRITERIA_COOKIE)?.value)
-  );
-}
 
 /**
  * Previews every filter-row choice against the current query.
@@ -39,7 +24,7 @@ export async function loadFilterPreviews(
   const previews = await previewBrowseOptions(
     params,
     patches,
-    await viewerCriteria(),
+    await viewerSearch(),
   );
   return toFilterPreviews(previews);
 }
@@ -54,7 +39,7 @@ export async function loadBrowse(
 ): Promise<
   { ok: true; page: BrowsePageData } | { ok: false; message: string }
 > {
-  const result = await browsePets(params, await viewerCriteria());
+  const result = await browsePets(params, await viewerSearch());
   if (!result.ok) return { ok: false, message: result.error.message };
   const { total, items, nextCursor, sort, fitAvailable } = result.value;
   return {

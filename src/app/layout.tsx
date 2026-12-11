@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Bricolage_Grotesque, Fredoka, Instrument_Serif } from "next/font/google";
 import { Toaster } from "@/ui/system/compositions/Toaster/Toaster";
+import { Splash } from "@/ui/features/splash/Splash";
 import "@/styles/globals.css";
 
 const bricolage = Bricolage_Grotesque({
@@ -28,13 +29,18 @@ export const metadata: Metadata = {
   description: "Adopt dogs and cats from verified shelters in Bengaluru.",
 };
 
-/** Root document shell shared by every route. */
+/**
+ * Root document shell shared by every route. The splash lives here so it is
+ * the first thing painted on whichever page a visit starts, above every
+ * loading boundary, and plays once per document load.
+ */
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={`${bricolage.variable} ${fredoka.variable} ${instrumentSerif.variable}`}>
       <body>
+        <Splash />
         {children}
         <Toaster />
       </body>

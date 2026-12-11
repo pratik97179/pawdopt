@@ -229,7 +229,7 @@ describe("browsePets sorting and paging", () => {
   it("defaults to best fit when answers are in the URL or saved", async () => {
     const answers = { home: "flat", household: "adults", away: "few_hours" };
     const fromUrl = await browsePets(deps(rows), answers);
-    const saved = await browsePets(deps(rows), {}, answers as never);
+    const saved = await browsePets(deps(rows), {}, { answers } as never);
     expect(fromUrl).toMatchObject({
       value: { sort: "best", fitAvailable: true },
     });
