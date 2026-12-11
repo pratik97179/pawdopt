@@ -1,0 +1,32 @@
+.panel {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: var(--space-cluster);
+  padding: var(--space-9) var(--space-cluster) var(--space-block);
+  color: var(--color-ink-inverse);
+}
+
+.stage {
+  position: relative;
+  touch-action: pan-y;
+}
+
+.stage img {
+  object-fit: contain;
+}
+
+.close {
+  position: absolute;
+  top: var(--space-cluster);
+  right: var(--space-cluster);
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-block);
+  font-variant-numeric: tabular-nums;
+}

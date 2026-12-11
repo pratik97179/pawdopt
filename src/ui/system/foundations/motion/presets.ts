@@ -30,6 +30,13 @@ const fade = (to: 0 | 1, tempo: Tempo): MotionSpec => ({
 const appear = fade(1, { spring: "snappy" });
 const vanish = fade(0, { spring: "snappy" });
 
+/**
+ * Where an edge-anchored surface rests off screen: its `--slide-from`
+ * transform, which its stylesheet sets per layout (a side or bottom edge).
+ */
+const edgeOf = (el: HTMLElement) =>
+  getComputedStyle(el).getPropertyValue("--slide-from").trim() || "translateY(100%)";
+
 /** Presets that need nothing but the element. */
 export const presets = {
   fadeIn: () => appear,
@@ -95,6 +102,54 @@ export const presets = {
           ],
           tempo: { spring: "elastic" },
           channels: ["transform"],
+        },
+  zoomIn: (_, calm) =>
+    calm
+      ? appear
+      : {
+          keyframes: [
+            { opacity: 0, transform: `translateY(${distances.shift}) scale(${scales.enter})` },
+            { opacity: 1, transform: "none" },
+          ],
+          tempo: { spring: "liquid" },
+          channels: ["transform", "opacity"],
+          fill: "backwards",
+        },
+  zoomOut: (_, calm) =>
+    calm
+      ? fade(0, { spring: "gentle" })
+      : {
+          keyframes: [
+            { opacity: 1, transform: "none" },
+            { opacity: 0, transform: `scale(${scales.enter})` },
+          ],
+          tempo: { spring: "gentle" },
+          channels: ["transform", "opacity"],
+          fill: "forwards",
+        },
+  slideIn: (el, calm) =>
+    calm
+      ? appear
+      : {
+          keyframes: [
+            { transform: el.style.transform || edgeOf(el) },
+            { transform: "none" },
+          ],
+          tempo: { spring: "liquid" },
+          channels: ["transform"],
+          fill: "backwards",
+        },
+  slideOut: (el, calm) =>
+    calm
+      ? fade(0, { spring: "gentle" })
+      : {
+          keyframes: [
+            { transform: el.style.transform || "none" },
+            { transform: edgeOf(el) },
+          ],
+          tempo: { spring: "gentle" },
+          channels: ["transform"],
+          fill: "forwards",
         },
 } satisfies Record<string, Preset>;
 

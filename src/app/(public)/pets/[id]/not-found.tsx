@@ -1,10 +1,12 @@
-import { StatusPage } from "@/ui/design-system/layout/StatusPage";
+import { StatusPage } from "@/ui/features/status/StatusPage";
+import { Action } from "@/ui/system/primitives/Action/Action";
 
 export default function PetNotFound() {
   return (
     <StatusPage
       message="This pet's page has moved on."
-      action={{ label: "Browse pets", href: "/pets" }}
-    />
+      >
+      <Action href="/pets" emphasis="secondary">Browse pets</Action>
+    </StatusPage>
   );
 }

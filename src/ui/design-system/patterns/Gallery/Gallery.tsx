@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useState } from "react";
 import { Icon } from "@/ui/system/primitives/Icon/Icon";
 import { Action } from "@/ui/system/primitives/Action/Action";
-import { Lightbox } from "./Lightbox";
+import { Lightbox } from "@/ui/system/compositions/Lightbox/Lightbox";
 import styles from "./Gallery.module.css";
 
 export type GalleryPhoto = Readonly<{ pathBase: string; alt: string }>;
@@ -72,13 +72,11 @@ export function Gallery({
           </span>
         </>
       )}
-      {openAt !== null && (
-        <Lightbox
-          photos={photos}
-          start={openAt}
-          onClose={() => setOpenAt(null)}
-        />
-      )}
+      <Lightbox
+        photos={photos.map((p) => ({ src: `${p.pathBase}-1600.webp`, alt: p.alt }))}
+        index={openAt}
+        onIndexChange={setOpenAt}
+      />
     </div>
   );
 }

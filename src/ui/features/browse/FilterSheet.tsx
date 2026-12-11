@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Sheet } from "@/ui/design-system/patterns/Sheet";
+import { Sheet } from "@/ui/system/compositions/Sheet/Sheet";
 import { Action } from "@/ui/system/primitives/Action/Action";
 import { FilterPanel } from "./FilterPanel";
 import styles from "./FilterSheet.module.css";
@@ -26,7 +26,7 @@ export function FilterSheet({ total }: Readonly<{ total: number }>) {
           </span>
         )}
       </Action>
-      <Sheet open={open} title="Filters" onClose={() => setOpen(false)}>
+      <Sheet open={open} title="Filters" onOpenChange={setOpen}>
         <div className={styles.body}>
           <FilterPanel
             query={query}

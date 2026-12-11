@@ -1,7 +1,8 @@
 "use client";
 
 import "@/styles/globals.css";
-import { StatusPage } from "@/ui/design-system/layout/StatusPage";
+import { StatusPage } from "@/ui/features/status/StatusPage";
+import { Action } from "@/ui/system/primitives/Action/Action";
 
 /** Boundary for errors thrown by the root layout itself. */
 export default function GlobalError({
@@ -13,8 +14,9 @@ export default function GlobalError({
         <main>
           <StatusPage
             message="Something went wrong on our side. Please try again."
-            action={{ label: "Try again", onClick: reset }}
-          />
+            >
+            <Action onClick={reset} emphasis="secondary">Try again</Action>
+          </StatusPage>
         </main>
       </body>
     </html>

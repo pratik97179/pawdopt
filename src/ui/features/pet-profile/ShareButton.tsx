@@ -1,11 +1,10 @@
 "use client";
 
-import { useToast } from "@/ui/design-system/patterns/toast/ToastProvider";
+import { toast } from "@/ui/system/compositions/Toaster/toast";
 import { Action } from "@/ui/system/primitives/Action/Action";
 
 /** Opens the system share sheet, or copies the page address where there is none. */
 export function ShareButton({ title }: Readonly<{ title: string }>) {
-  const toast = useToast();
 
   async function share() {
     const url = window.location.href;
@@ -15,10 +14,10 @@ export function ShareButton({ title }: Readonly<{ title: string }>) {
         return;
       }
       await navigator.clipboard.writeText(url);
-      toast.show("Link copied");
+      toast("Link copied");
     } catch (error) {
       if ((error as Error).name !== "AbortError") {
-        toast.show("Couldn't share the link.");
+        toast("Couldn't share the link.");
       }
     }
   }

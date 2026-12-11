@@ -1,0 +1,12 @@
+.empty {
+  padding: var(--space-zone) var(--space-cluster);
+  text-align: center;
+}
+
+.message {
+  max-width: 28rem;
+}
+
+.photo {
+  width: 5rem;
+}

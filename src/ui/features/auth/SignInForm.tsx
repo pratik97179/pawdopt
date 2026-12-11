@@ -6,7 +6,7 @@ import { GoogleMark } from "@/ui/system/primitives/Icon/GoogleMark";
 import { Action } from "@/ui/system/primitives/Action/Action";
 import { Field } from "@/ui/system/compositions/Field/Field";
 import { TextInput } from "@/ui/system/primitives/TextInput/TextInput";
-import { useToast } from "@/ui/design-system/patterns/toast/ToastProvider";
+import { toast } from "@/ui/system/compositions/Toaster/toast";
 import styles from "./SignInForm.module.css";
 import { INITIAL_SIGN_IN_STATE, type SignInState } from "./signInState";
 
@@ -31,12 +31,11 @@ export function SignInForm({ next, linkExpired, action }: Props) {
     INITIAL_SIGN_IN_STATE,
   );
   const [dismissed, setDismissed] = useState(false);
-  const toast = useToast();
 
   useEffect(() => {
-    if (state.status === "failed") toast.show(SEND_FAILED_COPY);
-    if (state.status === "limited") toast.show(state.message);
-  }, [state, toast]);
+    if (state.status === "failed") toast(SEND_FAILED_COPY);
+    if (state.status === "limited") toast(state.message);
+  }, [state]);
 
   if (state.status === "sent" && !dismissed) {
     return (

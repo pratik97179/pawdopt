@@ -1,0 +1,53 @@
+.region {
+  position: fixed;
+  z-index: var(--depth-notice);
+  bottom: var(--space-block);
+  left: 50%;
+  display: grid;
+  gap: var(--space-near);
+  width: min(26rem, calc(100vw - 2 * var(--space-cluster)));
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: var(--space-group);
+  padding: var(--space-near) var(--space-near) var(--space-near) var(--space-5);
+  border-radius: var(--round-card);
+  background: var(--color-ink);
+  color: var(--color-ink-inverse);
+  box-shadow: var(--shadow-pop);
+  pointer-events: auto;
+  touch-action: pan-y;
+}
+
+.message {
+  flex: 1;
+  font-size: var(--text-note-size);
+  line-height: var(--text-note-line);
+}
+
+.action {
+  min-height: var(--size-target-min);
+  padding: 0 var(--space-group);
+  border: 0;
+  border-radius: var(--round-pill);
+  background: transparent;
+  color: var(--color-accent-soft);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.toast :global(button) {
+  color: inherit;
+}
+
+.toast .action {
+  color: var(--color-accent-soft);
+}
+
+.toast :focus-visible {
+  outline-color: var(--color-ink-inverse);
+}

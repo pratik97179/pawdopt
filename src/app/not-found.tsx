@@ -1,5 +1,6 @@
 import { SessionShell } from "./SessionShell";
-import { StatusPage } from "@/ui/design-system/layout/StatusPage";
+import { StatusPage } from "@/ui/features/status/StatusPage";
+import { Action } from "@/ui/system/primitives/Action/Action";
 
 /** Shown for unknown URLs. */
 export default function NotFound() {
@@ -7,8 +8,9 @@ export default function NotFound() {
     <SessionShell>
       <StatusPage
         message="We sniffed everywhere. That page isn't here."
-        action={{ label: "Back to Discover", href: "/" }}
-      />
+        >
+        <Action href="/" emphasis="secondary">Back to Discover</Action>
+      </StatusPage>
     </SessionShell>
   );
 }

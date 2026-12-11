@@ -1,7 +1,8 @@
 "use client";
 
 import { AppShell } from "@/ui/design-system/layout/AppShell";
-import { StatusPage } from "@/ui/design-system/layout/StatusPage";
+import { StatusPage } from "@/ui/features/status/StatusPage";
+import { Action } from "@/ui/system/primitives/Action/Action";
 
 /** Boundary for errors raised while rendering a route. */
 export default function ErrorPage({
@@ -11,8 +12,9 @@ export default function ErrorPage({
     <AppShell>
       <StatusPage
         message="Something went wrong on our side. Please try again."
-        action={{ label: "Try again", onClick: reset }}
-      />
+        >
+        <Action onClick={reset} emphasis="secondary">Try again</Action>
+      </StatusPage>
     </AppShell>
   );
 }

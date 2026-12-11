@@ -65,7 +65,6 @@
 .scrim {
   position: fixed;
   inset: 0;
-  z-index: 190;
   background: rgb(251 248 244 / 0.45);
   backdrop-filter: blur(2px);
   animation: fade-in var(--motion-spring-snappy-duration) var(--motion-spring-snappy);
@@ -80,7 +79,6 @@
 /* card: a thin brand-tinted frame around the search bar */
 .card {
   position: fixed;
-  z-index: 200;
   width: min(25rem, calc(100vw - 2rem));
   padding: 0.5rem;
   border-radius: 1.875rem;

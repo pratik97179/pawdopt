@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { BrowseSort } from "@/domain/pet/browseSort";
-import { EmptyState } from "@/ui/design-system/patterns/EmptyState";
+import { EmptyState } from "@/ui/system/compositions/EmptyState/EmptyState";
 import { PetTile } from "@/ui/design-system/patterns/PetTile";
 import { Dropdown } from "@/ui/system/compositions/Dropdown/Dropdown";
 import type { Choice } from "@/ui/system/compositions/choice";
@@ -52,10 +52,11 @@ export function BrowseResults({
 
   if (page.total === 0) {
     return (
-      <EmptyState
-        message="Not a whisker matches those filters."
-        action={{ label: "Clear filters", onClick: clear }}
-      />
+      <EmptyState message="Not a whisker matches those filters.">
+        <Action emphasis="secondary" onClick={clear}>
+          Clear filters
+        </Action>
+      </EmptyState>
     );
   }
 

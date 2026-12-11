@@ -1,7 +1,7 @@
 import { CompositionShowcases } from "@/ui/system/showcase/CompositionShowcases";
 import { PrimitiveShowcases } from "@/ui/system/showcase/PrimitiveShowcases";
 import { ColorSection } from "./ColorSection";
-import { FeedbackSection } from "./FeedbackSection";
+import { MeterSection } from "./MeterSection";
 import styles from "./gallery.module.css";
 import { IconsSection } from "./IconsSection";
 import { LayoutSection } from "./LayoutSection";
@@ -31,7 +31,7 @@ export function DesignSystemGallery() {
       <ValueSection title="Component tokens" categories={["button", "deck"]} />
       <h2 className="type-title-2">Not yet replaced</h2>
       <p>Old components, each deleted by its migration step (SPEC §11).</p>
-      <FeedbackSection />
+      <MeterSection />
       <LayoutSection />
     </main>
   );
