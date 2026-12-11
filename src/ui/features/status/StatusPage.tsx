@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { PageGrid } from "@/ui/design-system/layout/PageGrid";
+import { PageGrid } from "@/ui/features/layout/PageGrid";
 import { EmptyState } from "@/ui/system/compositions/EmptyState/EmptyState";
 
 /**

@@ -11,7 +11,7 @@ import {
   DEFAULT_RADIUS_KM,
   type MatchSelection,
 } from "@/domain/matching/criteria";
-import { PageGrid } from "@/ui/design-system/layout/PageGrid";
+import { PageGrid } from "@/ui/features/layout/PageGrid";
 import { MatchDeck } from "@/ui/pets/MatchDeck/MatchDeck";
 import { MatchCount } from "@/ui/pets/MatchCount/MatchCount";
 import { CriteriaSentence } from "./CriteriaSentence";

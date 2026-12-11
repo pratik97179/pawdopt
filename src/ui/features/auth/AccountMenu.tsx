@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import type { NavAccount } from "@/ui/design-system/layout/navAccount";
+import type { NavAccount } from "@/ui/features/layout/navAccount";
 import { Avatar } from "@/ui/system/primitives/Avatar/Avatar";
 import styles from "./AccountMenu.module.css";
 

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PageGrid } from "@/ui/design-system/layout/PageGrid";
+import { PageGrid } from "@/ui/features/layout/PageGrid";
 import { Action } from "@/ui/system/primitives/Action/Action";
 import { signOutAction } from "../../signOutAction";
 

@@ -1,9 +1,9 @@
-import { Breadcrumbs } from "../layout/Breadcrumbs";
-import { MobileActionBar } from "../layout/MobileActionBar";
-import { PageGrid, type GridLayout } from "../layout/PageGrid";
-import { StickyPanel } from "../layout/StickyPanel";
-import { TabBar } from "../layout/TabBar";
-import { TopNav } from "../layout/TopNav";
+import { Breadcrumbs } from "@/ui/features/layout/Breadcrumbs";
+import { MobileActionBar } from "@/ui/features/layout/MobileActionBar";
+import { PageGrid, type GridLayout } from "@/ui/features/layout/PageGrid";
+import { StickyPanel } from "@/ui/features/layout/StickyPanel";
+import { TabBar } from "@/ui/features/layout/TabBar";
+import { TopNav } from "@/ui/features/layout/TopNav";
 import { Action } from "@/ui/system/primitives/Action/Action";
 import styles from "./gallery.module.css";
 import { Section } from "./Section";

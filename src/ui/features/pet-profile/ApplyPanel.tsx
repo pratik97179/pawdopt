@@ -1,7 +1,7 @@
 import type { PetProfile } from "@/application/ports/PetRepository";
 import { Icon } from "@/ui/system/primitives/Icon/Icon";
-import { MobileActionBar } from "@/ui/design-system/layout/MobileActionBar";
-import { StickyPanel } from "@/ui/design-system/layout/StickyPanel";
+import { MobileActionBar } from "@/ui/features/layout/MobileActionBar";
+import { StickyPanel } from "@/ui/features/layout/StickyPanel";
 import { Action } from "@/ui/system/primitives/Action/Action";
 import { feeLabel, replyLabel } from "./profileCopy";
 import styles from "./ApplyPanel.module.css";

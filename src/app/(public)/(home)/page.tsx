@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 import { auth, getActor } from "@/composition/auth";
 import { loadMatchCriteria } from "@/composition/criteria";
 import { DEFAULT_ANSWERS } from "@/domain/matching/criteria";
-import { PageGrid } from "@/ui/design-system/layout/PageGrid";
+import { PageGrid } from "@/ui/features/layout/PageGrid";
 import { DiscoverHero } from "@/ui/features/discover/DiscoverHero";
 import { Greeting } from "@/ui/features/discover/Greeting";
 import {

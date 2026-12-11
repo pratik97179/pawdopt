@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import type { NavAccount } from "@/ui/design-system/layout/navAccount";
+import type { NavAccount } from "@/ui/features/layout/navAccount";
 import { AccountMenu } from "./AccountMenu";
 
 const account = (role: NavAccount["role"] = "adopter"): NavAccount => ({

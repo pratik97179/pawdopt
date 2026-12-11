@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { auth } from "@/composition/auth";
 import { safeNextPath } from "@/domain/user/NextPath";
-import { PageGrid } from "@/ui/design-system/layout/PageGrid";
+import { PageGrid } from "@/ui/features/layout/PageGrid";
 import { WelcomeForm } from "@/ui/features/auth/WelcomeForm";
 import { submitWelcome } from "./actions";
 

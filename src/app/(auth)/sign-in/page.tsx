@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { safeNextPath } from "@/domain/user/NextPath";
-import { PageGrid } from "@/ui/design-system/layout/PageGrid";
+import { PageGrid } from "@/ui/features/layout/PageGrid";
 import { SignInForm } from "@/ui/features/auth/SignInForm";
 import { requestSignInLink } from "./actions";
 

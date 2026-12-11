@@ -1,5 +1,5 @@
 import { auth } from "@/composition/auth";
-import { AppShell } from "@/ui/design-system/layout/AppShell";
+import { AppShell } from "@/ui/features/layout/AppShell";
 import { signOutAction } from "./signOutAction";
 
 /** AppShell that reads the session so the nav shows the account menu when signed in. */

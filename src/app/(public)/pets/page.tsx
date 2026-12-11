@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PageGrid } from "@/ui/design-system/layout/PageGrid";
+import { PageGrid } from "@/ui/features/layout/PageGrid";
 import { BrowseResults } from "@/ui/features/browse/BrowseResults";
 import { FilterBar } from "@/ui/features/browse/FilterBar";
 import { FilterSheet } from "@/ui/features/browse/FilterSheet";

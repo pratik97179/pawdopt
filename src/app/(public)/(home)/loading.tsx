@@ -1,4 +1,4 @@
-import { PageGrid } from "@/ui/design-system/layout/PageGrid";
+import { PageGrid } from "@/ui/features/layout/PageGrid";
 import { DeckSkeleton } from "@/ui/pets/MatchDeck/DeckSkeleton";
 
 /** Discover placeholder while the first matches load. */

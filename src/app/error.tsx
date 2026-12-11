@@ -1,6 +1,6 @@
 "use client";
 
-import { AppShell } from "@/ui/design-system/layout/AppShell";
+import { AppShell } from "@/ui/features/layout/AppShell";
 import { StatusPage } from "@/ui/features/status/StatusPage";
 import { Action } from "@/ui/system/primitives/Action/Action";
 

@@ -1,4 +1,4 @@
-import { PageGrid } from "@/ui/design-system/layout/PageGrid";
+import { PageGrid } from "@/ui/features/layout/PageGrid";
 import { Placeholder } from "@/ui/system/primitives/Placeholder/Placeholder";
 import styles from "./page.module.css";
 

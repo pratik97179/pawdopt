@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Breadcrumbs } from "@/ui/design-system/layout/Breadcrumbs";
-import { PageGrid } from "@/ui/design-system/layout/PageGrid";
+import { Breadcrumbs } from "@/ui/features/layout/Breadcrumbs";
+import { PageGrid } from "@/ui/features/layout/PageGrid";
 import { Gallery } from "@/ui/pets/Gallery/Gallery";
 import { ApplyPanel } from "@/ui/features/pet-profile/ApplyPanel";
 import { PetHeader } from "@/ui/features/pet-profile/PetHeader";
