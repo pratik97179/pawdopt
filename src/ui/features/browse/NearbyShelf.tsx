@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import { Icon } from "@/ui/system/primitives/Icon/Icon";
-import { PetTile, type PetTileData } from "@/ui/design-system/patterns/PetTile";
+import { PetTile, type PetTileData } from "@/ui/pets/PetTile/PetTile";
 import styles from "./NearbyShelf.module.css";
 
 /**

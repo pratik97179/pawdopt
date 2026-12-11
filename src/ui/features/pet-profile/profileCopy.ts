@@ -3,7 +3,7 @@ import type { IconName } from "@/ui/system/primitives/Icon/names";
 import {
   ageLabel,
   WAITING_PILL_DAYS,
-} from "@/ui/design-system/patterns/MatchDeck/deckCard.utils";
+} from "@/ui/pets/MatchDeck/deckCard.utils";
 
 export type Trait = Readonly<{ icon: IconName; title: string; detail: string }>;
 export type Need = Readonly<{ label: string; level: number; value: string }>;

@@ -1,4 +1,4 @@
-import type { DeckCardData } from "@/ui/design-system/patterns/MatchDeck/deckCard.utils";
+import type { DeckCardData } from "@/ui/pets/MatchDeck/deckCard.utils";
 
 type Pet = Readonly<{ name: string; breed: string; age: string; km: number; photo: string }>;
 

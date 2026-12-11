@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/ui/design-system/layout/Breadcrumbs";
 import { PageGrid } from "@/ui/design-system/layout/PageGrid";
-import { Gallery } from "@/ui/design-system/patterns/Gallery/Gallery";
+import { Gallery } from "@/ui/pets/Gallery/Gallery";
 import { ApplyPanel } from "@/ui/features/pet-profile/ApplyPanel";
 import { PetHeader } from "@/ui/features/pet-profile/PetHeader";
 import {

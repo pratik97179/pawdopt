@@ -10,7 +10,7 @@ import {
 import { haversineKm } from "@/domain/geo/haversine";
 import { CITY, type Place } from "@/domain/matching/criteria";
 import { Icon } from "@/ui/system/primitives/Icon/Icon";
-import { shortDistance } from "@/ui/design-system/patterns/MatchDeck/deckCard.utils";
+import { shortDistance } from "@/ui/pets/MatchDeck/deckCard.utils";
 import type { PlaceResult } from "./mapbox";
 import { Morph } from "@/ui/system/foundations/motion/Morph";
 import { presets } from "@/ui/system/foundations/motion/presets";

@@ -1,4 +1,4 @@
-import { Meter } from "../primitives/Meter";
+import { Meter } from "@/ui/pets/Meter/Meter";
 import styles from "./gallery.module.css";
 import { Section } from "./Section";
 

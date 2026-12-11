@@ -12,8 +12,8 @@ import {
   type MatchSelection,
 } from "@/domain/matching/criteria";
 import { PageGrid } from "@/ui/design-system/layout/PageGrid";
-import { MatchDeck } from "@/ui/design-system/patterns/MatchDeck/MatchDeck";
-import { MatchCount } from "@/ui/design-system/patterns/MatchCount";
+import { MatchDeck } from "@/ui/pets/MatchDeck/MatchDeck";
+import { MatchCount } from "@/ui/pets/MatchCount/MatchCount";
 import { CriteriaSentence } from "./CriteriaSentence";
 import Link from "next/link";
 import { browseHref } from "./browseHref";

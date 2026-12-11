@@ -1,5 +1,5 @@
 import type { BrowseSort } from "@/domain/pet/browseSort";
-import type { PetTileData } from "@/ui/design-system/patterns/PetTile";
+import type { PetTileData } from "@/ui/pets/PetTile/PetTile";
 
 export type BrowsePageData = Readonly<{
   total: number;

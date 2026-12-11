@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { DeckCard } from "@/ui/design-system/patterns/MatchDeck/DeckCard";
+import { DeckCard } from "@/ui/pets/MatchDeck/DeckCard";
 import { handoff } from "./handoff";
 import { SPLASH_PETS } from "./splashPets";
 import { warmup } from "./warmup";

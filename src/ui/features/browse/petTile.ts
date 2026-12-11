@@ -2,12 +2,12 @@ import type { BrowseCandidate } from "@/application/ports/PetRepository";
 import type {
   PetTileData,
   TileTrait,
-} from "@/ui/design-system/patterns/PetTile";
+} from "@/ui/pets/PetTile/PetTile";
 import {
   ageLabel,
   distanceLabel,
   shortDistance,
-} from "@/ui/design-system/patterns/MatchDeck/deckCard.utils";
+} from "@/ui/pets/MatchDeck/deckCard.utils";
 
 /**
  * Turns a browse result into the content a PetTile shows.

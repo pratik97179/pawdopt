@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { BrowseSort } from "@/domain/pet/browseSort";
 import { EmptyState } from "@/ui/system/compositions/EmptyState/EmptyState";
-import { PetTile } from "@/ui/design-system/patterns/PetTile";
+import { PetTile } from "@/ui/pets/PetTile/PetTile";
 import { Dropdown } from "@/ui/system/compositions/Dropdown/Dropdown";
 import type { Choice } from "@/ui/system/compositions/choice";
 import { Action } from "@/ui/system/primitives/Action/Action";

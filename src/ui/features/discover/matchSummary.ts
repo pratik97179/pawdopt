@@ -4,7 +4,7 @@ import {
   cardAnnouncement,
   cardDetail,
   distanceLabel,
-} from "@/ui/design-system/patterns/MatchDeck/deckCard.utils";
+} from "@/ui/pets/MatchDeck/deckCard.utils";
 import type { LoosenSuggestion, Summary } from "./criteriaResult";
 
 export const DECK_SIZE = 9;
