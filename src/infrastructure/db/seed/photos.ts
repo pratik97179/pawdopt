@@ -1,4 +1,3 @@
-import { access, mkdir } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
 import {
@@ -32,46 +31,32 @@ export const PHOTO_SOURCES = {
 export type PhotoKey = keyof typeof PHOTO_SOURCES;
 export type SeedPhoto = { pathBase: string; width: number; height: number };
 
-const exists = (file: string) =>
-  access(file).then(
-    () => true,
-    () => false,
-  );
-
 /**
- * Writes every size of one source photo into public/, skipping existing files.
+ * Reads the size of one seed photo's largest variant in public/seed.
  * @param source file name without extension
  * @returns the stored path and the size of its largest variant
  */
-async function copyPhoto(source: string): Promise<SeedPhoto> {
-  const root = process.cwd();
-  const input = path.join(root, "design/directions/img", `${source}.jpg`);
+async function loadPhoto(source: string): Promise<SeedPhoto> {
   const pathBase = `/seed/${source}`;
-  const output = (width: (typeof PHOTO_WIDTHS)[number]) =>
-    path.join(root, "public", photoVariantPath(pathBase, width));
-
-  for (const width of PHOTO_WIDTHS) {
-    if (await exists(output(width))) continue;
-    await sharp(input)
-      .resize({ width, withoutEnlargement: true })
-      .webp()
-      .toFile(output(width));
-  }
-  const largest = await sharp(output(PHOTO_WIDTHS[0])).metadata();
-  return { pathBase, width: largest.width, height: largest.height };
+  const largest = path.join(
+    process.cwd(),
+    "public",
+    photoVariantPath(pathBase, PHOTO_WIDTHS[0]),
+  );
+  const { width, height } = await sharp(largest).metadata();
+  return { pathBase, width, height };
 }
 
 /**
- * Publishes the seed photos under public/seed.
+ * Loads the seed photos stored under public/seed.
  * @returns stored photo by key
  */
-export async function copySeedPhotos(): Promise<Map<PhotoKey, SeedPhoto>> {
-  await mkdir(path.join(process.cwd(), "public/seed"), { recursive: true });
+export async function loadSeedPhotos(): Promise<Map<PhotoKey, SeedPhoto>> {
   const entries = Object.entries(PHOTO_SOURCES) as [PhotoKey, string][];
   return new Map(
     await Promise.all(
       entries.map(
-        async ([key, source]) => [key, await copyPhoto(source)] as const,
+        async ([key, source]) => [key, await loadPhoto(source)] as const,
       ),
     ),
   );

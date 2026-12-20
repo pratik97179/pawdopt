@@ -16,7 +16,6 @@ A responsive web app for adopting dogs and cats from verified shelters. It start
 | [.agent/prd/SUMMARY.md](.agent/prd/SUMMARY.md) | One-page overview |
 | [.agent/prd/PREREQUISITES.md](.agent/prd/PREREQUISITES.md) | Accounts and setup the build needs, and how each is checked |
 | [.agent/tasks.json](.agent/tasks.json) | Build plan: 90 tasks in priority order; specs in `.agent/tasks/` |
-| [design/directions/index.html](design/directions/index.html) | Locked visual prototype (Discover and Pet profile) |
 
 ## Stack
 

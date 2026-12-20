@@ -2,7 +2,7 @@ import type { Database } from "../connection";
 import { seedApplications } from "./applications";
 import { seedLocalities } from "./localities";
 import { seedPets } from "./pets";
-import { copySeedPhotos } from "./photos";
+import { loadSeedPhotos } from "./photos";
 import { seedShelters } from "./shelters";
 import { seedUsers } from "./users";
 import { seedVisitSlots } from "./visitSlots";
@@ -17,7 +17,7 @@ export async function seedDatabase(
   db: Database,
   now: Date = new Date(),
 ): Promise<void> {
-  const photos = await copySeedPhotos();
+  const photos = await loadSeedPhotos();
   await db.transaction(async (tx) => {
     const localityIds = await seedLocalities(tx);
     const userIds = await seedUsers(tx, localityIds, now);
