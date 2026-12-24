@@ -3,7 +3,7 @@
 import "mapbox-gl/dist/mapbox-gl.css";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import type { GeoJSONSource, Map as MapboxMap } from "mapbox-gl";
-import type { MapShelter } from "@/application/ports/ShelterRepository";
+import type { PetArea } from "@/application/ports/PetAreaRepository";
 import { haversineKm, type GeoPoint } from "@/domain/geo/haversine";
 import {
   CITY,
@@ -22,7 +22,7 @@ import { Stamps } from "./Stamps";
 import {
   CATEGORIES,
   findLivePlaces,
-  shelterPlace,
+  petAreaPlace,
   type Category,
   type MapPlace,
 } from "./places";
@@ -83,10 +83,10 @@ function warm(map: MapboxMap) {
   }
 }
 
-/** A pin's face: a shelter on Pawdopt shows one of its pets, anything else its category. */
+/** A pin's face: a neighbourhood shows one of its pets, anything else its category. */
 function PinFace({ place }: Readonly<{ place: MapPlace }>) {
-  const { shelter } = place;
-  if (!shelter) {
+  const { pets } = place;
+  if (!pets) {
     const { icon } = CATEGORIES.find(({ id }) => id === place.category)!;
     return (
       <span className={styles.dot}>
@@ -94,7 +94,7 @@ function PinFace({ place }: Readonly<{ place: MapPlace }>) {
       </span>
     );
   }
-  const photo = shelter.photos[0];
+  const photo = pets.photos[0];
   return (
     <>
       <span
@@ -105,38 +105,36 @@ function PinFace({ place }: Readonly<{ place: MapPlace }>) {
             : undefined
         }
       >
-        {photo ? null : <Icon name="shelter" size={22} />}
+        {photo ? null : <Icon name="paw" size={22} />}
       </span>
-      <span className={styles.count}>
-        {shelter.verified ? shelter.petCount : "?"}
-      </span>
+      <span className={styles.count}>{pets.petCount}</span>
     </>
   );
 }
 
 /**
- * The full-screen map of shelters, vets and pet stores around the viewer's
+ * The full-screen map of waiting pets, vets and pet stores around the viewer's
  * shared location. The location pill changes it for every page; the stamps
  * pick which kind of place is pinned. Pins appear once the camera has framed
  * them, each popping up on its own spot, nearest first.
  * @param location the viewer's saved location
- * @param shelters the shelters on Pawdopt
+ * @param areas the neighbourhoods with pets waiting
  * @param save server action that saves the location for every page
  */
 export function PetMap({
   location,
-  shelters,
+  areas,
   save,
 }: Readonly<{
   location: SearchLocation;
-  shelters: readonly MapShelter[];
+  areas: readonly PetArea[];
   save: (location: SearchLocation) => Saved;
 }>) {
   const [place, setPlace] = useState<Place | null>(location.place ?? null);
   const [radiusKm, setRadiusKm] = useState(
     location.radiusKm ?? DEFAULT_RADIUS_KM,
   );
-  const [category, setCategory] = useState<Category>("shelters");
+  const [category, setCategory] = useState<Category>("pets");
   const [live, setLive] = useState<
     Readonly<{ near: string; places: readonly MapPlace[] }> | null
   >(null);
@@ -198,17 +196,19 @@ export function PetMap({
 
   const places = useMemo(
     () =>
-      [...shelters.map(shelterPlace), ...(ready ? live.places : [])].map(
+      [...areas.map(petAreaPlace), ...(ready ? live.places : [])].map(
         (one) => ({ place: one, km: haversineKm({ lat, lng }, one) }),
       ),
-    [shelters, live, ready, lat, lng],
+    [areas, live, ready, lat, lng],
   );
   const inside = places.filter(({ km }) => km <= reach);
   const counts = ready
     ? (Object.fromEntries(
         CATEGORIES.map(({ id }) => [
           id,
-          inside.filter(({ place: one }) => one.category === id).length,
+          inside
+            .filter(({ place: one }) => one.category === id)
+            .reduce((sum, { place: one }) => sum + (one.pets?.petCount ?? 1), 0),
         ]),
       ) as Record<Category, number>)
     : null;
@@ -319,14 +319,13 @@ export function PetMap({
               mapbox={mapbox.lib}
               map={mapbox.map}
               at={one}
-              anchor={one.shelter ? "bottom" : "center"}
+              anchor={one.pets ? "bottom" : "center"}
             >
               <button
                 type="button"
                 aria-label={one.name}
-                className={one.shelter ? styles.photoPin : styles.pin}
+                className={one.pets ? styles.photoPin : styles.pin}
                 data-category={one.category}
-                data-pending={(one.shelter && !one.shelter.verified) || undefined}
                 data-open={one.id === openId || undefined}
                 style={{ "--i": i } as CSSProperties}
                 onClick={() => openPlace(one)}

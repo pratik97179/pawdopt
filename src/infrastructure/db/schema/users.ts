@@ -1,4 +1,5 @@
 import {
+  boolean,
   integer,
   pgEnum,
   pgTable,
@@ -20,6 +21,7 @@ export const users = pgTable("users", {
   emailVerified: timestamptz("email_verified"),
   image: text("image"),
   role: userRole("role"),
+  isFoster: boolean("is_foster").notNull().default(false),
   localityId: uuid("locality_id").references(() => localities.id, {
     onDelete: "set null",
   }),

@@ -12,7 +12,6 @@ import {
 } from "../../../domain/application/ApplicationStatus";
 import { id, isOneOf, timestamps } from "./columns";
 import { pets } from "./pets";
-import { shelters } from "./shelters";
 import { users } from "./users";
 
 export const applicationStatus = pgEnum(
@@ -30,9 +29,6 @@ export const applications = pgTable(
     adopterId: uuid("adopter_id").references(() => users.id, {
       onDelete: "set null",
     }),
-    shelterId: uuid("shelter_id")
-      .notNull()
-      .references(() => shelters.id),
     status: applicationStatus("status").notNull().default("submitted"),
     answers: jsonb("answers")
       .$type<{ sleepingPlace: string; firstWeeksPlan: string }>()

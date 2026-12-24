@@ -12,7 +12,7 @@ async function expectNoSeriousAxeViolations(page: Page) {
 
 const SEEDED_ROLE: Record<string, TestRole> = {
   desktop: "adopter",
-  mobile: "staff",
+  mobile: "foster",
 };
 
 test("sign-in page offers Google and an email link, with no serious axe violations", async ({
@@ -183,7 +183,7 @@ test("adopter sees Sign out on the settings page", async ({
   await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
 });
 
-test("FLOW-1 happy path: new email signs in, chooses adopter, sees the account menu and signs out", async ({
+test("FLOW-1 happy path: new email signs in, gives a name, sees the account menu and signs out", async ({
   page,
 }, testInfo) => {
   const project = testInfo.project.name;
@@ -202,7 +202,6 @@ test("FLOW-1 happy path: new email signs in, chooses adopter, sees the account m
   await page.goto("/welcome");
   await expectNoSeriousAxeViolations(page);
   await page.getByLabel("Your name").fill("Maya Rao");
-  await page.getByRole("radio", { name: /I want to adopt/ }).click();
   await page.getByRole("button", { name: "Continue" }).click();
 
   await expect(page).toHaveURL(/\/$/);

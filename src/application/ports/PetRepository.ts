@@ -16,7 +16,6 @@ export type PetSummary = Readonly<{
   species: Species;
   breed: string;
   ageMonths: number | null;
-  shelterName: string;
   maxAloneHours: number;
   photo: Readonly<{ pathBase: string; alt: string }> | null;
 }>;
@@ -54,16 +53,11 @@ export type PetPhoto = Readonly<{
   height: number;
 }>;
 
-export type PetShelter = Readonly<{
-  slug: string;
+export type PetOwner = Readonly<{
   name: string;
-  locality: string;
-  lat: number;
-  lng: number;
-  verified: boolean;
-  logoPath: string | null;
-  typicalReplyHours: number;
-  adoptions: number;
+  isFoster: boolean;
+  /** Pets they have already found homes for through Pawdopt. */
+  rehomed: number;
 }>;
 
 export type PetProfile = Readonly<{
@@ -92,12 +86,14 @@ export type PetProfile = Readonly<{
   feeInr: number;
   feeIncludes: string;
   photos: readonly PetPhoto[];
-  shelter: PetShelter;
+  /** The owner's neighbourhood; its centre stands in for their address. */
+  area: GeoPoint & Readonly<{ name: string; city: string }>;
+  owner: PetOwner;
 }>;
 
 export interface PetRepository {
   /**
-   * Loads one pet with its photos in order and its shelter.
+   * Loads one pet with its photos in order and its owner.
    * @param id the pet id
    * @returns the profile in any status, or null when no pet has the id
    */
@@ -111,7 +107,7 @@ export interface PetRepository {
   findMatches(criteria: MatchCriteria): Promise<readonly MatchCandidate[]>;
 
   /**
-   * Lists listed pets of verified shelters that satisfy the column filters.
+   * Lists listed pets that satisfy the column filters.
    * @param filters species, size, sex, traits, radius and whether reserved pets show
    * @param origin the point distances are measured from
    * @returns candidates, longest waiting first

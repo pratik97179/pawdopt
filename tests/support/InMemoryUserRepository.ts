@@ -1,33 +1,25 @@
 import type {
+  MemberDetails,
   UserRecord,
   UserRepository,
 } from "../../src/application/ports/UserRepository";
-import type { UserRole } from "../../src/domain/user/Role";
 
 /** Map-backed UserRepository for unit tests. */
 export class InMemoryUserRepository implements UserRepository {
-  private readonly rows = new Map<
-    string,
-    { name: string | null; role: UserRole | null }
-  >();
+  private readonly rows = new Map<string, UserRecord>();
 
   constructor(seed: readonly UserRecord[] = []) {
-    for (const { id, name, role } of seed) this.rows.set(id, { name, role });
+    for (const user of seed) this.rows.set(user.id, user);
   }
 
   async findById(id: string): Promise<UserRecord | null> {
-    const row = this.rows.get(id);
-    return row ? { id, ...row } : null;
+    return this.rows.get(id) ?? null;
   }
 
-  async assignRoleOnce(
-    id: string,
-    role: UserRole,
-    name: string,
-  ): Promise<boolean> {
+  async joinOnce(id: string, details: MemberDetails): Promise<boolean> {
     const row = this.rows.get(id);
     if (!row || row.role !== null) return false;
-    this.rows.set(id, { name, role });
+    this.rows.set(id, { ...row, ...details, role: "member" });
     return true;
   }
 }

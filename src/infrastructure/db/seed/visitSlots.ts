@@ -1,7 +1,8 @@
 import type { Transaction } from "../connection";
 import { visitSlots } from "../schema";
 import { seedId } from "./ids";
-import { SHELTERS, type ShelterSlug } from "./shelters";
+import { PETS } from "./pets";
+import type { TestUserKey } from "./users";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
@@ -23,26 +24,26 @@ export function upcomingSlotStarts(now: Date): Date[] {
 }
 
 /**
- * Inserts open slots for every verified shelter; booked slots are left alone.
+ * Inserts open slots for everyone listing a pet; booked slots are left alone.
  * @param tx seed transaction
- * @param shelterIds shelter id by slug
+ * @param userIds user id by test account
  * @param now seeding time
  * @returns when the slots exist
  */
 export async function seedVisitSlots(
   tx: Transaction,
-  shelterIds: Map<ShelterSlug, string>,
+  userIds: Record<TestUserKey, string>,
   now: Date,
 ): Promise<void> {
-  const rows = SHELTERS.filter((s) => s.status === "verified").flatMap(
-    (shelter) =>
-      upcomingSlotStarts(now).map((startsAt) => ({
-        id: seedId("slot", shelter.slug, startsAt.toISOString()),
-        shelterId: shelterIds.get(shelter.slug)!,
-        startsAt,
-        durationMin: 45,
-        capacity: 2,
-      })),
+  const owners = [...new Set(PETS.map((pet) => pet.owner))];
+  const rows = owners.flatMap((owner) =>
+    upcomingSlotStarts(now).map((startsAt) => ({
+      id: seedId("slot", owner, startsAt.toISOString()),
+      ownerId: userIds[owner],
+      startsAt,
+      durationMin: 45,
+      capacity: 2,
+    })),
   );
   await tx.insert(visitSlots).values(rows).onConflictDoNothing();
 }

@@ -25,7 +25,7 @@ function fitFor(
 ): readonly string[] {
   const { origin, radiusKm } = searchArea(saved);
   const criteria = { ...saved, origin, radiusKm };
-  const traits = { ...pet, distanceKm: haversineKm(origin, pet.shelter) };
+  const traits = { ...pet, distanceKm: haversineKm(origin, pet.area) };
   return isMatch(traits, criteria) ? reasons(traits, criteria) : [];
 }
 

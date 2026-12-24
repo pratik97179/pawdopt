@@ -1,9 +1,9 @@
 import type { PetSeed } from "./petTypes";
 
-export const RIVERSIDE_PETS: readonly PetSeed[] = [
+export const INDIRANAGAR_PETS: readonly PetSeed[] = [
   {
     name: "Juniper",
-    shelter: "riverside-paws",
+    owner: "foster",
     species: "dog",
     breed: "Golden retriever",
     sex: "female",
@@ -24,7 +24,7 @@ export const RIVERSIDE_PETS: readonly PetSeed[] = [
   },
   {
     name: "Biscuit",
-    shelter: "riverside-paws",
+    owner: "foster",
     species: "dog",
     breed: "Beagle mix",
     sex: "male",
@@ -45,7 +45,7 @@ export const RIVERSIDE_PETS: readonly PetSeed[] = [
   },
   {
     name: "Miso",
-    shelter: "riverside-paws",
+    owner: "foster",
     species: "dog",
     breed: "Corgi",
     sex: "male",
@@ -65,7 +65,7 @@ export const RIVERSIDE_PETS: readonly PetSeed[] = [
   },
   {
     name: "Cloud",
-    shelter: "riverside-paws",
+    owner: "foster",
     species: "dog",
     breed: "Maltese mix",
     sex: "female",
@@ -85,7 +85,7 @@ export const RIVERSIDE_PETS: readonly PetSeed[] = [
   },
   {
     name: "Bramble",
-    shelter: "riverside-paws",
+    owner: "foster",
     species: "dog",
     breed: "Retriever mix",
     sex: "male",
@@ -106,7 +106,7 @@ export const RIVERSIDE_PETS: readonly PetSeed[] = [
   },
   {
     name: "Luna",
-    shelter: "riverside-paws",
+    owner: "foster",
     species: "cat",
     breed: "Domestic shorthair",
     sex: "female",
@@ -126,7 +126,7 @@ export const RIVERSIDE_PETS: readonly PetSeed[] = [
   },
   {
     name: "Marmalade",
-    shelter: "riverside-paws",
+    owner: "foster",
     species: "cat",
     breed: "Ginger shorthair",
     sex: "male",
@@ -146,7 +146,7 @@ export const RIVERSIDE_PETS: readonly PetSeed[] = [
   },
   {
     name: "Ziggy",
-    shelter: "riverside-paws",
+    owner: "foster",
     species: "cat",
     breed: "Tabby",
     sex: "male",

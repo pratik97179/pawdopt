@@ -3,7 +3,6 @@ import { seedApplications } from "./applications";
 import { seedLocalities } from "./localities";
 import { seedPets } from "./pets";
 import { loadSeedPhotos } from "./photos";
-import { seedShelters } from "./shelters";
 import { seedUsers } from "./users";
 import { seedVisitSlots } from "./visitSlots";
 
@@ -21,9 +20,8 @@ export async function seedDatabase(
   await db.transaction(async (tx) => {
     const localityIds = await seedLocalities(tx);
     const userIds = await seedUsers(tx, localityIds, now);
-    const shelterIds = await seedShelters(tx, localityIds, userIds, now);
-    await seedPets(tx, shelterIds, photos, now);
-    await seedVisitSlots(tx, shelterIds, now);
-    await seedApplications(tx, shelterIds, userIds);
+    await seedPets(tx, userIds, photos, now);
+    await seedVisitSlots(tx, userIds, now);
+    await seedApplications(tx, userIds);
   });
 }

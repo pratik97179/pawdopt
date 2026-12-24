@@ -8,7 +8,6 @@ import {
 export type Trait = Readonly<{ icon: IconName; title: string; detail: string }>;
 export type Need = Readonly<{ label: string; level: number; value: string }>;
 
-const HOURS_PER_DAY = 24;
 const MAX_EXERCISE_HOURS = 3;
 const MAX_ALONE_HOURS = 10;
 const ENERGY_LABELS = ["Very low", "Low", "Medium", "High", "Very high"];
@@ -52,7 +51,7 @@ function companion(
     return {
       icon,
       title: `Good with ${who}`,
-      detail: "Confirmed by the shelter",
+      detail: "Confirmed by the owner",
     };
   }
   if (answer === "no") {
@@ -86,7 +85,7 @@ export function traits(pet: PetProfile): readonly Trait[] {
       title: pet.vaccinated ? "Health checked" : "Health check pending",
       detail: healthText
         ? healthText[0].toUpperCase() + healthText.slice(1)
-        : "Ask the shelter for details",
+        : "Ask the owner for details",
     },
   ];
 }
@@ -118,11 +117,4 @@ export function needs(pet: PetProfile): readonly Need[] {
 /** Rupees in Indian digit grouping, e.g. ₹3,500. */
 export function feeLabel(rupees: number): string {
   return `₹${rupees.toLocaleString("en-IN")}`;
-}
-
-/** A shelter's usual reply time in hours or whole days. */
-export function replyLabel(hours: number): string {
-  if (hours < HOURS_PER_DAY) return hours === 1 ? "1 hour" : `${hours} hours`;
-  const days = Math.round(hours / HOURS_PER_DAY);
-  return days === 1 ? "1 day" : `${days} days`;
 }

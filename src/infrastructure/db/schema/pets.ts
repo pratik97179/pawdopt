@@ -21,7 +21,7 @@ import {
   SPECIES,
 } from "../../../domain/pet/Pet";
 import { id, timestamps, timestamptz } from "./columns";
-import { shelters } from "./shelters";
+import { users } from "./users";
 
 export const species = pgEnum("species", SPECIES);
 export const petSex = pgEnum("pet_sex", PET_SEXES);
@@ -34,9 +34,9 @@ export const pets = pgTable(
   "pets",
   {
     id: id(),
-    shelterId: uuid("shelter_id")
+    ownerId: uuid("owner_id")
       .notNull()
-      .references(() => shelters.id, { onDelete: "cascade" }),
+      .references(() => users.id, { onDelete: "cascade" }),
     name: text("name").notNull(),
     species: species("species").notNull(),
     breed: text("breed").notNull(),
@@ -75,7 +75,7 @@ export const pets = pgTable(
     ...timestamps,
   },
   (t) => [
-    index("pets_status_shelter_idx").on(t.status, t.shelterId),
+    index("pets_status_owner_idx").on(t.status, t.ownerId),
     index("pets_species_status_idx").on(t.species, t.status),
     check("pets_max_alone_range", sql`${t.maxAloneHours} between 0 and 12`),
     check("pets_energy_range", sql`${t.energy} between 1 and 5`),

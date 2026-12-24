@@ -3,9 +3,8 @@ import { describe, expect, it, vi } from "vitest";
 import type { NavAccount } from "@/ui/features/layout/navAccount";
 import { AccountMenu } from "./AccountMenu";
 
-const account = (role: NavAccount["role"] = "adopter"): NavAccount => ({
+const account = (): NavAccount => ({
   name: "Asha Rao",
-  role,
   signOutAction: vi.fn(async () => {}),
 });
 
@@ -18,14 +17,6 @@ describe("AccountMenu", () => {
     expect(
       screen.getAllByRole("menuitem").map((item) => item.textContent),
     ).toEqual(["Settings", "Sign out"]);
-  });
-
-  it("shows Shelter dashboard for shelter staff only", () => {
-    render(<AccountMenu account={account("shelter_staff")} />);
-    fireEvent.click(screen.getByRole("button", { name: "Account menu" }));
-    expect(
-      screen.getByRole("menuitem", { name: "Shelter dashboard" }),
-    ).toHaveAttribute("href", "/shelter");
   });
 
   it("moves with arrow keys and wraps", () => {

@@ -2,8 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Actor } from "../Actor";
 import { decideRoute } from "./routeGuard";
 
-const adopter: Actor = { userId: "a", role: "adopter" };
-const staff: Actor = { userId: "s", role: "shelter_staff" };
+const member: Actor = { userId: "a", role: "member" };
 const admin: Actor = { userId: "x", role: "admin" };
 const fresh: Actor = { userId: "n", role: null };
 const allow = { kind: "allow" };
@@ -14,12 +13,12 @@ describe("decideRoute", () => {
     "/",
     "/pets",
     "/pets/abc",
-    "/shelters",
+    "/map",
     "/sign-in",
     "/legal/terms",
     "/dev/design-system",
   ])("lets everyone open public %s", (path) => {
-    for (const actor of [null, fresh, adopter, staff, admin]) {
+    for (const actor of [null, fresh, member, admin]) {
       expect(decideRoute(actor, path)).toEqual(allow);
     }
   });
@@ -30,7 +29,6 @@ describe("decideRoute", () => {
       "/pets/abc/apply?action=submit",
       "/sign-in?next=%2Fpets%2Fabc%2Fapply%3Faction%3Dsubmit",
     ],
-    ["/shelter/pets", "/sign-in?next=%2Fshelter%2Fpets"],
     ["/welcome", "/sign-in?next=%2Fwelcome"],
   ])("sends a guest from %s to sign-in", (path, target) => {
     expect(decideRoute(null, path)).toEqual(to(target));
@@ -40,14 +38,11 @@ describe("decideRoute", () => {
     expect(decideRoute(fresh, "/applications")).toEqual(
       to("/welcome?next=%2Fapplications"),
     );
-    expect(decideRoute(fresh, "/shelter")).toEqual(
-      to("/welcome?next=%2Fshelter"),
-    );
     expect(decideRoute(fresh, "/welcome")).toEqual(allow);
   });
 
   it("lets every signed-in role open /settings and sends guests to sign-in", () => {
-    for (const actor of [adopter, staff, admin]) {
+    for (const actor of [member, admin]) {
       expect(decideRoute(actor, "/settings")).toEqual(allow);
     }
     expect(decideRoute(fresh, "/settings")).toEqual(
@@ -58,31 +53,20 @@ describe("decideRoute", () => {
     );
   });
 
-  it("keeps adopters out of /shelter", () => {
-    expect(decideRoute(adopter, "/shelter/register")).toEqual(to("/"));
-    expect(decideRoute(adopter, "/shortlist")).toEqual(allow);
-    expect(decideRoute(adopter, "/pets/abc/apply")).toEqual(allow);
+  it("lets members open member routes and keeps admins out", () => {
+    for (const path of ["/shortlist", "/applications", "/pets/abc/apply"]) {
+      expect(decideRoute(member, path)).toEqual(allow);
+      expect(decideRoute(admin, path)).toEqual(to("/"));
+    }
   });
 
-  it("keeps shelter staff out of adopter routes", () => {
-    expect(decideRoute(staff, "/applications")).toEqual(to("/shelter"));
-    expect(decideRoute(staff, "/shelter/pets")).toEqual(allow);
-    expect(decideRoute(staff, "/shelter")).toEqual(allow);
-  });
-
-  it("sends users who already have a role away from /welcome", () => {
-    expect(decideRoute(adopter, "/welcome")).toEqual(to("/"));
-    expect(decideRoute(staff, "/welcome")).toEqual(to("/shelter"));
-  });
-
-  it("does not let admins into adopter or shelter areas", () => {
-    expect(decideRoute(admin, "/shortlist")).toEqual(to("/"));
-    expect(decideRoute(admin, "/shelter")).toEqual(to("/"));
+  it("sends users who are already set up away from /welcome", () => {
+    expect(decideRoute(member, "/welcome")).toEqual(to("/"));
+    expect(decideRoute(admin, "/welcome")).toEqual(to("/"));
   });
 
   it("does not treat lookalike paths as guarded", () => {
-    expect(decideRoute(null, "/shelters")).toEqual(allow);
-    expect(decideRoute(null, "/shelter-stories")).toEqual(allow);
+    expect(decideRoute(null, "/shortlisted")).toEqual(allow);
     expect(decideRoute(null, "/pets/abc")).toEqual(allow);
   });
 });

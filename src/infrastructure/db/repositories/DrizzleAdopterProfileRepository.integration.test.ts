@@ -14,7 +14,7 @@ it("creates the profile row on first save and updates it after", async () => {
     .insert(users)
     .values({
       email: `criteria-${Date.now()}@test.pawdopt.dev`,
-      role: "adopter",
+      role: "member",
     })
     .returning({ id: users.id });
   try {
@@ -47,7 +47,7 @@ it("stores the place and radius with the answers", async () => {
     .insert(users)
     .values({
       email: `place-${Date.now()}@test.pawdopt.dev`,
-      role: "adopter",
+      role: "member",
     })
     .returning({ id: users.id });
   try {

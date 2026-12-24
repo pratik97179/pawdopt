@@ -15,7 +15,7 @@ it("hides a pet until the date, replaces repeats and rejects unknown pets", asyn
     .insert(users)
     .values({
       email: `dismiss-${Date.now()}@test.pawdopt.dev`,
-      role: "adopter",
+      role: "member",
     })
     .returning({ id: users.id });
   const [pet] = await db.select({ id: pets.id }).from(pets).limit(1);

@@ -10,7 +10,7 @@ import {
   NeedsSection,
   StorySection,
 } from "@/ui/features/pet-profile/ProfileSections";
-import { ShelterBlock } from "@/ui/features/pet-profile/ShelterBlock";
+import { OwnerBlock } from "@/ui/features/pet-profile/OwnerBlock";
 import { loadPet } from "./loadPet";
 import styles from "./page.module.css";
 
@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-/** One pet: photos, fit, story, needs, shelter and how to apply. */
+/** One pet: photos, fit, story, needs, owner and how to apply. */
 export default async function PetProfilePage({ params }: Props) {
   const result = await loadPet((await params).id);
   if (!result.ok) notFound();
@@ -56,7 +56,7 @@ export default async function PetProfilePage({ params }: Props) {
             <FitSection pet={pet} fitReasons={fitReasons} />
             <StorySection pet={pet} />
             <NeedsSection pet={pet} />
-            <ShelterBlock shelter={pet.shelter} />
+            <OwnerBlock owner={pet.owner} area={pet.area} />
           </div>
           <div className={styles.side}>
             <ApplyPanel pet={pet} />

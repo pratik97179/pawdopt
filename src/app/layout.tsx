@@ -26,7 +26,7 @@ const instrumentSerif = Instrument_Serif({
 
 export const metadata: Metadata = {
   title: { default: "Pawdopt", template: "%s · Pawdopt" },
-  description: "Adopt dogs and cats from verified shelters in Bengaluru.",
+  description: "Adopt dogs and cats from people and fosters in Bengaluru.",
 };
 
 /**

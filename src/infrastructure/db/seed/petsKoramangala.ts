@@ -1,9 +1,9 @@
 import type { PetSeed } from "./petTypes";
 
-export const WHISKER_HOUSE_PETS: readonly PetSeed[] = [
+export const KORAMANGALA_PETS: readonly PetSeed[] = [
   {
     name: "Pip",
-    shelter: "whisker-house",
+    owner: "owner",
     species: "dog",
     breed: "Terrier mix",
     sex: "female",
@@ -23,7 +23,7 @@ export const WHISKER_HOUSE_PETS: readonly PetSeed[] = [
   },
   {
     name: "Bao",
-    shelter: "whisker-house",
+    owner: "owner",
     species: "dog",
     breed: "French bulldog",
     sex: "male",
@@ -43,7 +43,7 @@ export const WHISKER_HOUSE_PETS: readonly PetSeed[] = [
   },
   {
     name: "Kaju",
-    shelter: "whisker-house",
+    owner: "owner",
     species: "dog",
     breed: "Indie",
     sex: "female",
@@ -63,7 +63,7 @@ export const WHISKER_HOUSE_PETS: readonly PetSeed[] = [
   },
   {
     name: "Tango",
-    shelter: "whisker-house",
+    owner: "owner",
     species: "dog",
     breed: "Toller mix",
     sex: "male",
@@ -83,7 +83,7 @@ export const WHISKER_HOUSE_PETS: readonly PetSeed[] = [
   },
   {
     name: "Moti",
-    shelter: "whisker-house",
+    owner: "owner",
     species: "dog",
     breed: "Pug",
     sex: "male",
@@ -103,7 +103,7 @@ export const WHISKER_HOUSE_PETS: readonly PetSeed[] = [
   },
   {
     name: "Saffron",
-    shelter: "whisker-house",
+    owner: "owner",
     species: "cat",
     breed: "Maine coon mix",
     sex: "female",
@@ -123,7 +123,7 @@ export const WHISKER_HOUSE_PETS: readonly PetSeed[] = [
   },
   {
     name: "Pepper",
-    shelter: "whisker-house",
+    owner: "owner",
     species: "cat",
     breed: "Longhair calico",
     sex: "female",
@@ -143,7 +143,7 @@ export const WHISKER_HOUSE_PETS: readonly PetSeed[] = [
   },
   {
     name: "Tara",
-    shelter: "whisker-house",
+    owner: "owner",
     species: "cat",
     breed: "Tabby",
     sex: "female",

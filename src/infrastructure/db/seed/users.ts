@@ -8,24 +8,37 @@ export const TEST_USERS = {
   adopter: {
     email: "adopter@test.pawdopt.dev",
     name: "Asha Rao",
-    role: "adopter",
+    locality: "Indiranagar",
+    isFoster: false,
   },
   newAdopter: {
     email: "new-adopter@test.pawdopt.dev",
     name: "Neel Iyer",
-    role: "adopter",
+    locality: "Indiranagar",
+    isFoster: false,
   },
-  staff: {
-    email: "staff@test.pawdopt.dev",
+  foster: {
+    email: "foster@test.pawdopt.dev",
     name: "Sameer Khan",
-    role: "shelter_staff",
+    locality: "Indiranagar",
+    isFoster: true,
   },
-  pending: {
-    email: "pending@test.pawdopt.dev",
+  owner: {
+    email: "owner@test.pawdopt.dev",
     name: "Priya Nair",
-    role: "shelter_staff",
+    locality: "Koramangala",
+    isFoster: false,
   },
-} as const;
+  secondFoster: {
+    email: "second-foster@test.pawdopt.dev",
+    name: "Kabir Menon",
+    locality: "Jayanagar",
+    isFoster: true,
+  },
+} as const satisfies Record<
+  string,
+  { email: string; name: string; locality: LocalityName; isFoster: boolean }
+>;
 
 export type TestUserKey = keyof typeof TEST_USERS;
 
@@ -45,7 +58,7 @@ export const ADOPTER_PROFILE = {
 } as const;
 
 /**
- * Inserts the four test accounts and the one complete adopter profile.
+ * Inserts the test accounts and the one complete adopter profile.
  * @param tx seed transaction
  * @param localityIds locality id by name
  * @param now seeding time
@@ -59,16 +72,22 @@ export async function seedUsers(
   const saved = await tx
     .insert(users)
     .values(
-      Object.values(TEST_USERS).map((user) => ({
+      Object.values(TEST_USERS).map(({ locality, ...user }) => ({
         ...user,
         id: seedId("user", user.email),
+        role: "member" as const,
         emailVerified: now,
-        localityId: localityIds.get("Indiranagar"),
+        localityId: localityIds.get(locality),
       })),
     )
     .onConflictDoUpdate({
       target: users.email,
-      set: { name: sql`excluded.name`, role: sql`excluded.role` },
+      set: {
+        name: sql`excluded.name`,
+        role: sql`excluded.role`,
+        isFoster: sql`excluded.is_foster`,
+        localityId: sql`excluded.locality_id`,
+      },
     })
     .returning({ id: users.id, email: users.email });
 

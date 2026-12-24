@@ -13,7 +13,7 @@ import {
 } from "../../../domain/visit/Visit";
 import { applications } from "./applications";
 import { id, isOneOf, timestamps, timestamptz } from "./columns";
-import { shelters } from "./shelters";
+import { users } from "./users";
 
 export const visitStatus = pgEnum("visit_status", VISIT_STATUSES);
 
@@ -21,9 +21,9 @@ export const visitSlots = pgTable(
   "visit_slots",
   {
     id: id(),
-    shelterId: uuid("shelter_id")
+    ownerId: uuid("owner_id")
       .notNull()
-      .references(() => shelters.id, { onDelete: "cascade" }),
+      .references(() => users.id, { onDelete: "cascade" }),
     startsAt: timestamptz("starts_at").notNull(),
     durationMin: integer("duration_min").notNull(),
     capacity: integer("capacity").notNull(),

@@ -19,7 +19,6 @@ const candidate = (
     species,
     breed: "Indie",
     ageMonths,
-    shelterName: "Riverside",
     maxAloneHours: 8,
     photo: null,
   },

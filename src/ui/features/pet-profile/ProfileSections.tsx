@@ -41,7 +41,7 @@ export function FitSection({
   );
 }
 
-/** The shelter's story, one paragraph per blank-line break. */
+/** The owner's story, one paragraph per blank-line break. */
 export function StorySection({ pet }: Readonly<{ pet: PetProfile }>) {
   if (!pet.story.trim()) return null;
   return (

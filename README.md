@@ -1,9 +1,9 @@
 # Pawdopt
 
-A responsive web app for adopting dogs and cats from verified shelters. It starts in Bengaluru.
+A responsive web app where people in Bengaluru rehome dogs and cats directly with each other.
 
-- **Adopters:** describe their home once and see pets that fit it, with the reasons. They apply with one reusable profile, book a visit, message the shelter and track each application to adoption.
-- **Shelter staff:** list pets with photos, review applications, publish visit slots and mark pets adopted.
+- **Adopters:** describe their home once and see pets that fit it, with the reasons. They apply with one reusable profile, book a visit, message the owner and track each application to adoption.
+- **Owners:** list their own pets with photos, review applications, publish visit slots and mark pets adopted. Fosters are ordinary members with a Foster tag on their profile.
 - **Fees:** paid at pickup, outside the app.
 
 > **Status:** planning is done and the rebuild is starting. The code in `src/` is an empty app shell and layer skeleton that the build plan fills in. See [.agent/prd/PRD.md](.agent/prd/PRD.md).
@@ -66,4 +66,4 @@ Open http://localhost:3000.
 | `npm test` | Vitest unit tests (`src/vitest.config.ts`) |
 | `npm run test:e2e` | Playwright tests (`src/playwright.config.ts`); run `npx playwright install chromium` once |
 
-The `tokens`, `db:*` and `shelter:verify` scripts are declared but their code arrives with TASK-3, TASK-4 and TASK-50; `jobs:emails` is added by TASK-74. This README is expanded in TASK-89.
+The `tokens` and `db:*` scripts are declared but their code arrives with TASK-3 and TASK-4; `jobs:emails` is added by TASK-74. This README is expanded in TASK-89.

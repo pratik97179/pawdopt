@@ -9,7 +9,7 @@ type Deps = Readonly<{ profiles: AdopterProfileRepository }>;
 
 /**
  * Validates the sentence answers, place and radius and stores them on an
- * adopter's profile. Guests and other roles are validated only; the caller
+ * member's adopter profile. Guests and other roles are validated only; the caller
  * keeps them in a cookie.
  * @param deps adopter profile store
  * @param actor the signed-in user, or null for a guest
@@ -29,7 +29,7 @@ export async function saveMatchCriteria(
       }),
     );
   }
-  if (actor?.role !== "adopter") {
+  if (actor?.role !== "member") {
     return ok({ answers: parsed.data, stored: false });
   }
   await profiles.saveCriteria(actor.userId, parsed.data);

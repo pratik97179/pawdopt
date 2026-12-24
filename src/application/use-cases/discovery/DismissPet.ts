@@ -8,7 +8,7 @@ import type { DismissalRepository } from "../../ports/DismissalRepository";
 type Deps = Readonly<{ dismissals: DismissalRepository }>;
 
 /**
- * Hides a pet from the deck for 30 days. Adopters are stored; guests and
+ * Hides a pet from the deck for 30 days. Members are stored; guests and
  * other roles are validated only, the caller keeps them in session memory.
  * @param deps dismissal store
  * @param actor the signed-in user, or null for a guest
@@ -29,7 +29,7 @@ export async function dismissPet(
     );
   }
   const { petId } = parsed.data;
-  if (actor?.role !== "adopter") return ok({ petId, stored: false });
+  if (actor?.role !== "member") return ok({ petId, stored: false });
 
   const found = await dismissals.dismiss(
     actor.userId,
