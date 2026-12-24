@@ -48,7 +48,8 @@ function browseConstraints(filters: BrowseFilters): SQL[] {
   ];
   if (filters.species) list.push(eq(pets.species, filters.species));
   if (filters.size) list.push(eq(pets.size, filters.size));
-  if (filters.sex) list.push(eq(pets.sex, filters.sex));
+  // A mixed litter has both sexes, so it answers either choice.
+  if (filters.sex) list.push(inArray(pets.sex, [filters.sex, "mixed"]));
   if (filters.goodWithKids) list.push(eq(pets.goodWithKids, "yes"));
   if (filters.goodWithCats) list.push(eq(pets.goodWithCats, "yes"));
   if (filters.goodWithDogs) list.push(eq(pets.goodWithDogs, "yes"));

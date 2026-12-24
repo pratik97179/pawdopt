@@ -17,21 +17,25 @@ const GROOMING = {
   high: { level: 5, value: "Most days" },
 } as const;
 
-/** "She" or "He", with the matching possessive. */
+const SEX_COPY = {
+  female: { label: "Female", fixed: "spayed", fits: "she fits", possessive: "Her" },
+  male: { label: "Male", fixed: "neutered", fits: "he fits", possessive: "His" },
+  mixed: { label: "Mixed", fixed: "neutered", fits: "they fit", possessive: "Their" },
+} as const;
+
+/** "She fits", "he fits" or "they fit", with the matching possessive. */
 export function pronouns(sex: PetProfile["sex"]) {
-  return sex === "female"
-    ? { subject: "she", possessive: "Her" }
-    : { subject: "he", possessive: "His" };
+  const { fits, possessive } = SEX_COPY[sex];
+  return { fits, possessive };
 }
 
 /** Header pills; the waiting pill appears only after a long wait. */
 export function headerPills(pet: PetProfile) {
-  const sex = pet.sex === "female" ? "Female" : "Male";
-  const fixed = pet.sex === "female" ? "spayed" : "neutered";
+  const { label, fixed } = SEX_COPY[pet.sex];
   const pills = [
     pet.breed,
     pet.ageMonths === null ? null : ageLabel(pet.ageMonths),
-    pet.neutered ? `${sex}, ${fixed}` : sex,
+    pet.neutered ? `${label}, ${fixed}` : label,
     `${pet.weightKg} kg`,
   ]
     .filter((text) => text !== null)
@@ -69,7 +73,7 @@ export function traits(pet: PetProfile): readonly Trait[] {
   const health = [
     pet.vaccinated ? "vaccinated" : null,
     pet.microchipped ? "microchipped" : null,
-    pet.neutered ? (pet.sex === "female" ? "spayed" : "neutered") : null,
+    pet.neutered ? SEX_COPY[pet.sex].fixed : null,
   ].filter((item) => item !== null);
   const healthText = health.join(", ");
   return [
