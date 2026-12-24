@@ -1,84 +1,140 @@
 "use client";
 
 import { useActionState, useEffect, useState, type ReactNode } from "react";
+import type { Area } from "@/application/ports/AreaRepository";
+import { BIO_MAX_LENGTH } from "@/domain/user/Bio";
+import { Dropdown } from "@/ui/system/compositions/Dropdown/Dropdown";
 import { Field } from "@/ui/system/compositions/Field/Field";
 import { toast } from "@/ui/system/compositions/Toaster/toast";
 import { Action } from "@/ui/system/primitives/Action/Action";
-import { Avatar } from "@/ui/system/primitives/Avatar/Avatar";
 import { Badge } from "@/ui/system/primitives/Badge/Badge";
 import { Switch } from "@/ui/system/primitives/Switch/Switch";
+import { TextArea } from "@/ui/system/primitives/TextArea/TextArea";
 import { TextInput } from "@/ui/system/primitives/TextInput/TextInput";
 import { INITIAL_SETTINGS_STATE, type SettingsState } from "./settingsState";
 import styles from "./SettingsCard.module.css";
 
 export const SAVED_COPY = "Saved. This is how others see you now.";
 
-type Props = Readonly<{
+type Details = Readonly<{
   name: string;
-  email: string;
   isFoster: boolean;
+  bio: string;
+  areaId: string | null;
+}>;
+
+type Props = Readonly<{
+  details: Details;
+  email: string;
+  areas: readonly Area[];
   save: (previous: SettingsState, formData: FormData) => Promise<SettingsState>;
+  photo: ReactNode;
   children: ReactNode;
 }>;
 
 /**
  * The signed-in user's card: how others see them on top, redrawn as they
- * type, the details they can change, and the account's own actions.
- * @param name the saved name
+ * type, the details they can change, and more panels below.
+ * @param details the saved details
  * @param email the address they sign in with
- * @param isFoster whether they carry the Foster tag
+ * @param areas neighbourhoods to choose from
  * @param save server action that saves the details
- * @param children rows for account actions, such as signing out
+ * @param photo their photo, changed on its own
+ * @param children panels for their home and account actions
  */
-export function SettingsCard({ name, email, isFoster, save, children }: Props) {
+export function SettingsCard({
+  details,
+  email,
+  areas,
+  save,
+  photo,
+  children,
+}: Props) {
   const [state, submit, pending] = useActionState(save, INITIAL_SETTINGS_STATE);
-  const [draft, setDraft] = useState({ name, isFoster });
-  const [refused, setRefused] = useState<string | null>(null);
+  const [draft, setDraft] = useState(details);
+  const [refused, setRefused] = useState<Details | null>(null);
 
   useEffect(() => {
     if (state.status === "saved") toast(SAVED_COPY);
   }, [state]);
 
-  const shownName = draft.name.trim() || name;
+  const edit = (patch: Partial<Details>) => setDraft({ ...draft, ...patch });
+  const shownName = draft.name.trim() || details.name;
   const changed =
-    draft.name.trim() !== name || draft.isFoster !== isFoster;
-  const error =
-    state.status === "invalid" && draft.name === refused
-      ? (state.fieldErrors.name ?? state.message)
+    draft.name.trim() !== details.name ||
+    draft.bio.trim() !== details.bio ||
+    draft.areaId !== details.areaId ||
+    draft.isFoster !== details.isFoster;
+  const errorFor = (field: "name" | "bio" | "areaId") =>
+    state.status === "invalid" && refused && draft[field] === refused[field]
+      ? state.fieldErrors[field]
       : undefined;
+  const area = areas.find(({ id }) => id === draft.areaId);
 
   return (
     <div className={styles.card}>
       <header className={styles.head}>
-        <Avatar name={shownName} size="large" aria-hidden />
+        {photo}
         <div className={styles.who}>
           <p className={styles.name}>{shownName}</p>
           <p className={styles.email}>{email}</p>
+          {(area || draft.isFoster) && (
+            <p className={styles.where}>
+              {area?.name}
+              {draft.isFoster && (
+                <span className={styles.tag}>
+                  <Badge tone="positive" icon="paw">
+                    Foster
+                  </Badge>
+                </span>
+              )}
+            </p>
+          )}
         </div>
-        {draft.isFoster && (
-          <span className={styles.tag}>
-            <Badge tone="positive" icon="paw">
-              Foster
-            </Badge>
-          </span>
-        )}
       </header>
       <form
         action={(formData) => {
-          setRefused(draft.name);
+          setRefused(draft);
           submit(formData);
         }}
         className={styles.panel}
         noValidate
       >
-        <Field label="Your name" error={error}>
+        <Field label="Your name" error={errorFor("name")}>
           <TextInput
             name="name"
             autoComplete="name"
             value={draft.name}
-            onChange={(event) =>
-              setDraft({ ...draft, name: event.target.value })
-            }
+            onChange={(event) => edit({ name: event.target.value })}
+          />
+        </Field>
+        <Field
+          label="About you"
+          hint={`Shown with the pets you list. ${draft.bio.length} of ${BIO_MAX_LENGTH}`}
+          error={errorFor("bio")}
+        >
+          <TextArea
+            name="bio"
+            rows={3}
+            maxLength={BIO_MAX_LENGTH}
+            placeholder="Who you are, and the pets you've lived with"
+            value={draft.bio}
+            onValueChange={(bio) => edit({ bio })}
+          />
+        </Field>
+        <Field
+          label="Your area"
+          hint="Your pets appear here on the map. Others never see your address."
+          error={errorFor("areaId")}
+        >
+          <Dropdown
+            name="areaId"
+            choices={[
+              { value: "", label: "Choose your area", disabled: true },
+              ...areas.map(({ id, name }) => ({ value: id, label: name })),
+            ]}
+            value={draft.areaId ?? ""}
+            onValueChange={(areaId) => edit({ areaId })}
           />
         </Field>
         <Switch
@@ -86,13 +142,18 @@ export function SettingsCard({ name, email, isFoster, save, children }: Props) {
           label="I foster pets"
           hint="Shows a Foster tag next to your name."
           checked={draft.isFoster}
-          onCheckedChange={(next) => setDraft({ ...draft, isFoster: next })}
+          onCheckedChange={(isFoster) => edit({ isFoster })}
         />
-        <Action type="submit" fit="fill" pending={pending} disabled={!changed && !pending}>
+        <Action
+          type="submit"
+          fit="fill"
+          pending={pending}
+          disabled={!changed && !pending}
+        >
           Save changes
         </Action>
       </form>
-      <div className={styles.rows}>{children}</div>
+      {children}
     </div>
   );
 }

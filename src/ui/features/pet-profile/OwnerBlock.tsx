@@ -1,4 +1,5 @@
 import type { PetProfile } from "@/application/ports/PetRepository";
+import { profilePhotoUrl } from "@/domain/user/profilePhoto";
 import { Avatar } from "@/ui/system/primitives/Avatar/Avatar";
 import { Action } from "@/ui/system/primitives/Action/Action";
 import { Badge } from "@/ui/system/primitives/Badge/Badge";
@@ -17,7 +18,11 @@ export function OwnerBlock({
           Listed by
         </h2>
         <div className={styles.host}>
-          <Avatar name={owner.name} size="large" />
+          <Avatar
+            name={owner.name}
+            src={profilePhotoUrl(owner.photoKey)}
+            size="large"
+          />
           <div>
             <p className="type-headline">{owner.name}</p>
             <p className={styles.where}>
@@ -30,6 +35,7 @@ export function OwnerBlock({
             </p>
           </div>
         </div>
+        {owner.bio && <p className={styles.bio}>{owner.bio}</p>}
         {owner.rehomed > 0 && (
           <dl className={styles.facts}>
             <div>

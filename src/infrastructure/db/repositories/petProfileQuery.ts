@@ -18,7 +18,13 @@ export async function findPetProfile(
     .select({
       pet: pets,
       waitingDays: waitingDaysSql,
-      owner: { id: users.id, name: users.name, isFoster: users.isFoster },
+      owner: {
+        id: users.id,
+        name: users.name,
+        isFoster: users.isFoster,
+        bio: users.bio,
+        photoKey: users.photoKey,
+      },
       area: {
         name: localities.name,
         city: localities.city,
@@ -79,6 +85,8 @@ export async function findPetProfile(
       name: owner.name ?? "A Pawdopt member",
       isFoster: owner.isFoster,
       rehomed: adopted.total,
+      bio: owner.bio,
+      photoKey: owner.photoKey,
     },
   };
 }

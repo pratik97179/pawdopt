@@ -1,4 +1,5 @@
 import { auth } from "@/composition/auth";
+import { profilePhotoUrl } from "@/domain/user/profilePhoto";
 import { AppShell } from "@/ui/features/layout/AppShell";
 import { signOutAction } from "./signOutAction";
 
@@ -10,6 +11,7 @@ export async function SessionShell({
   const account = user?.id
     ? {
         name: user.name || user.email || "Account",
+        photo: profilePhotoUrl(user.photoKey),
         signOutAction,
       }
     : undefined;

@@ -23,6 +23,13 @@
   font-size: var(--type-callout-size);
 }
 
+.bio {
+  max-width: 60ch;
+  margin: 0 0 var(--space-6);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
 .facts {
   display: flex;
   flex-wrap: wrap;

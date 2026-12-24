@@ -27,7 +27,13 @@ export function petProfile(overrides: Partial<PetProfile> = {}): PetProfile {
     story: "Juniper leans on your legs.",
     photos: [],
     area: { name: "Indiranagar", city: "Bengaluru", lat: 12.97, lng: 77.64 },
-    owner: { name: "Sameer Khan", isFoster: true, rehomed: 3 },
+    owner: {
+      name: "Sameer Khan",
+      isFoster: true,
+      rehomed: 3,
+      bio: "",
+      photoKey: null,
+    },
     ...overrides,
   };
 }
