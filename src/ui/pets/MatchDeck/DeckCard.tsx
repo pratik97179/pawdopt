@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, type HTMLAttributes, type Ref, type RefObject } from "react";
 import Image from "next/image";
 import { photoVariantPath } from "@/domain/pet/PhotoVariants";
+import { LeadPhoto } from "@/ui/pets/LeadPhoto/LeadPhoto";
 import { Icon } from "@/ui/system/primitives/Icon/Icon";
 import {
   MAX_FIT_REASONS,
@@ -92,14 +93,16 @@ export function DeckCard({
     >
       <div className={styles.photo}>
         {pet.photo && (
-          <Image
-            src={photoVariantPath(pet.photo.pathBase, 800)}
-            alt={pet.photo.alt}
-            fill
-            draggable={false}
-            sizes="(width >= 48rem) 27rem, 90vw"
-            priority={top}
-          />
+          <LeadPhoto petId={pet.id} spot="deck">
+            <Image
+              src={photoVariantPath(pet.photo.pathBase, 800)}
+              alt={pet.photo.alt}
+              fill
+              draggable={false}
+              sizes="(width >= 48rem) 27rem, 90vw"
+              priority={top}
+            />
+          </LeadPhoto>
         )}
       </div>
       <div className={styles.caption}>

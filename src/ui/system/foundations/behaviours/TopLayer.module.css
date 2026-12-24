@@ -16,3 +16,8 @@
   background: transparent;
   color: inherit;
 }
+
+/* keeps an open overlay above list items gliding beneath it */
+:root:active-view-transition .layer {
+  view-transition-name: match-element;
+}

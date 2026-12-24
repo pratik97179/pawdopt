@@ -4,6 +4,7 @@ import { safeNextPath } from "@/domain/user/NextPath";
 import { PageGrid } from "@/ui/features/layout/PageGrid";
 import { WelcomeForm } from "@/ui/features/auth/WelcomeForm";
 import { submitWelcome } from "./actions";
+import { PageTransition } from "@/ui/system/foundations/motion/ViewTransition";
 
 export const metadata: Metadata = { title: "Welcome" };
 
@@ -15,12 +16,14 @@ export default async function WelcomePage({
 }: Readonly<{ searchParams: SearchParams }>) {
   const [{ next }, session] = await Promise.all([searchParams, auth()]);
   return (
-    <PageGrid>
-      <WelcomeForm
-        defaultName={session?.user?.name ?? ""}
-        next={safeNextPath(next)}
-        action={submitWelcome}
-      />
-    </PageGrid>
+    <PageTransition>
+      <PageGrid>
+        <WelcomeForm
+          defaultName={session?.user?.name ?? ""}
+          next={safeNextPath(next)}
+          action={submitWelcome}
+        />
+      </PageGrid>
+    </PageTransition>
   );
 }

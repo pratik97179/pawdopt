@@ -4,12 +4,14 @@ import { BrowseResults } from "@/ui/features/browse/BrowseResults";
 import { FilterBar } from "@/ui/features/browse/FilterBar";
 import { FilterSheet } from "@/ui/features/browse/FilterSheet";
 import { NearbyShelf } from "@/ui/features/browse/NearbyShelf";
-import { loadMorePets } from "./actions";
+import { FilterParamsProvider } from "@/ui/features/browse/useFilterParams";
+import { PageTransition } from "@/ui/system/foundations/motion/ViewTransition";
+import { loadMorePets } from "../actions";
 import {
   loadBrowse,
   loadFilterPreviews,
   type BrowseParams,
-} from "./loadBrowse";
+} from "../loadBrowse";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = { title: "Browse pets" };
@@ -38,34 +40,37 @@ export default async function PetsPage({ searchParams }: Props) {
       : [];
 
   return (
-    <PageGrid>
-      <section aria-labelledby="browse-title" className={styles.main}>
-        <header className={styles.head}>
-          <h1 id="browse-title" className="type-title-1">
-            Every pet looking for a home
-          </h1>
-          <FilterBar
-            previews={previews}
-            total={result.ok ? result.page.total : 0}
-          />
-        </header>
-        {result.ok ? (
-          <>
-            <FilterSheet total={result.page.total} />
-            {shelf.length > 0 && <NearbyShelf pets={shelf} />}
-            <BrowseResults
-              key={JSON.stringify(params)}
-              page={result.page}
-              params={params}
-              loadMore={loadMorePets}
-            />
-          </>
-        ) : (
-          <p className="type-body" role="alert">
-            {result.message}
-          </p>
-        )}
-      </section>
-    </PageGrid>
+    <PageTransition>
+      <PageGrid>
+        <FilterParamsProvider>
+          <section aria-labelledby="browse-title" className={styles.main}>
+            <header className={styles.head}>
+              <h1 id="browse-title" className="type-title-1">
+                Every pet looking for a home
+              </h1>
+              <FilterBar
+                previews={previews}
+                total={result.ok ? result.page.total : 0}
+              />
+            </header>
+            {result.ok ? (
+              <>
+                <FilterSheet total={result.page.total} />
+                {shelf.length > 0 && <NearbyShelf pets={shelf} />}
+                <BrowseResults
+                  page={result.page}
+                  params={params}
+                  loadMore={loadMorePets}
+                />
+              </>
+            ) : (
+              <p className="type-body" role="alert">
+                {result.message}
+              </p>
+            )}
+          </section>
+        </FilterParamsProvider>
+      </PageGrid>
+    </PageTransition>
   );
 }

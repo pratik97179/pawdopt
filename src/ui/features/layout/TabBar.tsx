@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Icon } from "@/ui/system/primitives/Icon/Icon";
+import { LinkPending } from "./LinkPending";
 import { isActivePath, tabBarItems } from "./navItems";
 import styles from "./TabBar.module.css";
 
@@ -22,6 +23,7 @@ export function TabBar() {
           >
             <Icon name={icon} size={24} />
             {label}
+            <LinkPending />
           </Link>
         );
       })}

@@ -4,22 +4,87 @@
   position: relative;
   display: inline-grid;
   flex: none;
-  place-items: center;
   width: var(--avatar-size);
   height: var(--avatar-size);
-  overflow: hidden;
-  border-radius: var(--round-pill);
-  background: var(--color-accent-wash);
-  color: var(--color-accent-ink);
-  font-size: calc(var(--avatar-size) * 0.38);
-  font-weight: 600;
-  line-height: 1;
 }
 
 .avatar[data-size="large"] {
   --avatar-size: var(--space-16);
 }
 
-.avatar img {
+.photo {
+  overflow: hidden;
+  border-radius: var(--round-pill);
+}
+
+.photo img {
   object-fit: cover;
+}
+
+.tag {
+  --tag-plate: var(--color-accent);
+  --tag-ink: var(--color-ink-inverse);
+
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  rotate: 0deg;
+  transform-origin: 50% 12%;
+  transition: rotate var(--motion-spring-elastic-duration)
+    var(--motion-spring-elastic);
+}
+
+.tag[data-tone="moss"] {
+  --tag-plate: var(--color-positive);
+}
+
+.tag[data-tone="rust"] {
+  --tag-plate: var(--color-accent-ink);
+}
+
+.tag[data-tone="ink"] {
+  --tag-plate: var(--color-ink);
+}
+
+.ring {
+  fill: none;
+  stroke: var(--color-ink-faint);
+  stroke-width: 2;
+}
+
+.plate {
+  fill: var(--tag-plate);
+}
+
+/* The pressed edge that makes it read as metal rather than a flat badge. */
+.rim {
+  fill: none;
+  stroke: var(--tag-ink);
+  stroke-width: 1.4;
+  opacity: 0.45;
+  scale: 0.86;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.initial {
+  fill: var(--tag-ink);
+  font-family: var(--font-brand);
+  font-size: 17px;
+  font-weight: 600;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+@starting-style {
+  .tag {
+    rotate: -18deg;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .avatar:hover .tag,
+  button:hover > .avatar .tag {
+    rotate: 12deg;
+  }
 }

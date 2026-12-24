@@ -3,6 +3,7 @@ import { DEFAULT_ANSWERS } from "@/domain/matching/criteria";
 import { PageGrid } from "@/ui/features/layout/PageGrid";
 import { DiscoverHero } from "@/ui/features/discover/DiscoverHero";
 import { Greeting } from "@/ui/features/discover/Greeting";
+import { PageTransition } from "@/ui/system/foundations/motion/ViewTransition";
 import { viewerAnswers, viewerLocation } from "../viewer";
 import { dismissFromDeck, updateCriteria } from "./actions";
 import { loadSummary } from "./loadSummary";
@@ -20,22 +21,26 @@ export default async function Home() {
 
   if (!summary.ok) {
     return (
-      <PageGrid as="section">
-        <Greeting name={session?.user?.name ?? null} />
-        <p className="type-body" role="alert">
-          {summary.message}
-        </p>
-      </PageGrid>
+      <PageTransition>
+        <PageGrid as="section">
+          <Greeting name={session?.user?.name ?? null} />
+          <p className="type-body" role="alert">
+            {summary.message}
+          </p>
+        </PageGrid>
+      </PageTransition>
     );
   }
 
   return (
-    <DiscoverHero
-      greeting={<Greeting name={session?.user?.name ?? null} />}
-      initial={answers}
-      summary={summary}
-      update={updateCriteria}
-      dismiss={dismissFromDeck}
-    />
+    <PageTransition>
+      <DiscoverHero
+        greeting={<Greeting name={session?.user?.name ?? null} />}
+        initial={answers}
+        summary={summary}
+        update={updateCriteria}
+        dismiss={dismissFromDeck}
+      />
+    </PageTransition>
   );
 }

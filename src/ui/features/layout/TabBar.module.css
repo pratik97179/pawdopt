@@ -30,8 +30,17 @@
     text-decoration: none;
   }
 
-  .tab[aria-current="page"] {
+  .tab[aria-current="page"],
+  .tab:has([data-pending]) {
     color: var(--color-text-primary);
+  }
+
+  .bar:has([data-pending]) .tab:not(:has([data-pending])) {
+    color: var(--color-text-muted);
+  }
+
+  :root:active-view-transition .bar {
+    view-transition-name: tab-bar;
   }
 }
 
@@ -43,4 +52,45 @@
       backdrop-filter: saturate(180%) blur(20px);
     }
   }
+}
+
+/* One mark travels between the links instead of each link lighting its own. */
+@supports (anchor-name: --a) {
+  .tab[aria-current="page"],
+  .tab:has([data-pending]) {
+    anchor-name: --tab-here;
+  }
+
+  .bar:has([data-pending]) .tab:not(:has([data-pending])) {
+    anchor-name: none;
+  }
+
+  .bar::after {
+    content: "";
+    position: absolute;
+    position-anchor: --tab-here;
+    top: 0;
+    left: calc(anchor(center) - 1rem);
+    width: 2rem;
+    height: 0.1875rem;
+    border-radius: 0 0 var(--radius-pill) var(--radius-pill);
+    background: var(--color-accent);
+    transition:
+      left var(--motion-spring-liquid-duration) var(--motion-spring-liquid),
+      opacity var(--motion-duration-settle) linear;
+    pointer-events: none;
+  }
+
+  .bar:not(:has([aria-current="page"], [data-pending]))::after {
+    opacity: 0;
+  }
+}
+
+.tab svg {
+  transition: scale var(--motion-spring-elastic-duration) var(--motion-spring-elastic);
+}
+
+.tab:active svg {
+  scale: 0.86;
+  transition-duration: var(--motion-duration-tap);
 }

@@ -1,12 +1,9 @@
-.root {
-  position: relative;
-}
-
 .trigger {
   display: grid;
+  flex: none;
   place-items: center;
-  min-width: var(--space-11);
-  min-height: var(--space-11);
+  width: var(--space-11);
+  height: var(--space-11);
   padding: 0;
   border: 0;
   border-radius: 50%;
@@ -14,51 +11,86 @@
   cursor: pointer;
 }
 
+/* The location card's peach frame, grown from the avatar in its corner. */
+.card {
+  --edge: color-mix(in srgb, var(--color-accent) 32%, transparent);
 
-.menu {
-  position: absolute;
-  top: calc(100% + var(--space-2));
-  right: 0;
-  z-index: 80;
-  min-width: 14rem;
-  padding: var(--space-2);
-  border: 1px solid var(--color-border-hairline);
-  border-radius: var(--radius-md);
-  background: var(--color-bg-raised);
-  box-shadow: var(--shadow-float);
+  position: fixed;
+  width: min(17.5rem, calc(100vw - 1.5rem));
+  padding: 0.625rem;
+  border-radius: 1.875rem;
+  background: color-mix(in srgb, var(--color-accent) 16%, var(--color-canvas));
+  box-shadow:
+    inset 0 0 0 1px var(--edge),
+    var(--shadow-pop);
+  color: var(--color-ink);
 }
 
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-left: 0.875rem;
+}
+
+/* Written like the name on a pet's print. */
 .name {
-  padding: var(--space-2) var(--space-3);
-  color: var(--color-text-secondary);
-  font-size: var(--type-callout-size);
+  overflow: hidden;
+  margin: 0;
+  font-family: var(--font-print);
+  font-size: 1.375rem;
   font-weight: 600;
-  overflow-wrap: anywhere;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.menu {
+  margin-top: 0.625rem;
+  padding: 0.375rem;
+  border-radius: 1.25rem;
+  background: var(--color-card);
+  box-shadow: inset 0 0 0 1px var(--edge);
 }
 
 .item {
   display: flex;
   align-items: center;
+  gap: var(--space-3);
   width: 100%;
-  min-height: var(--space-11);
-  padding: 0 var(--space-3);
+  min-height: 3rem;
+  padding: 0 0.75rem;
   border: 0;
-  border-radius: var(--radius-sm);
+  border-radius: 0.875rem;
   background: none;
-  color: var(--color-text-primary);
+  color: var(--color-ink);
   font: inherit;
-  font-size: var(--type-callout-size);
+  font-weight: 600;
   text-align: left;
   text-decoration: none;
   cursor: pointer;
+  transition: background var(--motion-spring-snappy-duration)
+    var(--motion-spring-snappy);
+}
+
+.item svg {
+  flex: none;
+  color: var(--color-accent);
 }
 
 .item:focus-visible {
-  background: var(--color-bg-subtle);
+  outline: 2px solid var(--color-accent-ink);
+  outline-offset: -2px;
+}
+
+.item[aria-busy] {
+  color: var(--color-ink-soft);
+  cursor: progress;
 }
 
 @media (hover: hover) {
   .item:hover {
-    background: var(--color-bg-subtle);
+    background: var(--color-accent-wash);
   }
 }

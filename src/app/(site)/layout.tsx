@@ -1,7 +1,7 @@
 import { SessionShell } from "@/app/SessionShell";
 
-/** Shell for public pages. */
-export default function PublicLayout({
+/** The one shell round every page, so the nav stays put wherever the viewer goes. */
+export default function SiteLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return <SessionShell>{children}</SessionShell>;

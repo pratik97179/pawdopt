@@ -13,6 +13,7 @@ import {
 import { OwnerBlock } from "@/ui/features/pet-profile/OwnerBlock";
 import { loadPet } from "./loadPet";
 import styles from "./page.module.css";
+import { PageTransition } from "@/ui/system/foundations/motion/ViewTransition";
 
 type Props = Readonly<{ params: Promise<{ id: string }> }>;
 
@@ -36,33 +37,35 @@ export default async function PetProfilePage({ params }: Props) {
   const kind = pet.species === "dog" ? "Dogs" : "Cats";
 
   return (
-    <div className={styles.page}>
-      <PageGrid>
-        <div>
-          <Breadcrumbs
-            items={[
-              { label: "Pets", href: "/pets" },
-              { label: kind, href: `/pets?species=${pet.species}` },
-              { label: pet.name },
-            ]}
-          />
-          <PetHeader pet={pet} />
-          <Gallery photos={pet.photos} />
-        </div>
-      </PageGrid>
-      <div className={styles.body}>
-        <PageGrid layout="7/5">
+    <PageTransition>
+      <div className={styles.page}>
+        <PageGrid>
           <div>
-            <FitSection pet={pet} fitReasons={fitReasons} />
-            <StorySection pet={pet} />
-            <NeedsSection pet={pet} />
-            <OwnerBlock owner={pet.owner} area={pet.area} />
-          </div>
-          <div className={styles.side}>
-            <ApplyPanel pet={pet} />
+            <Breadcrumbs
+              items={[
+                { label: "Pets", href: "/pets" },
+                { label: kind, href: `/pets?species=${pet.species}` },
+                { label: pet.name },
+              ]}
+            />
+            <PetHeader pet={pet} />
+            <Gallery petId={pet.id} photos={pet.photos} />
           </div>
         </PageGrid>
+        <div className={styles.body}>
+          <PageGrid layout="7/5">
+            <div>
+              <FitSection pet={pet} fitReasons={fitReasons} />
+              <StorySection pet={pet} />
+              <NeedsSection pet={pet} />
+              <OwnerBlock owner={pet.owner} area={pet.area} />
+            </div>
+            <div className={styles.side}>
+              <ApplyPanel pet={pet} />
+            </div>
+          </PageGrid>
+        </div>
       </div>
-    </div>
+    </PageTransition>
   );
 }

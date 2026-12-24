@@ -9,6 +9,7 @@
   --action-disabled-opacity: 0.5;
 
   position: relative;
+  isolation: isolate;
   display: inline-flex;
   flex: none;
   align-items: center;
@@ -18,7 +19,7 @@
   padding: 0 var(--action-inset);
   border: 0;
   border-radius: var(--round-pill);
-  background-color: var(--action-fill);
+  background: none;
   box-shadow: var(--action-shadow);
   color: var(--action-ink);
   font: inherit;
@@ -29,6 +30,20 @@
   -webkit-tap-highlight-color: transparent;
   transition:
     transform var(--motion-spring-snappy-duration) var(--motion-spring-snappy),
+    box-shadow var(--motion-spring-snappy-duration) var(--motion-spring-snappy);
+}
+
+/* The fill is its own layer so it can close into the loader's circle and open
+   back out while the button keeps its size, and nothing around it moves. */
+.action::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: var(--action-fill);
+  clip-path: inset(0 0% round var(--round-pill));
+  transition:
+    clip-path var(--motion-spring-gentle-duration) var(--motion-spring-gentle),
     background-color var(--motion-spring-snappy-duration) var(--motion-spring-snappy);
 }
 
@@ -91,7 +106,7 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .action:hover:not(:disabled, [aria-disabled="true"], [aria-busy="true"]) {
+  .action:hover:not(:disabled, [aria-disabled="true"], [aria-busy="true"])::before {
     background-color: var(--action-fill-hover);
   }
 }
@@ -103,22 +118,74 @@
 }
 
 .action[aria-busy="true"] {
+  box-shadow: none;
   cursor: progress;
+}
+
+.action[aria-busy="true"]::before {
+  clip-path: inset(
+    0 calc(50% - var(--action-height) / 2) round var(--round-pill)
+  );
+}
+
+.action:where([data-emphasis="quiet"])[aria-busy="true"] {
+  --action-fill: var(--color-well);
 }
 
 .label {
   display: inline-flex;
   align-items: center;
   gap: var(--space-near);
+  transition:
+    opacity var(--motion-duration-settle) linear var(--motion-duration-quick),
+    scale var(--motion-spring-snappy-duration) var(--motion-spring-snappy)
+      var(--motion-duration-quick);
 }
 
 .action[aria-busy="true"] .label {
-  visibility: hidden;
+  opacity: 0;
+  scale: var(--motion-scale-enter);
+  transition-delay: 0s;
+  transition-duration: var(--motion-duration-tap);
 }
 
 .busy {
   position: absolute;
-  inset: 0;
+  top: 50%;
+  left: 50%;
   display: grid;
   place-items: center;
+  width: var(--action-height);
+  height: var(--action-height);
+  border-radius: var(--round-pill);
+  opacity: 0;
+  scale: var(--motion-scale-pop);
+  translate: -50% -50%;
+  visibility: hidden;
+  transition:
+    opacity var(--motion-duration-tap) linear,
+    scale var(--motion-spring-snappy-duration) var(--motion-spring-snappy),
+    visibility var(--motion-duration-tap);
+}
+
+.action[aria-busy="true"] .busy {
+  opacity: 1;
+  scale: 1;
+  visibility: visible;
+  transition-duration:
+    var(--motion-duration-settle), var(--motion-spring-snappy-duration), 0s;
+}
+
+.action:not([aria-busy="true"]) .busy > * {
+  animation-play-state: paused;
+}
+
+/* While it is a circle, the focus ring follows the circle. */
+.action[aria-busy="true"]:focus-visible {
+  outline-color: transparent;
+}
+
+.action[aria-busy="true"]:focus-visible .busy {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
 }

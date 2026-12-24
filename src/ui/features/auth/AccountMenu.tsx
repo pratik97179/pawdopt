@@ -1,102 +1,152 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState, useTransition } from "react";
+import { createPortal } from "react-dom";
 import type { NavAccount } from "@/ui/features/layout/navAccount";
+import { useDismiss } from "@/ui/system/foundations/behaviours/useDismiss";
+import { useFocusScope } from "@/ui/system/foundations/behaviours/useFocusScope";
+import { useRovingFocus } from "@/ui/system/foundations/behaviours/useRovingFocus";
+import { useTopLayer } from "@/ui/system/foundations/behaviours/useTopLayer";
+import {
+  growFrom,
+  presets,
+  shrinkInto,
+} from "@/ui/system/foundations/motion/presets";
+import { useMotionScope } from "@/ui/system/foundations/motion/scope";
+import { usePresence } from "@/ui/system/foundations/motion/usePresence";
 import { Avatar } from "@/ui/system/primitives/Avatar/Avatar";
+import { Icon } from "@/ui/system/primitives/Icon/Icon";
+import { Spinner } from "@/ui/system/primitives/Spinner/Spinner";
 import styles from "./AccountMenu.module.css";
 
+/** How far the card's frame sits outside the avatar it grows from, in rem. */
+const FRAME_REM = 0.625;
+/** The least room between the card and the top of the screen, in rem. */
+const EDGE_REM = 0.25;
+
 /**
- * Avatar button that opens the signed-in user's menu.
- * Esc and click-outside close it and return focus to the avatar; arrows move between items.
+ * Avatar button that grows into the signed-in user's card, the way the
+ * location pill does: the avatar stays put as the card's corner and the card
+ * shrinks back into it. Esc, Tab and a press outside close it; arrows move
+ * between items.
  * @param account the signed-in user and their sign-out action
  */
 export function AccountMenu({ account }: Readonly<{ account: NavAccount }>) {
   const [open, setOpen] = useState(false);
-  const rootRef = useRef<HTMLDivElement>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const menuRef = useRef<HTMLDivElement>(null);
+  const [signingOut, startSignOut] = useTransition();
+  const trigger = useRef<HTMLButtonElement>(null);
+  const card = useRef<HTMLDivElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
+  const motion = useMotionScope();
+  const close = () => setOpen(false);
 
-  const items = () =>
-    Array.from(
-      menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [],
-    );
+  const { mounted, leaving } = usePresence(open, () => {
+    const el = card.current;
+    if (!el || !trigger.current) return Promise.resolve();
+    return Promise.all([
+      motion.run(el, shrinkInto(trigger.current.getBoundingClientRect())),
+      motion.run(el, presets.fadeOut),
+    ]);
+  });
+  const layer = { ...useTopLayer(mounted), inert: leaving };
 
-  useEffect(() => {
-    if (!open) return;
-    items()[0]?.focus();
-    const onPointerDown = (event: PointerEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
-    };
-    document.addEventListener("pointerdown", onPointerDown);
-    return () => document.removeEventListener("pointerdown", onPointerDown);
-  }, [open]);
+  useLayoutEffect(() => {
+    const el = card.current;
+    if (!open || !el || !trigger.current) return;
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const from = trigger.current.getBoundingClientRect();
+    el.style.top = `${Math.max(EDGE_REM * rem, from.top - FRAME_REM * rem)}px`;
+    el.style.right = `${document.documentElement.clientWidth - from.right - FRAME_REM * rem}px`;
+    motion.play(el, growFrom(from));
+    motion.play(el, presets.fadeIn);
+    void motion.stagger([...(menu.current?.children ?? [])], presets.rise, {
+      step: "tight",
+    });
+  }, [open, motion]);
 
-  const close = () => {
-    setOpen(false);
-    triggerRef.current?.focus();
-  };
-
-  const onMenuKeyDown = (event: React.KeyboardEvent) => {
-    const list = items();
-    const index = list.indexOf(document.activeElement as HTMLElement);
-    const move = (to: number) => {
-      event.preventDefault();
-      list[(to + list.length) % list.length]?.focus();
-    };
-    if (event.key === "Escape") {
-      event.preventDefault();
-      close();
-    } else if (event.key === "ArrowDown") move(index + 1);
-    else if (event.key === "ArrowUp") move(index - 1);
-    else if (event.key === "Home") move(0);
-    else if (event.key === "End") move(list.length - 1);
-    else if (event.key === "Tab") setOpen(false);
-  };
+  useRovingFocus(menu, open);
+  useDismiss(open, {
+    on: ["escape", "tab", "outside", "scroll", "resize"],
+    inside: [card, trigger],
+    onDismiss: close,
+  });
+  useFocusScope(card, open, {
+    initial: () => menu.current?.querySelector<HTMLElement>("[role=menuitem]"),
+    restore: () => trigger.current,
+  });
 
   return (
-    <div ref={rootRef} className={styles.root}>
+    <>
       <button
-        ref={triggerRef}
+        ref={trigger}
         type="button"
         className={styles.trigger}
         aria-label="Account menu"
         aria-haspopup="menu"
         aria-expanded={open}
-        onClick={() => setOpen((value) => !value)}
+        onClick={() => setOpen(true)}
         onKeyDown={(event) => {
-          if (event.key === "ArrowDown" && !open) {
-            event.preventDefault();
-            setOpen(true);
-          }
+          if (event.key !== "ArrowDown") return;
+          event.preventDefault();
+          setOpen(true);
         }}
       >
         <Avatar name={account.name} aria-hidden />
       </button>
-      {open && (
-        <div
-          ref={menuRef}
-          role="menu"
-          aria-label="Account"
-          className={styles.menu}
-          onKeyDown={onMenuKeyDown}
-        >
-          <p className={styles.name}>{account.name}</p>
-          <Link
-            role="menuitem"
-            href="/settings"
-            className={styles.item}
-            onClick={() => setOpen(false)}
-          >
-            Settings
-          </Link>
-          <form action={account.signOutAction}>
-            <button type="submit" role="menuitem" className={styles.item}>
-              Sign out
-            </button>
-          </form>
-        </div>
-      )}
-    </div>
+      {mounted
+        ? createPortal(
+            <div {...layer}>
+              <div ref={card} className={styles.card}>
+                <div className={styles.head}>
+                  <p className={styles.name}>{account.name}</p>
+                  <button
+                    type="button"
+                    tabIndex={-1}
+                    className={styles.trigger}
+                    aria-label="Close account menu"
+                    onClick={close}
+                  >
+                    <Avatar name={account.name} aria-hidden />
+                  </button>
+                </div>
+                <div
+                  ref={menu}
+                  role="menu"
+                  aria-label="Account"
+                  className={styles.menu}
+                >
+                  <Link
+                    role="menuitem"
+                    href="/settings"
+                    className={styles.item}
+                    onClick={close}
+                  >
+                    <Icon name="settings" size={20} />
+                    Settings
+                  </Link>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className={styles.item}
+                    aria-busy={signingOut || undefined}
+                    onClick={() => {
+                      if (!signingOut) startSignOut(account.signOutAction);
+                    }}
+                  >
+                    {signingOut ? (
+                      <Spinner size="small" />
+                    ) : (
+                      <Icon name="log-out" size={20} />
+                    )}
+                    {signingOut ? "Signing out…" : "Sign out"}
+                  </button>
+                </div>
+              </div>
+            </div>,
+            document.body,
+          )
+        : null}
+    </>
   );
 }

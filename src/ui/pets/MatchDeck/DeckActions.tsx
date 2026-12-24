@@ -7,13 +7,16 @@ import styles from "./MatchDeck.module.css";
  * The round actions are icon only and name themselves in a tooltip on hover or focus.
  * @param onPass called when "Not for me" is pressed
  * @param meet name and profile link of the top pet
+ * @param onMeet called as that link is followed
  */
 export function DeckActions({
   onPass,
   meet,
+  onMeet,
 }: Readonly<{
   onPass: () => void;
   meet: Readonly<{ name: string; href: string }>;
+  onMeet: () => void;
 }>) {
   return (
     <div className={styles.actions}>
@@ -38,7 +41,9 @@ export function DeckActions({
           disabled
         />
       </span>
-      <Action href={meet.href}>Meet {meet.name}</Action>
+      <Action href={meet.href} onClick={onMeet}>
+        Meet {meet.name}
+      </Action>
     </div>
   );
 }

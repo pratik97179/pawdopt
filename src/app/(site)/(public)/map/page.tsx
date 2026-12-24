@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { listPetAreas } from "@/composition/petAreas";
 import { PetMap } from "@/ui/features/map/PetMap";
+import { PageTransition } from "@/ui/system/foundations/motion/ViewTransition";
 import { saveLocation } from "../locationActions";
 import { viewerLocation } from "../viewer";
 
@@ -12,5 +13,9 @@ export default async function MapPage() {
     viewerLocation(),
     listPetAreas(),
   ]);
-  return <PetMap location={location} areas={areas} save={saveLocation} />;
+  return (
+    <PageTransition>
+      <PetMap location={location} areas={areas} save={saveLocation} />
+    </PageTransition>
+  );
 }

@@ -26,3 +26,12 @@
   flex-direction: column;
   gap: var(--space-6);
 }
+
+/* The count is about to change: it dims, then the new one rolls in. */
+.show {
+  transition: opacity var(--motion-duration-settle) linear;
+}
+
+.show[data-pending] {
+  opacity: 0.55;
+}

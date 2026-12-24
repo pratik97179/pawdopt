@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Sheet } from "@/ui/system/compositions/Sheet/Sheet";
 import { Action } from "@/ui/system/primitives/Action/Action";
+import { Count } from "@/ui/system/primitives/Count/Count";
 import { FilterPanel } from "./FilterPanel";
 import styles from "./FilterSheet.module.css";
 import { useFilterParams } from "./useFilterParams";
@@ -34,8 +35,10 @@ export function FilterSheet({ total }: Readonly<{ total: number }>) {
             onChange={setFilter}
             onClear={clear}
           />
-          <Action fit="fill" pending={pending} onClick={() => setOpen(false)}>
-            {`Show ${total} ${total === 1 ? "pet" : "pets"}`}
+          <Action fit="fill" onClick={() => setOpen(false)}>
+            <span className={styles.show} data-pending={pending || undefined}>
+              Show <Count value={total} /> {total === 1 ? "pet" : "pets"}
+            </span>
           </Action>
         </div>
       </Sheet>

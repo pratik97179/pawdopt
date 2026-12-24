@@ -45,7 +45,9 @@ export function Splash() {
     const [layer, background, mark, line, prints, edge] = parts as HTMLElement[];
     let live = true;
     warmup(layer, MIN_MS, MAX_WAIT_MS)
-      .then(() => live && handoff({ root: layer, sheet: background, word: mark, tagline: line, pile: prints, shade: edge }))
+      .then(() => {
+        if (live) return handoff({ root: layer, sheet: background, word: mark, tagline: line, pile: prints, shade: edge });
+      })
       .finally(() => {
         played = true;
         if (live) setGone(true);

@@ -3,6 +3,7 @@ import { safeNextPath } from "@/domain/user/NextPath";
 import { PageGrid } from "@/ui/features/layout/PageGrid";
 import { SignInForm } from "@/ui/features/auth/SignInForm";
 import { requestSignInLink } from "./actions";
+import { PageTransition } from "@/ui/system/foundations/motion/ViewTransition";
 
 export const metadata: Metadata = { title: "Sign in" };
 
@@ -14,12 +15,14 @@ export default async function SignInPage({
 }: Readonly<{ searchParams: SearchParams }>) {
   const { next, error } = await searchParams;
   return (
-    <PageGrid>
-      <SignInForm
-        next={safeNextPath(next)}
-        linkExpired={error === "Verification"}
-        action={requestSignInLink}
-      />
-    </PageGrid>
+    <PageTransition>
+      <PageGrid>
+        <SignInForm
+          next={safeNextPath(next)}
+          linkExpired={error === "Verification"}
+          action={requestSignInLink}
+        />
+      </PageGrid>
+    </PageTransition>
   );
 }

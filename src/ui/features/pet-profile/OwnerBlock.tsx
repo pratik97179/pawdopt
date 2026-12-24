@@ -2,6 +2,7 @@ import type { PetProfile } from "@/application/ports/PetRepository";
 import { Avatar } from "@/ui/system/primitives/Avatar/Avatar";
 import { Action } from "@/ui/system/primitives/Action/Action";
 import { Badge } from "@/ui/system/primitives/Badge/Badge";
+import { Reveal } from "@/ui/system/foundations/motion/Reveal";
 import styles from "./OwnerBlock.module.css";
 
 /** Who listed the pet, tagged when they foster. Messaging opens only after an application. */
@@ -10,36 +11,38 @@ export function OwnerBlock({
   area,
 }: Readonly<Pick<PetProfile, "owner" | "area">>) {
   return (
-    <section className={styles.block} aria-labelledby="owner-title">
-      <h2 id="owner-title" className="type-title-3">
-        Listed by
-      </h2>
-      <div className={styles.host}>
-        <Avatar name={owner.name} size="large" />
-        <div>
-          <p className="type-headline">{owner.name}</p>
-          <p className={styles.where}>
-            {area.name === area.city ? area.city : `${area.name}, ${area.city}`}
-            {owner.isFoster && (
-              <Badge tone="positive" icon="paw">
-                Foster
-              </Badge>
-            )}
-          </p>
-        </div>
-      </div>
-      {owner.rehomed > 0 && (
-        <dl className={styles.facts}>
+    <Reveal>
+      <section className={styles.block} aria-labelledby="owner-title">
+        <h2 id="owner-title" className="type-title-3">
+          Listed by
+        </h2>
+        <div className={styles.host}>
+          <Avatar name={owner.name} size="large" />
           <div>
-            <dt>Pets rehomed on Pawdopt</dt>
-            <dd>{owner.rehomed}</dd>
+            <p className="type-headline">{owner.name}</p>
+            <p className={styles.where}>
+              {area.name === area.city ? area.city : `${area.name}, ${area.city}`}
+              {owner.isFoster && (
+                <Badge tone="positive" icon="paw">
+                  Foster
+                </Badge>
+              )}
+            </p>
           </div>
-        </dl>
-      )}
-      <Action emphasis="secondary" icon="message" disabled>
-        Message {owner.name}
-      </Action>
-      <p className={styles.hint}>Apply first to message</p>
-    </section>
+        </div>
+        {owner.rehomed > 0 && (
+          <dl className={styles.facts}>
+            <div>
+              <dt>Pets rehomed on Pawdopt</dt>
+              <dd>{owner.rehomed}</dd>
+            </div>
+          </dl>
+        )}
+        <Action emphasis="secondary" icon="message" disabled>
+          Message {owner.name}
+        </Action>
+        <p className={styles.hint}>Apply first to message</p>
+      </section>
+    </Reveal>
   );
 }

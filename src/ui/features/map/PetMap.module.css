@@ -13,6 +13,15 @@
   background: var(--color-canvas);
 }
 
+/* The drawn map eases in over the blank canvas instead of popping in tile by tile. */
+.map :global(.mapboxgl-canvas-container) {
+  transition: opacity var(--motion-slow) var(--ease-out);
+}
+
+.map[data-loading] :global(.mapboxgl-canvas-container) {
+  opacity: 0;
+}
+
 .map :global(.mapboxgl-ctrl-top-right) {
   top: var(--space-3);
   right: var(--space-3);

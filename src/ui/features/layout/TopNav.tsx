@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AccountMenu } from "@/ui/features/auth/AccountMenu";
+import { LinkPending } from "./LinkPending";
 import type { NavAccount } from "./navAccount";
 import { isActivePath, topNavItems } from "./navItems";
 import styles from "./TopNav.module.css";
@@ -31,6 +32,7 @@ export function TopNav({ account }: Readonly<{ account?: NavAccount }>) {
               aria-current={isActivePath(pathname, href) ? "page" : undefined}
             >
               {label}
+              <LinkPending />
             </Link>
           ))}
         </nav>
@@ -40,6 +42,7 @@ export function TopNav({ account }: Readonly<{ account?: NavAccount }>) {
           ) : (
             <Link href="/sign-in" className={styles.signIn}>
               Sign in
+              <LinkPending />
             </Link>
           )}
         </div>
