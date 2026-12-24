@@ -1,35 +1,51 @@
 import type { ReactNode } from "react";
 import { Photo } from "../../primitives/Photo/Photo";
-import { Stack } from "../../primitives/Stack/Stack";
 import { Text } from "../../primitives/Text/Text";
 import styles from "./EmptyState.module.css";
 
+export type EmptyPhoto = Readonly<{ src: string; alt: string }>;
+
 /**
- * One sentence, an optional small photo and one next step, centred.
+ * A pet's print on a small stack, one sentence and one next step, centred.
  * @param message the sentence shown
- * @param photo optional small photo above it
+ * @param detail optional second line on what comes next
+ * @param photo the front print's photo; no stack without one
+ * @param as heading level when the sentence titles its page or section
  * @param children the single action, usually an Action
  */
 export function EmptyState({
   message,
+  detail,
   photo,
+  as: Message = "p",
   children,
 }: Readonly<{
   message: string;
-  photo?: Readonly<{ src: string; alt: string }>;
+  detail?: string;
+  photo?: EmptyPhoto;
+  as?: "p" | "h1" | "h2";
   children?: ReactNode;
 }>) {
   return (
-    <Stack gap="cluster" align="center" className={styles.empty}>
+    <div className={styles.empty}>
       {photo ? (
-        <span className={styles.photo}>
-          <Photo src={photo.src} alt={photo.alt} sizes="5rem" ratio="1/1" round="control" />
-        </span>
+        <div className={styles.stack}>
+          <span className={styles.print} aria-hidden="true" />
+          <span className={styles.print} aria-hidden="true" />
+          <span className={styles.print}>
+            <Photo src={photo.src} alt={photo.alt} sizes="12rem" ratio="1/1" />
+          </span>
+        </div>
       ) : null}
-      <Text role="subheading" as="p" className={styles.message}>
-        {message}
-      </Text>
+      <div className={styles.words}>
+        <Message className={styles.message}>{message}</Message>
+        {detail ? (
+          <Text as="p" tone="ink-soft">
+            {detail}
+          </Text>
+        ) : null}
+      </div>
       {children}
-    </Stack>
+    </div>
   );
 }

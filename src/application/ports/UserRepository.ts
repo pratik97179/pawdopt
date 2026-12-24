@@ -17,4 +17,9 @@ export interface UserRepository {
    * @returns false when the role had already been set
    */
   joinOnce(id: string, details: MemberDetails): Promise<boolean>;
+  /**
+   * Replaces a user's details.
+   * @returns false when no such user exists
+   */
+  updateDetails(id: string, details: MemberDetails): Promise<boolean>;
 }

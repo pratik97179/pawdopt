@@ -32,4 +32,13 @@ export class DrizzleUserRepository implements UserRepository {
       .returning({ id: users.id });
     return updated.length === 1;
   }
+
+  async updateDetails(id: string, details: MemberDetails): Promise<boolean> {
+    const updated = await this.db
+      .update(users)
+      .set({ ...details, updatedAt: new Date() })
+      .where(eq(users.id, id))
+      .returning({ id: users.id });
+    return updated.length === 1;
+  }
 }

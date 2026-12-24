@@ -1,0 +1,6 @@
+.page {
+  display: grid;
+  flex: 1;
+  place-content: center;
+  padding-inline: var(--space-edge);
+}

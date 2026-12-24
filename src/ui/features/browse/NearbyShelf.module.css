@@ -68,7 +68,7 @@
 }
 
 .row > li {
-  height: clamp(13rem, 19vw, 17rem);
+  height: clamp(14rem, 19vw, 17rem);
   scroll-snap-align: start;
 }
 

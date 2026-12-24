@@ -22,6 +22,34 @@
   opacity: 0;
 }
 
+/* Streets sketched in the map's paper colours, so it draws over a map and not a void. */
+.map::before {
+  --street: color-mix(in srgb, var(--color-card) 85%, var(--color-well-deep));
+
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(24deg, transparent 49.2%, var(--street) 49.2% 50.8%, transparent 50.8%) 0 0 / 34rem 26rem,
+    linear-gradient(-58deg, transparent 49.4%, var(--street) 49.4% 50.6%, transparent 50.6%) 6rem 3rem / 27rem 31rem,
+    linear-gradient(82deg, transparent 49.6%, var(--street) 49.6% 50.4%, transparent 50.4%) 2rem 9rem / 13rem 22rem,
+    linear-gradient(-8deg, transparent 49.4%, var(--street) 49.4% 50.6%, transparent 50.6%) 0 5rem / 24rem 11rem,
+    color-mix(in srgb, var(--color-well-deep) 45%, var(--color-canvas));
+  opacity: 0;
+  transition: opacity var(--motion-slow) var(--ease-out);
+}
+
+.map[data-loading]::before {
+  opacity: 1;
+  animation: sketch var(--motion-loop-shimmer) ease-in-out infinite alternate;
+}
+
+@keyframes sketch {
+  from {
+    opacity: 0.55;
+  }
+}
+
 .map :global(.mapboxgl-ctrl-top-right) {
   top: var(--space-3);
   right: var(--space-3);
@@ -326,6 +354,11 @@
 
 .stamp:nth-child(3) {
   --r: -2deg;
+}
+
+.blankStamp {
+  position: relative;
+  height: 100%;
 }
 
 .paper {

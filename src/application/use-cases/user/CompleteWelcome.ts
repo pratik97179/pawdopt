@@ -1,9 +1,9 @@
 import { domainError } from "@/domain/shared/DomainError";
 import { err, ok, type Result } from "@/domain/shared/Result";
+import { parseMemberName } from "@/domain/user/MemberName";
 import type { Actor } from "../../Actor";
 import type { UserRepository } from "../../ports/UserRepository";
 
-export const NAME_MAX_LENGTH = 80;
 export const ALREADY_WELCOMED = "Your account is already set up.";
 
 export type CompleteWelcomeInput = Readonly<{
@@ -26,14 +26,8 @@ export async function completeWelcome(
   if (!actor) {
     return err(domainError("UNAUTHENTICATED", "Sign in to continue."));
   }
-  const name = input.name.trim();
-  if (name.length === 0 || name.length > NAME_MAX_LENGTH) {
-    const message =
-      name.length === 0
-        ? "Enter your name."
-        : `Use ${NAME_MAX_LENGTH} characters or fewer.`;
-    return err(domainError("VALIDATION", message, { name: message }));
-  }
+  const name = parseMemberName(input.name);
+  if (!name.ok) return name;
 
   const user = await users.findById(actor.userId);
   if (!user)
@@ -41,7 +35,7 @@ export async function completeWelcome(
   if (user.role !== null) return err(domainError("CONFLICT", ALREADY_WELCOMED));
 
   const joined = await users.joinOnce(user.id, {
-    name,
+    name: name.value,
     isFoster: input.isFoster,
   });
   return joined

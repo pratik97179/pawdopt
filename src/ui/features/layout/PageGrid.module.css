@@ -18,6 +18,12 @@
   min-height: 0;
 }
 
+@media (width < 47.5rem) {
+  .grid[data-fill] {
+    grid-template-rows: auto minmax(min-content, 1fr);
+  }
+}
+
 @media (width >= 64rem) {
   .grid[data-fill] {
     grid-template-rows: minmax(0, 1fr);

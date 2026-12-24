@@ -17,8 +17,9 @@ import { useMotionScope } from "@/ui/system/foundations/motion/scope";
 import { usePresence } from "@/ui/system/foundations/motion/usePresence";
 import { Avatar } from "@/ui/system/primitives/Avatar/Avatar";
 import { Icon } from "@/ui/system/primitives/Icon/Icon";
-import { Spinner } from "@/ui/system/primitives/Spinner/Spinner";
 import styles from "./AccountMenu.module.css";
+import rows from "./AccountRow.module.css";
+import { SignOutLabel } from "./SignOutLabel";
 
 /** How far the card's frame sits outside the avatar it grows from, in rem. */
 const FRAME_REM = 0.625;
@@ -119,27 +120,24 @@ export function AccountMenu({ account }: Readonly<{ account: NavAccount }>) {
                   <Link
                     role="menuitem"
                     href="/settings"
-                    className={styles.item}
+                    className={rows.row}
                     onClick={close}
                   >
-                    <Icon name="settings" size={20} />
+                    <span className={rows.glyph}>
+                      <Icon name="settings" size={20} />
+                    </span>
                     Settings
                   </Link>
                   <button
                     type="button"
                     role="menuitem"
-                    className={styles.item}
+                    className={rows.row}
                     aria-busy={signingOut || undefined}
                     onClick={() => {
                       if (!signingOut) startSignOut(account.signOutAction);
                     }}
                   >
-                    {signingOut ? (
-                      <Spinner size="small" />
-                    ) : (
-                      <Icon name="log-out" size={20} />
-                    )}
-                    {signingOut ? "Signing out…" : "Sign out"}
+                    <SignOutLabel busy={signingOut} />
                   </button>
                 </div>
               </div>

@@ -27,22 +27,27 @@ export function useLocateOnArrival(
 
   useEffect(() => {
     if (skip || asked.current || !("geolocation" in navigator)) return;
-    asked.current = true;
     let live = true;
+    const finish = () => {
+      asked.current = true;
+      setLocating(false);
+    };
     setLocating(true);
     navigator.geolocation.getCurrentPosition(
       async ({ coords }) => {
         const point = { lat: coords.latitude, lng: coords.longitude };
         const name = await nameArea(point).catch(() => null);
         if (!live) return;
-        setLocating(false);
+        finish();
         found.current({ name: name ?? FALLBACK_NAME, ...point });
       },
-      () => live && setLocating(false),
+      () => live && finish(),
       { maximumAge: 10 * 60 * 1000, timeout: 10_000 },
     );
+    // A place picked by hand ends the lookup, so the pill never waits on it.
     return () => {
       live = false;
+      setLocating(false);
     };
   }, [skip]);
 

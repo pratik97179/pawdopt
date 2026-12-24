@@ -12,6 +12,12 @@
   }
 }
 
+.lines {
+  display: grid;
+  gap: var(--space-3);
+  width: min(100%, 22rem);
+}
+
 .result {
   display: flex;
   flex-wrap: wrap;

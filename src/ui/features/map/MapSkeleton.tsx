@@ -1,7 +1,9 @@
 import { Placeholder } from "@/ui/system/primitives/Placeholder/Placeholder";
 import styles from "./PetMap.module.css";
 
-/** Blank map with the location pill and stamps still to come. */
+const STAMPS = ["pets", "vets", "stores"] as const;
+
+/** A sketched map with the location pill and blank stamps, until the real one is drawn. */
 export function MapSkeleton() {
   return (
     <div
@@ -10,15 +12,20 @@ export function MapSkeleton() {
       role="status"
       aria-label="Loading map"
     >
-      <div className={styles.map} />
+      <div className={styles.map} data-loading />
       <div className={styles.locate}>
-        <Placeholder width="14rem" height="3rem" round="pill" />
+        <Placeholder width="11rem" height="2.75rem" round="pill" />
       </div>
       <div className={styles.dock}>
         <div className={styles.stamps}>
-          <Placeholder width="7.25rem" height="8.5rem" />
-          <Placeholder width="7.25rem" height="8.5rem" />
-          <Placeholder width="7.25rem" height="8.5rem" />
+          {STAMPS.map((stamp) => (
+            <div key={stamp} className={styles.stamp}>
+              <span className={styles.paper} />
+              <div className={styles.blankStamp}>
+                <Placeholder height="100%" />
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     </div>

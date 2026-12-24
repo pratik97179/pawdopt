@@ -109,3 +109,15 @@ export function reasonIcon(reason: string): IconName | null {
   if (reason.startsWith(ALONE_PREFIX)) return "clock";
   return FIXED_REASON_ICONS[reason] ?? "check";
 }
+
+/**
+ * Pairs a pet's top fit reasons with their icons.
+ * @param pet card content
+ * @returns up to {@link MAX_FIT_REASONS} reasons, leaving out any without an icon
+ */
+export function fitTiles(pet: DeckCardData) {
+  return pet.reasons.slice(0, MAX_FIT_REASONS).flatMap((reason) => {
+    const icon = reasonIcon(reason);
+    return icon ? [{ reason, icon }] : [];
+  });
+}

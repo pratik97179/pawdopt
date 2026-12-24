@@ -1,0 +1,92 @@
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+}
+
+.pass button,
+.like button {
+  --action-fill-hover: var(--color-card);
+  transition:
+    transform var(--motion-base) var(--ease-spring),
+    box-shadow var(--motion-base) var(--ease-out),
+    color var(--motion-fast) var(--ease-out);
+}
+
+.pass button:disabled,
+.like button:disabled {
+  opacity: 1;
+}
+
+.pass svg,
+.like svg {
+  transition:
+    transform var(--motion-base) var(--ease-spring),
+    fill var(--motion-fast) var(--ease-out),
+    color var(--motion-fast) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .pass button:hover,
+  .like button:hover {
+    box-shadow: var(--shadow-pop);
+    transform: translateY(-0.1875rem);
+  }
+
+  .pass button:hover svg,
+  .like button:hover svg {
+    transform: scale(1.08);
+  }
+
+  .pass button:not(:disabled):hover svg {
+    color: var(--deck-pass-hover);
+  }
+
+  .like button:hover svg {
+    color: var(--deck-like-hover);
+    fill: var(--deck-like-hover);
+  }
+}
+
+.tip {
+  position: relative;
+  display: inline-flex;
+}
+
+.tip::after {
+  content: attr(data-tip);
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  left: 50%;
+  z-index: 5;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--color-text-primary);
+  color: var(--color-bg-raised);
+  font-size: var(--type-footnote-size);
+  font-weight: 500;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  translate: -50% -0.25rem;
+  transition:
+    opacity var(--motion-fast) var(--ease-out),
+    translate var(--motion-base) var(--ease-out);
+}
+
+.tip:hover::after,
+.tip:focus-within::after {
+  opacity: 1;
+  translate: -50% 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pass button,
+  .like button,
+  .pass svg,
+  .like svg,
+  .tip::after {
+    transition: none;
+  }
+}

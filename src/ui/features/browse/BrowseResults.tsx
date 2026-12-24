@@ -8,6 +8,7 @@ import {
   useTransition,
 } from "react";
 import type { BrowseSort } from "@/domain/pet/browseSort";
+import { statusPhotos } from "@/ui/features/status/statusPhotos";
 import { EmptyState } from "@/ui/system/compositions/EmptyState/EmptyState";
 import { PetTile } from "@/ui/pets/PetTile/PetTile";
 import { Count } from "@/ui/system/primitives/Count/Count";
@@ -75,8 +76,13 @@ export function BrowseResults({
 
   if (page.total === 0) {
     return (
-      <EmptyState message="Not a whisker matches those filters.">
-        <Action emphasis="secondary" onClick={clear}>
+      <EmptyState
+        as="h2"
+        message="Not a whisker matches those filters."
+        detail="Loosen one, or start again with everyone."
+        photo={statusPhotos.noMatch}
+      >
+        <Action onClick={clear}>
           Clear filters
         </Action>
       </EmptyState>

@@ -1,4 +1,8 @@
-:global(html):has(.root) {
+:global(html[data-visiting]) .root {
+  display: none;
+}
+
+:global(html:not([data-visiting])):has(.root) {
   overflow: hidden;
 }
 

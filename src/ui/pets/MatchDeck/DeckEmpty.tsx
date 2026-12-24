@@ -1,5 +1,4 @@
-import { Icon } from "@/ui/system/primitives/Icon/Icon";
-import type { IconName } from "@/ui/system/primitives/Icon/names";
+import { Photo } from "@/ui/system/primitives/Photo/Photo";
 import { Action } from "@/ui/system/primitives/Action/Action";
 import own from "./DeckEmpty.module.css";
 import styles from "./MatchDeck.module.css";
@@ -13,31 +12,31 @@ type Action = Readonly<
 
 /**
  * Empty deck drawn as a print on the stack, so the page keeps its shape when no card is
- * left: an icon, a title, one line and one action, centred on the front print.
- * @param icon shown in the blank photo
+ * left: a photo, a title, one line and one action on the front print.
+ * @param photo file shown on the print, decorative
  * @param title what happened, in a few words
  * @param message the next step in one sentence
  * @param action the single way forward
  */
 export function DeckEmpty({
-  icon,
+  photo,
   title,
   message,
   action,
 }: Readonly<{
-  icon: IconName;
+  photo: string;
   title: string;
   message: string;
   action: Action;
 }>) {
   return (
     <div className={`${styles.column} ${own.column}`}>
-      <div className={styles.deck} data-deck>
+      <div className={`${styles.deck} ${own.deck}`} data-deck>
         <div className={styles.card} data-pos="2" aria-hidden="true" />
         <div className={styles.card} data-pos="1" aria-hidden="true" />
         <div className={`${styles.card} ${own.front}`} data-pos="0">
-          <div className={own.blank} aria-hidden="true">
-            <Icon name={icon} size={32} />
+          <div className={own.photo}>
+            <Photo src={photo} alt="" sizes="26rem" />
           </div>
           <div className={own.caption}>
             <h2>{title}</h2>

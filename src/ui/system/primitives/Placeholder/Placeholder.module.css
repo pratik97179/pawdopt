@@ -5,18 +5,20 @@
   flex: none;
   border-radius: var(--placeholder-round);
   background:
-    linear-gradient(90deg, transparent, var(--placeholder-sheen), transparent)
+    linear-gradient(100deg, transparent 35%, var(--placeholder-sheen) 50%, transparent 65%)
     var(--color-well-deep);
-  background-size: 200% 100%;
-  animation: shimmer var(--motion-loop-shimmer) linear infinite;
+  /* Fixed to the screen, so one band of light crosses every placeholder together. */
+  background-attachment: fixed;
+  background-size: 200vw 100vh;
+  animation: shimmer var(--motion-loop-shimmer) ease-in-out infinite;
 }
 
 @keyframes shimmer {
   from {
-    background-position: 200% 0;
+    background-position: 150vw 0;
   }
   to {
-    background-position: -200% 0;
+    background-position: -150vw 0;
   }
 }
 

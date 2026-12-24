@@ -17,17 +17,17 @@ const GOOGLE_FAILED_COPY = "We couldn't reach Google. Try again.";
 
 type Props = Readonly<{
   next: string;
-  linkExpired: boolean;
+  notice?: string;
   action: (previous: SignInState, formData: FormData) => Promise<SignInState>;
 }>;
 
 /**
  * Sign-in card with the Google button and the email-link form.
  * @param next Path to open after signing in.
- * @param linkExpired Shows the expired-link notice.
+ * @param notice Why the last sign-in failed, if it did.
  * @param action Server action that sends the link.
  */
-export function SignInForm({ next, linkExpired, action }: Props) {
+export function SignInForm({ next, notice, action }: Props) {
   const [state, submit, pending] = useActionState(
     action,
     INITIAL_SIGN_IN_STATE,
@@ -83,9 +83,9 @@ export function SignInForm({ next, linkExpired, action }: Props) {
       <h1 id="sign-in-title" className="type-title-1">
         Sign in to Pawdopt
       </h1>
-      {linkExpired && (
+      {notice && (
         <p role="alert" className={styles.notice}>
-          That link has expired. Send a new one.
+          {notice}
         </p>
       )}
       <Action
