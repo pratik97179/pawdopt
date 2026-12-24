@@ -117,8 +117,3 @@ export function needs(pet: PetProfile): readonly Need[] {
     },
   ];
 }
-
-/** Rupees in Indian digit grouping, e.g. ₹3,500. */
-export function feeLabel(rupees: number): string {
-  return `₹${rupees.toLocaleString("en-IN")}`;
-}
