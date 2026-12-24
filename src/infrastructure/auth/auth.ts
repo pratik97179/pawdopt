@@ -17,7 +17,12 @@ export const { auth, signIn, signOut, handlers } = NextAuth(() => ({
   callbacks: {
     session: ({ session, user }) => ({
       ...session,
-      user: { ...session.user, id: user.id, role: user.role ?? null },
+      user: {
+        ...session.user,
+        id: user.id,
+        role: user.role ?? null,
+        photoKey: user.photoKey ?? null,
+      },
     }),
   },
   providers: buildProviders(),

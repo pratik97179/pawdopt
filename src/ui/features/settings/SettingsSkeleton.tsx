@@ -13,6 +13,8 @@ export function SettingsSkeleton() {
       </div>
       <div className={styles.panel}>
         <Placeholder height="4.25rem" />
+        <Placeholder height="7rem" />
+        <Placeholder height="5.5rem" />
         <Placeholder width="70%" height="2.75rem" />
         <Placeholder height="3rem" round="pill" />
       </div>

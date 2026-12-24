@@ -93,7 +93,7 @@ export function AccountMenu({ account }: Readonly<{ account: NavAccount }>) {
           setOpen(true);
         }}
       >
-        <Avatar name={account.name} aria-hidden />
+        <Avatar name={account.name} src={account.photo} aria-hidden />
       </button>
       {mounted
         ? createPortal(
@@ -108,7 +108,7 @@ export function AccountMenu({ account }: Readonly<{ account: NavAccount }>) {
                     aria-label="Close account menu"
                     onClick={close}
                   >
-                    <Avatar name={account.name} aria-hidden />
+                    <Avatar name={account.name} src={account.photo} aria-hidden />
                   </button>
                 </div>
                 <div
