@@ -14,8 +14,9 @@ export default function GlobalError({
         <main>
           <StatusPage
             message="Something went wrong on our side. Please try again."
-            >
-            <Action onClick={reset} emphasis="secondary">Try again</Action>
+            photo="broken"
+          >
+            <Action onClick={reset}>Try again</Action>
           </StatusPage>
         </main>
       </body>

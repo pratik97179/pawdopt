@@ -45,7 +45,8 @@ export async function stackOnto(prints: readonly HTMLElement[], deck: DOMRect): 
       const from = centreOf(print.getBoundingClientRect());
       const dx = target.x + slot.x * rem - from.x;
       const dy = target.y + slot.y * rem - from.y;
-      const scale = (deck.width / print.offsetWidth) * slot.scale;
+      const fit = Math.min(deck.width / print.offsetWidth, deck.height / print.offsetHeight);
+      const scale = fit * slot.scale;
       print.style.zIndex = String(i + 1);
       const travel = print.animate(
         [{}, { transform: `translate(${dx}px, ${dy}px) rotate(${slot.turn - CARD_TURN}deg) scale(${scale})`, boxShadow: "none" }],

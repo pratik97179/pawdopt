@@ -114,7 +114,7 @@
 .title h2 {
   margin: 0;
   overflow: hidden;
-  font-size: clamp(1.375rem, 3.8dvh, 2.125rem);
+  font-size: clamp(1.375rem, min(3.8dvh, 15cqi), 2.125rem);
   font-weight: 600;
   text-overflow: ellipsis;
 }
@@ -126,6 +126,11 @@
   gap: 0.25em;
   color: var(--color-text-muted);
   font-size: var(--type-callout-size);
+}
+
+.blankTitle {
+  display: flex;
+  align-items: center;
 }
 
 .info {
@@ -189,44 +194,42 @@
   font-weight: 600;
 }
 
-.card[data-pos="0"][data-open],
-.deck:focus-visible .card[data-pos="0"] {
-  box-shadow: var(--shadow-pop);
-}
-
-.card[data-pos="0"][data-open] .photo,
-.deck:focus-visible .card[data-pos="0"] .photo {
-  height: calc(100% - var(--caption-open));
-}
-
-.card[data-pos="0"][data-open] img,
-.deck:focus-visible .card[data-pos="0"] img {
-  transform: scale(1.06);
-}
-
-.card[data-pos="0"][data-open] .info > *,
-.deck:focus-visible .card[data-pos="0"] .info > * {
-  opacity: 1;
-  transform: none;
-  transition-delay: 160ms;
-}
-
-.card[data-pos="0"][data-open] .info > :nth-child(2),
-.deck:focus-visible .card[data-pos="0"] .info > :nth-child(2) {
-  transition-delay: 220ms;
-}
-
-.card[data-pos="0"][data-open] .info > :nth-child(3),
-.deck:focus-visible .card[data-pos="0"] .info > :nth-child(3) {
-  transition-delay: 280ms;
-}
-
 .deck:focus-visible .card[data-pos="0"] {
   outline: 0.1875rem solid var(--color-accent);
   outline-offset: 0.25rem;
 }
 
-@media (hover: hover) {
+/* Details arrive one after another once the print has started to open. */
+.deck:focus-visible .card[data-pos="0"] {
+  box-shadow: var(--shadow-pop);
+}
+
+.deck:focus-visible .card[data-pos="0"] .info > * {
+  opacity: 1;
+  transform: none;
+  transition-delay: calc(160ms + 60ms * var(--i, 0));
+}
+
+.info > :nth-child(2) {
+  --i: 1;
+}
+
+.info > :nth-child(3) {
+  --i: 2;
+}
+
+/* Room to spare below: the photo gives way and the details rise under it. */
+@media (hover: hover) and (width >= 47.5rem) {
+  .deck:focus-visible .card[data-pos="0"] .photo {
+    height: calc(100% - var(--caption-open));
+  }
+
+  .deck:focus-visible .card[data-pos="0"] img {
+    transform: scale(1.06);
+  }
+}
+
+@media (hover: hover) and (width >= 47.5rem) {
   .deck:hover {
     --grow: 1.025;
     --lift: -0.625rem;
@@ -255,15 +258,7 @@
   .deck:hover .card[data-pos="0"] .info > * {
     opacity: 1;
     transform: none;
-    transition-delay: 160ms;
-  }
-
-  .deck:hover .card[data-pos="0"] .info > :nth-child(2) {
-    transition-delay: 220ms;
-  }
-
-  .deck:hover .card[data-pos="0"] .info > :nth-child(3) {
-    transition-delay: 280ms;
+    transition-delay: calc(160ms + 60ms * var(--i, 0));
   }
 }
 
@@ -303,20 +298,10 @@
   }
 }
 
-@media (width < 47.5rem) {
-  .deck {
-    width: min(100%, 24rem);
-    aspect-ratio: auto;
-  }
-}
-
-@media (height < 45rem) {
-  .hint {
-    display: none;
-  }
-}
-
-@media (hover: none) {
+/* No hover to open the print, so it stays whole and a tap raises the drawer. */
+@media (hover: none), (width < 47.5rem) {
+  .info,
+  .title span,
   .mouse {
     display: none;
   }
@@ -326,87 +311,16 @@
   }
 }
 
-.actions {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-3);
-}
-
-.pass button,
-.like button {
-  --action-fill-hover: var(--color-card);
-  transition:
-    transform var(--motion-base) var(--ease-spring),
-    box-shadow var(--motion-base) var(--ease-out),
-    color var(--motion-fast) var(--ease-out);
-}
-
-.pass button:disabled,
-.like button:disabled {
-  opacity: 1;
-}
-
-.pass svg,
-.like svg {
-  transition:
-    transform var(--motion-base) var(--ease-spring),
-    fill var(--motion-fast) var(--ease-out),
-    color var(--motion-fast) var(--ease-out);
-}
-
-@media (hover: hover) {
-  .pass button:hover,
-  .like button:hover {
-    box-shadow: var(--shadow-pop);
-    transform: translateY(-0.1875rem);
-  }
-
-  .pass button:hover svg,
-  .like button:hover svg {
-    transform: scale(1.08);
-  }
-
-  .pass button:not(:disabled):hover svg {
-    color: var(--deck-pass-hover);
-  }
-
-  .like button:hover svg {
-    color: var(--deck-like-hover);
-    fill: var(--deck-like-hover);
+@media (width < 47.5rem) {
+  .deck {
+    min-height: 17rem;
   }
 }
 
-.tip {
-  position: relative;
-  display: inline-flex;
-}
-
-.tip::after {
-  content: attr(data-tip);
-  position: absolute;
-  top: calc(100% + var(--space-2));
-  left: 50%;
-  z-index: 5;
-  padding: var(--space-1) var(--space-3);
-  border-radius: var(--radius-sm);
-  background: var(--color-text-primary);
-  color: var(--color-bg-raised);
-  font-size: var(--type-footnote-size);
-  font-weight: 500;
-  white-space: nowrap;
-  opacity: 0;
-  pointer-events: none;
-  translate: -50% -0.25rem;
-  transition:
-    opacity var(--motion-fast) var(--ease-out),
-    translate var(--motion-base) var(--ease-out);
-}
-
-.tip:hover::after,
-.tip:focus-within::after {
-  opacity: 1;
-  translate: -50% 0;
+@media (hover: hover) and (width >= 47.5rem) and (height < 45rem) {
+  .hint {
+    display: none;
+  }
 }
 
 .visuallyHidden {
@@ -426,12 +340,7 @@
   .card,
   .photo,
   .photo img,
-  .info > *,
-  .pass button,
-  .like button,
-  .pass svg,
-  .like svg,
-  .tip::after {
+  .info > * {
     transition: none;
   }
 

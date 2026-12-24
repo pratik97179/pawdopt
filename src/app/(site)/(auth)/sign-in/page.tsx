@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { safeNextPath } from "@/domain/user/NextPath";
 import { PageGrid } from "@/ui/features/layout/PageGrid";
 import { SignInForm } from "@/ui/features/auth/SignInForm";
+import { signInErrorCopy } from "@/ui/features/auth/signInError";
 import { requestSignInLink } from "./actions";
 import { PageTransition } from "@/ui/system/foundations/motion/ViewTransition";
 
@@ -19,7 +20,7 @@ export default async function SignInPage({
       <PageGrid>
         <SignInForm
           next={safeNextPath(next)}
-          linkExpired={error === "Verification"}
+          notice={signInErrorCopy(error)}
           action={requestSignInLink}
         />
       </PageGrid>

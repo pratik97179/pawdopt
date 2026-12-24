@@ -1,4 +1,10 @@
 /* Shared by Action and IconAction: one look per emphasis, one press. */
+@property --gather {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
 .action {
   --action-fill: transparent;
   --action-fill-hover: var(--color-well);
@@ -7,6 +13,7 @@
   --action-height: var(--size-control);
   --action-inset: var(--space-5);
   --action-disabled-opacity: 0.5;
+  --gather: 0;
 
   position: relative;
   isolation: isolate;
@@ -29,22 +36,30 @@
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition:
+    --gather var(--motion-spring-liquid-duration) var(--motion-spring-liquid),
     transform var(--motion-spring-snappy-duration) var(--motion-spring-snappy),
     box-shadow var(--motion-spring-snappy-duration) var(--motion-spring-snappy);
 }
 
-/* The fill is its own layer so it can close into the loader's circle and open
-   back out while the button keeps its size, and nothing around it moves. */
+/* The fill is its own layer, so it can draw in to the loader's circle and
+   spill back out while the button keeps its size and nothing around it moves.
+   One number runs it: --gather goes from 0 (pill) to 1 (circle) on a spring,
+   and shape, label and loader all follow it. As the ends rush in the fill
+   swells upwards, and when the spring runs past either end it pinches or
+   bulges, so it reads as one drop of liquid. */
 .action::before {
+  --drawn: calc(var(--gather) * (50% - var(--action-height) / 2));
+  --swell: calc(sin(var(--gather) * 180deg) * 0.16);
+
   content: "";
   position: absolute;
-  inset: 0;
+  inset: 0 clamp(-0.375rem, var(--drawn), 50% - var(--action-height) * 0.43);
   z-index: -1;
+  border-radius: var(--round-pill);
   background-color: var(--action-fill);
-  clip-path: inset(0 0% round var(--round-pill));
-  transition:
-    clip-path var(--motion-spring-gentle-duration) var(--motion-spring-gentle),
-    background-color var(--motion-spring-snappy-duration) var(--motion-spring-snappy);
+  scale: 1 calc(1 + var(--swell));
+  transition: background-color var(--motion-spring-snappy-duration)
+    var(--motion-spring-snappy);
 }
 
 .action:where([data-size="large"]) {
@@ -118,37 +133,25 @@
 }
 
 .action[aria-busy="true"] {
+  --gather: 1;
   box-shadow: none;
   cursor: progress;
-}
-
-.action[aria-busy="true"]::before {
-  clip-path: inset(
-    0 calc(50% - var(--action-height) / 2) round var(--round-pill)
-  );
 }
 
 .action:where([data-emphasis="quiet"])[aria-busy="true"] {
   --action-fill: var(--color-well);
 }
 
+/* The words are carried in with the ends and gone before the circle closes. */
 .label {
   display: inline-flex;
   align-items: center;
   gap: var(--space-near);
-  transition:
-    opacity var(--motion-duration-settle) linear var(--motion-duration-quick),
-    scale var(--motion-spring-snappy-duration) var(--motion-spring-snappy)
-      var(--motion-duration-quick);
+  opacity: clamp(0, 1 - var(--gather) * 2.2, 1);
+  scale: calc(1 - var(--gather) * 0.3) 1;
 }
 
-.action[aria-busy="true"] .label {
-  opacity: 0;
-  scale: var(--motion-scale-enter);
-  transition-delay: 0s;
-  transition-duration: var(--motion-duration-tap);
-}
-
+/* The loader surfaces over the last stretch, riding the same spring. */
 .busy {
   position: absolute;
   top: 50%;
@@ -158,22 +161,9 @@
   width: var(--action-height);
   height: var(--action-height);
   border-radius: var(--round-pill);
-  opacity: 0;
-  scale: var(--motion-scale-pop);
+  opacity: clamp(0, (var(--gather) - 0.55) / 0.35, 1);
+  scale: clamp(0, var(--gather), 1.1);
   translate: -50% -50%;
-  visibility: hidden;
-  transition:
-    opacity var(--motion-duration-tap) linear,
-    scale var(--motion-spring-snappy-duration) var(--motion-spring-snappy),
-    visibility var(--motion-duration-tap);
-}
-
-.action[aria-busy="true"] .busy {
-  opacity: 1;
-  scale: 1;
-  visibility: visible;
-  transition-duration:
-    var(--motion-duration-settle), var(--motion-spring-snappy-duration), 0s;
 }
 
 .action:not([aria-busy="true"]) .busy > * {
@@ -188,4 +178,10 @@
 .action[aria-busy="true"]:focus-visible .busy {
   outline: 2px solid var(--color-focus);
   outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .action {
+    transition: none;
+  }
 }

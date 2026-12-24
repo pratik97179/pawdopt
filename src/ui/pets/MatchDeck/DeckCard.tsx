@@ -4,11 +4,11 @@ import { photoVariantPath } from "@/domain/pet/PhotoVariants";
 import { LeadPhoto } from "@/ui/pets/LeadPhoto/LeadPhoto";
 import { Icon } from "@/ui/system/primitives/Icon/Icon";
 import {
-  MAX_FIT_REASONS,
   WAITING_PILL_DAYS,
-  reasonIcon,
+  fitTiles,
   type DeckCardData,
 } from "./deckCard.utils";
+import { DeckDrawer } from "./DeckDrawer";
 import styles from "./MatchDeck.module.css";
 
 /**
@@ -22,8 +22,8 @@ import styles from "./MatchDeck.module.css";
  * @param onLeft called once its leaving motion has finished
  * @param innerRef ref to the card element
  * @param gesture pointer handlers for the top card
- * @param open true when a tap has opened the print
- * @param onToggle called when the print is tapped
+ * @param open true while the drawer with the details is up
+ * @param onToggle called when the print is clicked
  */
 export function DeckCard({
   pet,
@@ -73,17 +73,13 @@ export function DeckCard({
   };
 
   const top = position === 0 && !leaving;
-  const tiles = pet.reasons.slice(0, MAX_FIT_REASONS).flatMap((reason) => {
-    const icon = reasonIcon(reason);
-    return icon ? [{ reason, icon }] : [];
-  });
+  const tiles = fitTiles(pet);
   return (
     <article
       ref={attach}
       className={styles.card}
       data-pos={position}
       data-leaving={leaving ? "left" : undefined}
-      data-open={open || undefined}
       {...gesture}
       onClick={onToggle}
       aria-roledescription="slide"
@@ -132,6 +128,7 @@ export function DeckCard({
           )}
         </div>
       </div>
+      <DeckDrawer pet={pet} open={open} />
     </article>
   );
 }

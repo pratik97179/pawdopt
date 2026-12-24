@@ -13,6 +13,9 @@ import styles from "./MatchDeck.module.css";
 
 export type DeckLoosen = Readonly<{ label: string; selection: MatchSelection }>;
 
+const PHOTO_DONE = "/seed/1583511655857-d19b40a7a54e-800.webp";
+const PHOTO_NO_FIT = "/seed/1596854407944-bf87f6fdd49e-800.webp";
+
 /** Tilts the deck towards a mouse pointer through the --rx and --ry custom properties. */
 function tilt(event: PointerEvent<HTMLElement>) {
   if (event.pointerType !== "mouse") return;
@@ -31,7 +34,8 @@ function untilt(event: PointerEvent<HTMLElement>) {
 
 /**
  * Stack of the best-fitting pets as photo prints: the top print in front, two fanned behind.
- * Hovering, focusing or tapping the deck opens the top print to show the pet's details.
+ * Hovering or focusing the deck opens the top print to show the pet's details. Touch
+ * screens have no hover, so there a tap raises them in a drawer over the photo.
  * "Not for me" works by button, ArrowLeft while focus is in the deck, or a
  * left swipe. A pass counts at once: `onDismiss` runs and the next print is
  * on top straight away, while the passed one animates out above it. Passes
@@ -84,7 +88,7 @@ export function MatchDeck({
     if (hidden > 0)
       return (
         <DeckEmpty
-          icon="check"
+          photo={PHOTO_DONE}
           title="You've seen everyone who fits"
           message={`You passed on ${hidden} ${hidden === 1 ? "pet" : "pets"}. New pets join every week.`}
           action={{ label: "Browse every pet", href: "/pets" }}
@@ -92,7 +96,7 @@ export function MatchDeck({
       );
     return (
       <DeckEmpty
-        icon="paw"
+        photo={PHOTO_NO_FIT}
         title="No pets fit all of that yet"
         message="Try 'a few hours' or a wider area."
         action={
@@ -140,13 +144,10 @@ export function MatchDeck({
               onLeft={leaving ? () => forget(pet.id) : undefined}
               innerRef={isTop ? topRef : undefined}
               gesture={isTop ? gesture : undefined}
-              open={isTop && pet.id === openId}
+              open={pet.id === openId}
               onToggle={
                 isTop
-                  ? () => {
-                      if (matchMedia("(hover: none)").matches)
-                        setOpenId(openId === pet.id ? null : pet.id);
-                    }
+                  ? () => setOpenId(openId === pet.id ? null : pet.id)
                   : undefined
               }
             />

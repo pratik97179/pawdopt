@@ -1,0 +1,63 @@
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 3rem;
+  padding: 0 0.75rem;
+  border: 0;
+  border-radius: 0.875rem;
+  background: none;
+  color: var(--color-ink);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background var(--motion-spring-snappy-duration)
+    var(--motion-spring-snappy);
+}
+
+.glyph {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  color: var(--color-accent);
+}
+
+/* Icon and loader share one spot: one shrinks into it as the other grows out. */
+.glyph > * {
+  grid-area: 1 / 1;
+  transition:
+    opacity var(--motion-duration-settle) linear,
+    scale var(--motion-spring-liquid-duration) var(--motion-spring-liquid);
+}
+
+.glyph > :nth-child(2),
+.row[aria-busy] .glyph > :nth-child(1) {
+  opacity: 0;
+  scale: var(--motion-scale-seed);
+}
+
+.row[aria-busy] .glyph > :nth-child(2) {
+  opacity: 1;
+  scale: 1;
+}
+
+.row:focus-visible {
+  outline: 2px solid var(--color-accent-ink);
+  outline-offset: -2px;
+}
+
+.row[aria-busy] {
+  color: var(--color-ink-soft);
+  cursor: progress;
+}
+
+@media (hover: hover) {
+  .row:hover {
+    background: var(--color-accent-wash);
+  }
+}

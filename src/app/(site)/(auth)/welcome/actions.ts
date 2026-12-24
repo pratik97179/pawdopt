@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getActor } from "@/composition/auth";
 import { completeWelcome } from "@/composition/user";
@@ -28,5 +29,7 @@ export async function submitWelcome(
       fieldErrors: result.error.fieldErrors ?? {},
     };
   }
+  // Links prefetched before setup are cached as redirects back to /welcome.
+  revalidatePath("/", "layout");
   redirect(safeNextPath(String(formData.get("next") ?? "")));
 }

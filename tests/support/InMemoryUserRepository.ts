@@ -22,4 +22,11 @@ export class InMemoryUserRepository implements UserRepository {
     this.rows.set(id, { ...row, ...details, role: "member" });
     return true;
   }
+
+  async updateDetails(id: string, details: MemberDetails): Promise<boolean> {
+    const row = this.rows.get(id);
+    if (!row) return false;
+    this.rows.set(id, { ...row, ...details });
+    return true;
+  }
 }

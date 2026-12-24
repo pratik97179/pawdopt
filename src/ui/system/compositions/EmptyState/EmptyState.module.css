@@ -1,33 +1,104 @@
 .empty {
-  padding: var(--space-zone) var(--space-cluster);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-6);
+  padding-block: var(--space-zone);
   text-align: center;
 }
 
+.words {
+  display: grid;
+  gap: var(--space-2);
+  max-width: 24rem;
+}
+
 .message {
-  max-width: 28rem;
+  margin: 0;
+  font-family: var(--font-print);
+  font-size: clamp(1.5rem, 4dvh, 2rem);
+  font-weight: 600;
+  line-height: 1.15;
+  text-wrap: balance;
 }
 
-.photo {
-  width: 5rem;
+/* The deck's prints, small. */
+.stack {
+  position: relative;
+  width: clamp(9rem, 24dvh, 12rem);
+  aspect-ratio: 4 / 5;
+  margin-block: var(--space-3) var(--space-2);
 }
 
+.print {
+  position: absolute;
+  inset: 0;
+  padding: 0.5rem;
+  border-radius: 0.375rem;
+  background: var(--color-well-deep);
+}
+
+.print:nth-child(1) {
+  translate: -0.75rem -0.125rem;
+  rotate: -7deg;
+  scale: 0.92;
+}
+
+.print:nth-child(2) {
+  translate: 0.875rem -0.25rem;
+  rotate: 6deg;
+  scale: 0.95;
+}
+
+.print:nth-child(3) {
+  background: var(--color-card);
+  box-shadow: var(--shadow-float);
+  rotate: -1deg;
+}
+
+/* The front print lands, the two behind fan out from under it, then the words follow. */
+.print,
 .empty > * {
   transition:
     translate var(--motion-spring-liquid-duration) var(--motion-spring-liquid),
-    opacity var(--motion-spring-snappy-duration) linear;
+    rotate var(--motion-spring-liquid-duration) var(--motion-spring-liquid),
+    scale var(--motion-spring-liquid-duration) var(--motion-spring-liquid),
+    opacity var(--motion-duration-settle) linear;
 }
 
-.empty > :nth-child(2) {
+.print:nth-child(-n + 2) {
+  transition-delay: calc(2 * var(--motion-stagger-loose));
+}
+
+.words {
   transition-delay: var(--motion-stagger-loose);
 }
 
-.empty > :nth-child(3) {
+.words ~ * {
   transition-delay: calc(2 * var(--motion-stagger-loose));
 }
 
 @starting-style {
+  .print:nth-child(-n + 2) {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+
+  .print:nth-child(3) {
+    translate: 0 calc(-1 * var(--motion-distance-travel));
+    rotate: -8deg;
+    scale: var(--motion-scale-emphasis);
+  }
+
   .empty > * {
     opacity: 0;
     translate: 0 var(--motion-distance-shift);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .print,
+  .empty > * {
+    transition: opacity var(--motion-duration-settle) linear;
   }
 }

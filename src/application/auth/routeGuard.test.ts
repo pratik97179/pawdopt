@@ -18,7 +18,7 @@ describe("decideRoute", () => {
     "/legal/terms",
     "/dev/design-system",
   ])("lets everyone open public %s", (path) => {
-    for (const actor of [null, fresh, member, admin]) {
+    for (const actor of [null, member, admin]) {
       expect(decideRoute(actor, path)).toEqual(allow);
     }
   });
@@ -38,8 +38,25 @@ describe("decideRoute", () => {
     expect(decideRoute(fresh, "/applications")).toEqual(
       to("/welcome?next=%2Fapplications"),
     );
-    expect(decideRoute(fresh, "/welcome")).toEqual(allow);
+    expect(decideRoute(fresh, "/")).toEqual(to("/welcome?next=%2F"));
+    expect(decideRoute(fresh, "/pets?species=dog")).toEqual(
+      to("/welcome?next=%2Fpets%3Fspecies%3Ddog"),
+    );
   });
+
+  it("keeps the original next when a user without a role opens /sign-in", () => {
+    expect(decideRoute(fresh, "/sign-in?next=%2Fshortlist")).toEqual(
+      to("/welcome?next=%2Fshortlist"),
+    );
+    expect(decideRoute(fresh, "/sign-in")).toEqual(to("/welcome?next=%2F"));
+  });
+
+  it.each(["/welcome", "/legal/terms", "/dev/design-system"])(
+    "lets a user without a role open %s",
+    (path) => {
+      expect(decideRoute(fresh, path)).toEqual(allow);
+    },
+  );
 
   it("lets every signed-in role open /settings and sends guests to sign-in", () => {
     for (const actor of [member, admin]) {

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { DeckCard } from "@/ui/pets/MatchDeck/DeckCard";
 import { handoff } from "./handoff";
 import { SPLASH_PETS } from "./splashPets";
+import { isVisiting } from "./visit";
 import { warmup } from "./warmup";
 import styles from "./Splash.module.css";
 
@@ -21,13 +22,14 @@ const SPOTS = [
   { x: "-31vw", y: "21vh", turn: "-11deg" },
 ] as const;
 
-/** True once the splash has run in this document; it never plays again until a full reload. */
+/** True once the splash has run in this document. */
 let played = false;
 
 /**
  * Accent sheet painted with the first HTML, with dog prints dropped round the
  * wordmark. It holds the page back until fonts and first-screen photos are
- * ready, then hands the screen to the page.
+ * ready, then hands the screen to the page. It plays when a visit starts, not
+ * on every page load; `visit.ts` tells the two apart.
  */
 export function Splash() {
   const root = useRef<HTMLDivElement>(null);
@@ -40,6 +42,11 @@ export function Splash() {
 
   useEffect(() => {
     if (played) return;
+    if (isVisiting()) {
+      played = true;
+      setGone(true);
+      return;
+    }
     const parts = [root.current, sheet.current, word.current, tagline.current, pile.current, shade.current];
     if (parts.some((el) => !el)) return;
     const [layer, background, mark, line, prints, edge] = parts as HTMLElement[];

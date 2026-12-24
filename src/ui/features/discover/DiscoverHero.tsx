@@ -114,9 +114,11 @@ export function DiscoverHero({
             scope={countScope(shown.place, shown.radiusKm)}
             bump={bump}
           />
-          <Link href={browseHref(answers)} className={styles.all}>
-            See them all
-          </Link>
+          {shown.count > 0 && (
+            <Link href={browseHref(answers)} className={styles.all}>
+              See them all
+            </Link>
+          )}
         </div>
         {error ? (
           <p className="type-body" role="alert">

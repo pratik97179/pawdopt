@@ -1,6 +1,6 @@
 import { Action } from "@/ui/system/primitives/Action/Action";
 import { IconAction } from "@/ui/system/primitives/IconAction/IconAction";
-import styles from "./MatchDeck.module.css";
+import styles from "./DeckActions.module.css";
 
 /**
  * Actions under the deck: pass, the save placeholder and the link to the top pet.
