@@ -73,8 +73,6 @@ export async function findPetProfile(
     vaccinated: pet.vaccinated,
     microchipped: pet.microchipped,
     story: pet.story,
-    feeInr: pet.feeInr,
-    feeIncludes: pet.feeIncludes,
     photos,
     area,
     owner: {

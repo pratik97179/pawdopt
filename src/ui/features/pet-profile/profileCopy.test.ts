@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { petProfile } from "../../../../tests/support/petProfile";
 import {
-  feeLabel,
   headerPills,
   needs,
   traits,
@@ -34,9 +33,5 @@ describe("profile copy", () => {
       petProfile({ maxAloneHours: 0, exerciseHours: 9 }),
     ).map((need) => need.level);
     expect(levels.every((level) => level >= 1 && level <= 5)).toBe(true);
-  });
-
-  it("formats fees", () => {
-    expect(feeLabel(125000)).toBe("₹1,25,000");
   });
 });

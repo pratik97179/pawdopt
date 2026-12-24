@@ -25,8 +25,6 @@ export function petProfile(overrides: Partial<PetProfile> = {}): PetProfile {
     vaccinated: true,
     microchipped: true,
     story: "Juniper leans on your legs.",
-    feeInr: 3500,
-    feeIncludes: "Vaccinations, microchip and spay.",
     photos: [],
     area: { name: "Indiranagar", city: "Bengaluru", lat: 12.97, lng: 77.64 },
     owner: { name: "Sameer Khan", isFoster: true, rehomed: 3 },

@@ -3,7 +3,6 @@ import { Icon } from "@/ui/system/primitives/Icon/Icon";
 import { MobileActionBar } from "@/ui/features/layout/MobileActionBar";
 import { StickyPanel } from "@/ui/features/layout/StickyPanel";
 import { Action } from "@/ui/system/primitives/Action/Action";
-import { feeLabel } from "./profileCopy";
 import styles from "./ApplyPanel.module.css";
 
 /** Why applying is closed, or null while the pet is open to applications. */
@@ -27,7 +26,7 @@ function ApplyButton({ pet }: Readonly<{ pet: PetProfile }>) {
   );
 }
 
-/** Fee, the apply action and what happens next. */
+/** The apply action and what happens next. */
 export function ApplyPanel({ pet }: Readonly<{ pet: PetProfile }>) {
   const note = closedNote(pet);
   const steps = [
@@ -40,16 +39,9 @@ export function ApplyPanel({ pet }: Readonly<{ pet: PetProfile }>) {
   return (
     <>
       <StickyPanel label={`Adopt ${pet.name}`}>
-        <p className={styles.fee}>
-          <b>{feeLabel(pet.feeInr)}</b> adoption fee
-        </p>
-        {pet.feeIncludes && (
-          <p className={styles.includes}>{pet.feeIncludes}</p>
-        )}
+        <h2 className={styles.title}>Adopt {pet.name}</h2>
         <ApplyButton pet={pet} />
-        <p className={styles.note}>
-          {note ?? "You won't pay anything until pickup."}
-        </p>
+        {note && <p className={styles.note}>{note}</p>}
         <ol className={styles.steps} aria-label="What happens next">
           {steps.map(({ title, detail }, index) => (
             <li key={title} aria-current={index === 0 ? "step" : undefined}>
@@ -65,9 +57,7 @@ export function ApplyPanel({ pet }: Readonly<{ pet: PetProfile }>) {
         </ol>
       </StickyPanel>
       <MobileActionBar label="Apply">
-        <p className={styles.fee}>
-          <b>{feeLabel(pet.feeInr)}</b>
-        </p>
+        {note && <p className={styles.barNote}>{note}</p>}
         <div className={styles.barAction}>
           <ApplyButton pet={pet} />
         </div>

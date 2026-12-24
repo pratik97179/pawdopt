@@ -83,8 +83,6 @@ export type PetProfile = Readonly<{
   vaccinated: boolean;
   microchipped: boolean;
   story: string;
-  feeInr: number;
-  feeIncludes: string;
   photos: readonly PetPhoto[];
   /** The owner's neighbourhood; its centre stands in for their address. */
   area: GeoPoint & Readonly<{ name: string; city: string }>;
