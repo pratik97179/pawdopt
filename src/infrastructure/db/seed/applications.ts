@@ -3,10 +3,9 @@ import type { Transaction } from "../connection";
 import { applicationEvents, applications, threads } from "../schema";
 import { seedId } from "./ids";
 import { petId } from "./pets";
-import type { ShelterSlug } from "./shelters";
 import { ADOPTER_PROFILE, TEST_USERS, type TestUserKey } from "./users";
 
-const SHELTER: ShelterSlug = "riverside-paws";
+const OWNER: TestUserKey = "foster";
 
 const SAMPLES = [
   { pet: "Biscuit", status: "in_review" },
@@ -18,13 +17,11 @@ const sampleId = (pet: string) => seedId("application", pet);
 /**
  * Inserts the sample applications with their history and message threads.
  * @param tx seed transaction
- * @param shelterIds shelter id by slug
  * @param userIds user id by test account
  * @returns when the applications exist
  */
 export async function seedApplications(
   tx: Transaction,
-  shelterIds: Map<ShelterSlug, string>,
   userIds: Record<TestUserKey, string>,
 ): Promise<void> {
   await tx
@@ -32,9 +29,8 @@ export async function seedApplications(
     .values(
       SAMPLES.map(({ pet, status }) => ({
         id: sampleId(pet),
-        petId: petId(SHELTER, pet),
+        petId: petId(OWNER, pet),
         adopterId: userIds.adopter,
-        shelterId: shelterIds.get(SHELTER)!,
         status,
         answers: {
           sleepingPlace: "A bed in the living room, away from the balcony.",
@@ -77,7 +73,7 @@ export async function seedApplications(
       applicationId: sampleId(pet),
       fromStatus: "submitted" as const,
       toStatus: status,
-      actorId: userIds.staff,
+      actorId: userIds[OWNER],
     };
     return [submitted, reviewed];
   });

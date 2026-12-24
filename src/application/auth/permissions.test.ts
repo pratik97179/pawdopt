@@ -6,38 +6,19 @@ import {
 } from "./permissions";
 
 describe("ROLE_PERMISSIONS", () => {
-  it("lets guests only read pets and shelters", () => {
-    expect(ROLE_PERMISSIONS.guest).toEqual(["pet.read", "shelter.read"]);
+  it("lets guests and admins only read pets", () => {
+    expect(ROLE_PERMISSIONS.guest).toEqual(["pet.read"]);
+    expect(ROLE_PERMISSIONS.admin).toEqual(["pet.read"]);
   });
 
-  it("gives adopters the adopter set and no shelter management", () => {
-    expect(ROLE_PERMISSIONS.adopter).toEqual(
+  it("lets a member both adopt and list pets", () => {
+    expect(ROLE_PERMISSIONS.member).toEqual(
       expect.arrayContaining([
-        "shortlist.manage",
         "application.create",
-        "visit.bookOwn",
+        "pet.manageOwn",
+        "application.decideOwnPet",
       ]),
     );
-    expect(ROLE_PERMISSIONS.adopter).not.toContain("pet.manageOwnShelter");
-  });
-
-  it("gives shelter staff shelter management and no adopter actions", () => {
-    expect(ROLE_PERMISSIONS.shelter_staff).toEqual(
-      expect.arrayContaining([
-        "shelter.manageOwn",
-        "application.decideOwnShelter",
-        "visitSlot.manageOwnShelter",
-      ]),
-    );
-    expect(ROLE_PERMISSIONS.shelter_staff).not.toContain("application.create");
-  });
-
-  it("limits admin to verifying shelters plus public reads", () => {
-    expect(ROLE_PERMISSIONS.admin).toEqual([
-      "pet.read",
-      "shelter.read",
-      "shelter.verify",
-    ]);
   });
 
   it("only references known permissions", () => {
@@ -48,7 +29,7 @@ describe("ROLE_PERMISSIONS", () => {
 
   it.each([
     ["application.readOwn", true],
-    ["pet.manageOwnShelter", true],
+    ["application.decideOwnPet", true],
     ["pet.read", false],
     ["shortlist.manage", false],
   ] as const)("marks %s owned=%s", (permission, owned) => {

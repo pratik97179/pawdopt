@@ -13,7 +13,7 @@ export function FitSection({
     <section className={styles.block} aria-labelledby="fit-title">
       <h2 id="fit-title" className="type-title-3">
         {fits
-          ? `Why ${pronouns(pet.sex).subject} fits your home`
+          ? `Why ${pronouns(pet.sex).fits} your home`
           : `What ${pet.name} is like`}
       </h2>
       {fits && (
@@ -41,7 +41,7 @@ export function FitSection({
   );
 }
 
-/** The shelter's story, one paragraph per blank-line break. */
+/** The owner's story, one paragraph per blank-line break. */
 export function StorySection({ pet }: Readonly<{ pet: PetProfile }>) {
   if (!pet.story.trim()) return null;
   return (

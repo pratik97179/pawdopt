@@ -1,9 +1,9 @@
-import type { MapShelter } from "@/application/ports/ShelterRepository";
+import type { PetArea } from "@/application/ports/PetAreaRepository";
 import type { GeoPoint } from "@/domain/geo/haversine";
 import type { IconName } from "@/ui/system/primitives/Icon/names";
 
 export const CATEGORIES = [
-  { id: "shelters", label: "Shelters", kind: "Shelter", icon: "shelter", mapbox: "animal_shelter" },
+  { id: "pets", label: "Pets", kind: "Pets nearby", icon: "paw", mapbox: null },
   { id: "vets", label: "Vets", kind: "Vet clinic", icon: "vet", mapbox: "veterinarian" },
   { id: "stores", label: "Pet stores", kind: "Pet store", icon: "store", mapbox: "pet_store" },
 ] as const satisfies readonly Readonly<{
@@ -11,12 +11,13 @@ export const CATEGORIES = [
   label: string;
   kind: string;
   icon: IconName;
-  mapbox: string;
+  /** Mapbox search category; null for pins Pawdopt supplies itself. */
+  mapbox: string | null;
 }>[];
 
 export type Category = (typeof CATEGORIES)[number]["id"];
 
-/** A pin on the map: a shelter on Pawdopt, or a place Mapbox knows of. */
+/** A pin on the map: a neighbourhood with pets, or a place Mapbox knows of. */
 export type MapPlace = GeoPoint &
   Readonly<{
     id: string;
@@ -25,18 +26,18 @@ export type MapPlace = GeoPoint &
     area: string;
     about: string;
     phone: string;
-    /** Set for shelters on Pawdopt: their pets, count and verification. */
-    shelter?: MapShelter;
+    /** Set for neighbourhoods with pets on Pawdopt: their count and photos. */
+    pets?: PetArea;
   }>;
 
 /**
- * Shapes a Pawdopt shelter as a map pin.
- * @param shelter the shelter with its pets
+ * Shapes a neighbourhood with pets as a map pin.
+ * @param pets the neighbourhood, its pet count and photos
  * @returns its pin
  */
-export function shelterPlace(shelter: MapShelter): MapPlace {
-  const { id, name, lat, lng, area, about } = shelter;
-  return { id, category: "shelters", name, lat, lng, area, about, phone: "", shelter };
+export function petAreaPlace(pets: PetArea): MapPlace {
+  const { id, name, lat, lng } = pets;
+  return { id, category: "pets", name, lat, lng, area: "", about: "", phone: "", pets };
 }
 
 /** Mapbox returns at most this many places per category. */
@@ -58,7 +59,8 @@ type Feature = Readonly<{
 }>;
 
 async function findCategory(
-  category: (typeof CATEGORIES)[number],
+  category: Category,
+  mapbox: string,
   near: GeoPoint,
   token: string,
   signal: AbortSignal,
@@ -70,14 +72,14 @@ async function findCategory(
     access_token: token,
   });
   const response = await fetch(
-    `https://api.mapbox.com/search/searchbox/v1/category/${category.mapbox}?${query}`,
+    `https://api.mapbox.com/search/searchbox/v1/category/${mapbox}?${query}`,
     { signal },
   );
   if (!response.ok) throw new Error(`Mapbox answered ${response.status}`);
   const body = (await response.json()) as { features?: Feature[] };
   return (body.features ?? []).map(({ properties: p }) => ({
     id: p.mapbox_id,
-    category: category.id,
+    category,
     name: p.name,
     lat: p.coordinates.latitude,
     lng: p.coordinates.longitude,
@@ -93,7 +95,7 @@ async function findCategory(
 }
 
 /**
- * Finds shelters, vets and pet stores near a point with Mapbox category search.
+ * Finds vets and pet stores near a point with Mapbox category search.
  * A category Mapbox cannot answer for comes back empty.
  * @param near the point to search around
  * @param signal aborts a search for a location the viewer has moved from
@@ -106,11 +108,15 @@ export async function findLivePlaces(
   const token = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
   if (!token) return [];
   const found = await Promise.all(
-    CATEGORIES.map((category) =>
-      findCategory(category, near, token, signal).catch((error: unknown) => {
-        if (signal.aborted) throw error;
-        return [];
-      }),
+    CATEGORIES.map(({ id, mapbox }) =>
+      mapbox === null
+        ? []
+        : findCategory(id, mapbox, near, token, signal).catch(
+            (error: unknown) => {
+              if (signal.aborted) throw error;
+              return [];
+            },
+          ),
     ),
   );
   const seen = new Set<string>();

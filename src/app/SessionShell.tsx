@@ -10,7 +10,6 @@ export async function SessionShell({
   const account = user?.id
     ? {
         name: user.name || user.email || "Account",
-        role: user.role ?? null,
         signOutAction,
       }
     : undefined;

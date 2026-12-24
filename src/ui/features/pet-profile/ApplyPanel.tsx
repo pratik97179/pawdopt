@@ -3,7 +3,7 @@ import { Icon } from "@/ui/system/primitives/Icon/Icon";
 import { MobileActionBar } from "@/ui/features/layout/MobileActionBar";
 import { StickyPanel } from "@/ui/features/layout/StickyPanel";
 import { Action } from "@/ui/system/primitives/Action/Action";
-import { feeLabel, replyLabel } from "./profileCopy";
+import { feeLabel } from "./profileCopy";
 import styles from "./ApplyPanel.module.css";
 
 /** Why applying is closed, or null while the pet is open to applications. */
@@ -33,11 +33,8 @@ export function ApplyPanel({ pet }: Readonly<{ pet: PetProfile }>) {
   const steps = [
     { title: "Adopter profile", detail: "About three minutes" },
     { title: "Application", detail: "Takes about a minute" },
-    {
-      title: "Shelter review",
-      detail: `Usually ${replyLabel(pet.shelter.typicalReplyHours)}`,
-    },
-    { title: "Visit and pickup", detail: `At ${pet.shelter.name}` },
+    { title: "Owner's answer", detail: `${pet.owner.name} reads it` },
+    { title: "Visit and pickup", detail: `In ${pet.area.name}` },
   ];
 
   return (

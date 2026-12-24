@@ -4,14 +4,17 @@ export type UserRecord = Readonly<{
   id: string;
   name: string | null;
   role: UserRole | null;
+  isFoster: boolean;
 }>;
+
+export type MemberDetails = Readonly<{ name: string; isFoster: boolean }>;
 
 export interface UserRepository {
   /** Finds a user by id; null when none exists. */
   findById(id: string): Promise<UserRecord | null>;
   /**
-   * Sets role and name only while the role is still unset.
+   * Makes a user a member with these details, only while they have no role.
    * @returns false when the role had already been set
    */
-  assignRoleOnce(id: string, role: UserRole, name: string): Promise<boolean>;
+  joinOnce(id: string, details: MemberDetails): Promise<boolean>;
 }

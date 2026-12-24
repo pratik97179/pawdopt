@@ -15,7 +15,6 @@ const candidate = (
     species: "dog",
     breed: "Beagle",
     ageMonths: 26,
-    shelterName: "Riverside",
     maxAloneHours: 6,
     photo: null,
     ...over,

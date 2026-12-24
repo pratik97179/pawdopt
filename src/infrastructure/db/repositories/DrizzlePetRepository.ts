@@ -12,16 +12,16 @@ import {
   ALONE_HOURS_MOST_OF_DAY,
 } from "@/domain/matching/specifications";
 import type { Database } from "../connection";
-import { petPhotos, pets, shelters } from "../schema";
+import { localities, petPhotos, pets, users } from "../schema";
 import { ageInMonths, waitingDaysSql } from "./petColumns";
 import { findPetProfile } from "./petProfileQuery";
 
-/** Great-circle distance in km between the shelter and a point, as SQL. */
+/** Great-circle distance in km between the owner's neighbourhood and a point, as SQL. */
 function distanceKmSql(lat: number, lng: number): SQL<number> {
   return sql<number>`(2 * 6371 * asin(least(1, sqrt(
-    power(sin(radians(${shelters.lat} - ${lat}::float8) / 2), 2) +
-    cos(radians(${lat}::float8)) * cos(radians(${shelters.lat})) *
-    power(sin(radians(${shelters.lng} - ${lng}::float8) / 2), 2)
+    power(sin(radians(${localities.lat} - ${lat}::float8) / 2), 2) +
+    cos(radians(${lat}::float8)) * cos(radians(${localities.lat})) *
+    power(sin(radians(${localities.lng} - ${lng}::float8) / 2), 2)
   ))))::float8`;
 }
 
@@ -48,7 +48,8 @@ function browseConstraints(filters: BrowseFilters): SQL[] {
   ];
   if (filters.species) list.push(eq(pets.species, filters.species));
   if (filters.size) list.push(eq(pets.size, filters.size));
-  if (filters.sex) list.push(eq(pets.sex, filters.sex));
+  // A mixed litter has both sexes, so it answers either choice.
+  if (filters.sex) list.push(inArray(pets.sex, [filters.sex, "mixed"]));
   if (filters.goodWithKids) list.push(eq(pets.goodWithKids, "yes"));
   if (filters.goodWithCats) list.push(eq(pets.goodWithCats, "yes"));
   if (filters.goodWithDogs) list.push(eq(pets.goodWithDogs, "yes"));
@@ -75,7 +76,6 @@ export class DrizzlePetRepository implements PetRepository {
         breed: pets.breed,
         ageEstimateMonths: pets.ageEstimateMonths,
         birthDate: pets.birthDate,
-        shelterName: shelters.name,
         flatFriendly: pets.flatFriendly,
         goodWithKids: pets.goodWithKids,
         goodWithCats: pets.goodWithCats,
@@ -88,7 +88,8 @@ export class DrizzlePetRepository implements PetRepository {
         photoAlt: petPhotos.alt,
       })
       .from(pets)
-      .innerJoin(shelters, eq(shelters.id, pets.shelterId))
+      .innerJoin(users, eq(users.id, pets.ownerId))
+      .innerJoin(localities, eq(localities.id, users.localityId))
       .leftJoin(
         petPhotos,
         and(eq(petPhotos.petId, pets.id), eq(petPhotos.position, 0)),
@@ -96,7 +97,6 @@ export class DrizzlePetRepository implements PetRepository {
       .where(
         and(
           ...constraints(criteria),
-          eq(shelters.status, "verified"),
           sql`${distance} <= ${criteria.radiusKm}`,
         ),
       )
@@ -109,7 +109,6 @@ export class DrizzlePetRepository implements PetRepository {
         species: row.species,
         breed: row.breed,
         ageMonths: ageInMonths(row.ageEstimateMonths, row.birthDate),
-        shelterName: row.shelterName,
         maxAloneHours: row.maxAloneHours,
         photo: row.photoBase
           ? { pathBase: row.photoBase, alt: row.photoAlt ?? row.name }
@@ -142,7 +141,6 @@ export class DrizzlePetRepository implements PetRepository {
         ageEstimateMonths: pets.ageEstimateMonths,
         birthDate: pets.birthDate,
         status: pets.status,
-        shelterName: shelters.name,
         flatFriendly: pets.flatFriendly,
         goodWithKids: pets.goodWithKids,
         goodWithCats: pets.goodWithCats,
@@ -157,7 +155,8 @@ export class DrizzlePetRepository implements PetRepository {
         photoAlt: petPhotos.alt,
       })
       .from(pets)
-      .innerJoin(shelters, eq(shelters.id, pets.shelterId))
+      .innerJoin(users, eq(users.id, pets.ownerId))
+      .innerJoin(localities, eq(localities.id, users.localityId))
       .leftJoin(
         petPhotos,
         and(eq(petPhotos.petId, pets.id), eq(petPhotos.position, 0)),
@@ -165,7 +164,6 @@ export class DrizzlePetRepository implements PetRepository {
       .where(
         and(
           ...browseConstraints(filters),
-          eq(shelters.status, "verified"),
           filters.radiusKm === undefined
             ? undefined
             : sql`${distance} <= ${filters.radiusKm}`,
@@ -180,7 +178,6 @@ export class DrizzlePetRepository implements PetRepository {
         species: row.species,
         breed: row.breed,
         ageMonths: ageInMonths(row.ageEstimateMonths, row.birthDate),
-        shelterName: row.shelterName,
         maxAloneHours: row.maxAloneHours,
         photo: row.photoBase
           ? { pathBase: row.photoBase, alt: row.photoAlt ?? row.name }

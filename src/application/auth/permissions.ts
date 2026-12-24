@@ -2,69 +2,41 @@ import type { UserRole } from "@/domain/user/Role";
 
 export const PERMISSIONS = [
   "pet.read",
-  "shelter.read",
   "shortlist.manage",
   "adopterProfile.manage",
   "application.create",
   "application.readOwn",
   "application.withdrawOwn",
   "visit.bookOwn",
+  "pet.manageOwn",
+  "application.readOwnPet",
+  "application.decideOwnPet",
+  "visitSlot.manageOwn",
   "thread.participate",
   "notification.readOwn",
   "account.manage",
-  "shelter.manageOwn",
-  "pet.manageOwnShelter",
-  "application.readOwnShelter",
-  "application.decideOwnShelter",
-  "visitSlot.manageOwnShelter",
-  "shelter.verify",
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];
 
-const GUEST: readonly Permission[] = ["pet.read", "shelter.read"];
+const GUEST: readonly Permission[] = ["pet.read"];
 
-const ADOPTER: readonly Permission[] = [
-  ...GUEST,
-  "shortlist.manage",
-  "adopterProfile.manage",
-  "application.create",
-  "application.readOwn",
-  "application.withdrawOwn",
-  "visit.bookOwn",
-  "thread.participate",
-  "notification.readOwn",
-  "account.manage",
-];
-
-const SHELTER_STAFF: readonly Permission[] = [
-  ...GUEST,
-  "shelter.manageOwn",
-  "pet.manageOwnShelter",
-  "application.readOwnShelter",
-  "application.decideOwnShelter",
-  "visitSlot.manageOwnShelter",
-  "thread.participate",
-  "notification.readOwn",
-  "account.manage",
-];
-
-const ADMIN: readonly Permission[] = [...GUEST, "shelter.verify"];
+/** Every member can both adopt pets and list their own. */
+const MEMBER: readonly Permission[] = PERMISSIONS;
 
 export const ROLE_PERMISSIONS: Readonly<
   Record<UserRole | "guest", readonly Permission[]>
 > = {
   guest: GUEST,
-  adopter: ADOPTER,
-  shelter_staff: SHELTER_STAFF,
-  admin: ADMIN,
+  member: MEMBER,
+  admin: GUEST,
 };
 
 /**
  * Whether a permission is limited to resources the actor owns.
  * @param permission the permission to test
- * @returns true for the "Own" and "OwnShelter" permissions
+ * @returns true for the "Own" and "OwnPet" permissions
  */
 export function isOwnedPermission(permission: Permission): boolean {
-  return permission.endsWith("Own") || permission.endsWith("OwnShelter");
+  return permission.endsWith("Own") || permission.endsWith("OwnPet");
 }

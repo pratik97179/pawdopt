@@ -9,8 +9,6 @@ import type { Database } from "../connection";
 import {
   adopterProfiles,
   applications,
-  shelterMembers,
-  shelters,
   users,
   visitSlots,
 } from "../schema";
@@ -32,13 +30,11 @@ const EXPECTED_COUNTS = {
   pets: 24,
   rate_limits: 0,
   sessions: 0,
-  shelter_members: 2,
-  shelters: 4,
   shortlist_items: 0,
   test_mail: 0,
   thread_reads: 0,
   threads: 2,
-  users: 4,
+  users: 5,
   verification_tokens: 0,
   visit_slots: 84,
   visits: 0,
@@ -87,48 +83,25 @@ describe("seeded test database", () => {
     expect(rows[0].high).toBeLessThanOrEqual(4);
   });
 
-  it("creates the four test users in their roles", async () => {
+  it("creates the test members with their foster tags", async () => {
     const rows = await db
       .select({
         email: users.email,
         role: users.role,
+        isFoster: users.isFoster,
         completedAt: adopterProfiles.completedAt,
-        shelterStatus: shelters.status,
-        memberRole: shelterMembers.memberRole,
       })
       .from(users)
       .leftJoin(adopterProfiles, eq(adopterProfiles.userId, users.id))
-      .leftJoin(shelterMembers, eq(shelterMembers.userId, users.id))
-      .leftJoin(shelters, eq(shelters.id, shelterMembers.shelterId))
       .orderBy(users.email);
 
-    const none = { shelterStatus: null, memberRole: null };
-    const owner = { completedAt: null, memberRole: "owner" };
+    const member = { role: "member", isFoster: false, completedAt: null };
     expect(rows).toEqual([
-      {
-        ...none,
-        email: "adopter@test.pawdopt.dev",
-        role: "adopter",
-        completedAt: NOW,
-      },
-      {
-        ...none,
-        email: "new-adopter@test.pawdopt.dev",
-        role: "adopter",
-        completedAt: null,
-      },
-      {
-        ...owner,
-        email: "pending@test.pawdopt.dev",
-        role: "shelter_staff",
-        shelterStatus: "pending",
-      },
-      {
-        ...owner,
-        email: "staff@test.pawdopt.dev",
-        role: "shelter_staff",
-        shelterStatus: "verified",
-      },
+      { ...member, email: "adopter@test.pawdopt.dev", completedAt: NOW },
+      { ...member, email: "foster@test.pawdopt.dev", isFoster: true },
+      { ...member, email: "new-adopter@test.pawdopt.dev" },
+      { ...member, email: "owner@test.pawdopt.dev" },
+      { ...member, email: "second-foster@test.pawdopt.dev", isFoster: true },
     ]);
   });
 

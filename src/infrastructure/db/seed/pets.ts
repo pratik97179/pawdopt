@@ -2,36 +2,36 @@ import type { Transaction } from "../connection";
 import { petPhotos, pets } from "../schema";
 import { seedId } from "./ids";
 import type { PhotoKey, SeedPhoto } from "./photos";
-import { RIVERSIDE_PETS } from "./petsRiverside";
-import { SECOND_SPRING_PETS } from "./petsSecondSpring";
-import { WHISKER_HOUSE_PETS } from "./petsWhiskerHouse";
+import { INDIRANAGAR_PETS } from "./petsIndiranagar";
+import { JAYANAGAR_PETS } from "./petsJayanagar";
+import { KORAMANGALA_PETS } from "./petsKoramangala";
 import type { PetSeed } from "./petTypes";
-import type { ShelterSlug } from "./shelters";
+import type { TestUserKey } from "./users";
 
 export const PETS: readonly PetSeed[] = [
-  ...RIVERSIDE_PETS,
-  ...WHISKER_HOUSE_PETS,
-  ...SECOND_SPRING_PETS,
+  ...INDIRANAGAR_PETS,
+  ...KORAMANGALA_PETS,
+  ...JAYANAGAR_PETS,
 ];
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-export const petId = (shelter: ShelterSlug, name: string) =>
-  seedId("pet", shelter, name);
+export const petId = (owner: TestUserKey, name: string) =>
+  seedId("pet", owner, name);
 
 /**
  * Turns the compact seed record into a full available listing.
  * @param pet seed record
- * @param shelterId owning shelter
+ * @param ownerId the user listing it
  * @param now seeding time, from which the waiting days are counted back
  * @returns the pets row
  */
-function toRow(pet: PetSeed, shelterId: string, now: Date) {
-  const { shelter, ageMonths, kids, cats, dogs, waitingDays, ...rest } = pet;
+function toRow(pet: PetSeed, ownerId: string, now: Date) {
+  const { owner, ageMonths, kids, cats, dogs, waitingDays, ...rest } = pet;
   const isDog = pet.species === "dog";
   return {
-    id: petId(shelter, pet.name),
-    shelterId,
+    id: petId(owner, pet.name),
+    ownerId,
     name: rest.name,
     species: rest.species,
     breed: rest.breed,
@@ -62,27 +62,27 @@ function toRow(pet: PetSeed, shelterId: string, now: Date) {
 /**
  * Inserts the pets and their photos.
  * @param tx seed transaction
- * @param shelterIds shelter id by slug
+ * @param userIds user id by test account
  * @param photos stored photo by key
  * @param now seeding time
  * @returns when both tables are filled
  */
 export async function seedPets(
   tx: Transaction,
-  shelterIds: Map<ShelterSlug, string>,
+  userIds: Record<TestUserKey, string>,
   photos: Map<PhotoKey, SeedPhoto>,
   now: Date,
 ): Promise<void> {
   await tx
     .insert(pets)
-    .values(PETS.map((p) => toRow(p, shelterIds.get(p.shelter)!, now)))
+    .values(PETS.map((p) => toRow(p, userIds[p.owner], now)))
     .onConflictDoNothing();
 
   const photoRows = PETS.flatMap((pet) =>
     pet.photos.map((key, position) => ({
       ...photos.get(key)!,
-      id: seedId("photo", pet.shelter, pet.name, position),
-      petId: petId(pet.shelter, pet.name),
+      id: seedId("photo", pet.owner, pet.name, position),
+      petId: petId(pet.owner, pet.name),
       position,
       alt: `${pet.name}, ${pet.breed.toLowerCase()}, photo ${position + 1}`,
     })),

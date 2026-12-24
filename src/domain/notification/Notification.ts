@@ -6,5 +6,4 @@ export const NOTIFICATION_TYPES = [
   "message_sent",
   "shortlisted_pet_unavailable",
   "slots_published",
-  "shelter_verified",
 ] as const;

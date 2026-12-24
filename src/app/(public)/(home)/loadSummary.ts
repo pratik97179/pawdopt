@@ -21,7 +21,7 @@ export async function loadSummary(
   selection: MatchSelection,
 ): Promise<CriteriaResult> {
   const viewer = {
-    userId: actor?.role === "adopter" ? actor.userId : undefined,
+    userId: actor?.role === "member" ? actor.userId : undefined,
     dismissedPetIds: decodeDismissed(
       (await cookies()).get(DISMISSED_COOKIE)?.value,
     ),

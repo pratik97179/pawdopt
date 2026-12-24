@@ -82,16 +82,6 @@ export function AccountMenu({ account }: Readonly<{ account: NavAccount }>) {
           onKeyDown={onMenuKeyDown}
         >
           <p className={styles.name}>{account.name}</p>
-          {account.role === "shelter_staff" && (
-            <Link
-              role="menuitem"
-              href="/shelter"
-              className={styles.item}
-              onClick={() => setOpen(false)}
-            >
-              Shelter dashboard
-            </Link>
-          )}
           <Link
             role="menuitem"
             href="/settings"

@@ -4,7 +4,6 @@ import {
   feeLabel,
   headerPills,
   needs,
-  replyLabel,
   traits,
 } from "./profileCopy";
 
@@ -37,9 +36,7 @@ describe("profile copy", () => {
     expect(levels.every((level) => level >= 1 && level <= 5)).toBe(true);
   });
 
-  it("formats fees and reply times", () => {
+  it("formats fees", () => {
     expect(feeLabel(125000)).toBe("₹1,25,000");
-    expect(replyLabel(48)).toBe("2 days");
-    expect(replyLabel(5)).toBe("5 hours");
   });
 });

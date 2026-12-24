@@ -4,7 +4,7 @@ import { dismissPet } from "./DismissPet";
 
 const PET = "7b6f2a52-1c1a-4f5e-9d4e-0a6f3a1b2c01";
 const now = new Date("2026-12-09T00:00:00Z");
-const adopter = { userId: "user-1", role: "adopter" as const };
+const adopter = { userId: "user-1", role: "member" as const };
 
 describe("dismissPet", () => {
   it("stores a 30 day dismissal for an adopter", async () => {
@@ -39,7 +39,7 @@ describe("dismissPet", () => {
     const guest = await dismissPet({ dismissals }, null, { petId: PET }, now);
     const staff = await dismissPet(
       { dismissals },
-      { userId: "s", role: "shelter_staff" },
+      { userId: "s", role: "admin" },
       { petId: PET },
       now,
     );

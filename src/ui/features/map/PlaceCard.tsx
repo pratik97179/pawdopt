@@ -7,20 +7,9 @@ import { IconAction } from "@/ui/system/primitives/IconAction/IconAction";
 import { CATEGORIES, type MapPlace } from "./places";
 import styles from "./PetMap.module.css";
 
-/** The line under a place's name: why it is not listing pets, when it is not. */
-function note(place: MapPlace): string | null {
-  if (place.shelter && !place.shelter.verified) {
-    return "Not verified yet. Its pets will show once it is.";
-  }
-  if (!place.shelter && place.category === "shelters") {
-    return "Not on Pawdopt yet, so its pets aren’t listed here.";
-  }
-  return null;
-}
-
 /**
  * The card for a pin the viewer opened: what the place is, how far, and what
- * to do next — see a shelter's pets, get directions, or call.
+ * to do next: see a neighbourhood's pets, or get directions to a place or call it.
  * @param place the opened place
  * @param km its distance from the viewer's location
  * @param from the viewer's location name
@@ -37,13 +26,8 @@ export function PlaceCard({
   from: string;
   onClose: () => void;
 }>) {
-  const { shelter } = place;
-  const kind = shelter
-    ? "Shelter"
-    : place.category === "shelters"
-      ? "Animal shelter"
-      : CATEGORIES.find(({ id }) => id === place.category)!.kind;
-  const listing = shelter?.verified && shelter.petCount > 0;
+  const { pets } = place;
+  const { kind } = CATEGORIES.find(({ id }) => id === place.category)!;
   const directions = `https://www.google.com/maps/dir/?api=1&destination=${place.lat},${place.lng}`;
   const petsHref = `/pets?${new URLSearchParams({
     sort: "nearest",
@@ -51,7 +35,6 @@ export function PlaceCard({
     lat: String(place.lat),
     lng: String(place.lng),
   })}`;
-  const why = note(place);
 
   return (
     <article className={styles.card} aria-live="polite">
@@ -68,17 +51,16 @@ export function PlaceCard({
         <span>
           <b>{km.toFixed(1)} km</b> from {from}
         </span>
-        {listing ? (
+        {pets ? (
           <span>
-            <b>{shelter.petCount}</b> pets waiting
+            <b>{pets.petCount}</b> {pets.petCount === 1 ? "pet" : "pets"} waiting
           </span>
         ) : null}
         {place.phone ? <span>{place.phone}</span> : null}
       </p>
-      {why ? <p className={styles.note}>{why}</p> : null}
-      {shelter && shelter.photos.length > 0 ? (
+      {pets && pets.photos.length > 0 ? (
         <div className={styles.prints}>
-          {shelter.photos.map((photo) => (
+          {pets.photos.map((photo) => (
             <span key={photo.pathBase} className={styles.print}>
               <Photo
                 src={photoVariantPath(photo.pathBase, 320)}
@@ -91,29 +73,27 @@ export function PlaceCard({
           ))}
         </div>
       ) : null}
-      {shelter && !shelter.verified ? null : (
-        <div className={styles.actions}>
-          {listing ? (
-            <Action href={petsHref} fit="fill">
-              See their {shelter.petCount} pets
-            </Action>
-          ) : null}
+      <div className={styles.actions}>
+        {pets ? (
+          <Action href={petsHref} fit="fill">
+            See pets near {place.name}
+          </Action>
+        ) : (
           <Action
             href={directions}
             target="_blank"
             rel="noreferrer"
-            emphasis={listing ? "secondary" : "primary"}
             fit="fill"
           >
             Directions
           </Action>
-          {place.phone ? (
-            <Action href={`tel:${place.phone}`} emphasis="secondary" fit="fill">
-              Call
-            </Action>
-          ) : null}
-        </div>
-      )}
+        )}
+        {place.phone ? (
+          <Action href={`tel:${place.phone}`} emphasis="secondary" fit="fill">
+            Call
+          </Action>
+        ) : null}
+      </div>
     </article>
   );
 }

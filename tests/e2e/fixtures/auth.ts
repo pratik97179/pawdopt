@@ -5,8 +5,8 @@ import { latestMailLink } from "../../support/mail";
 export const TEST_EMAILS = {
   adopter: "adopter@test.pawdopt.dev",
   newAdopter: "new-adopter@test.pawdopt.dev",
-  staff: "staff@test.pawdopt.dev",
-  pending: "pending@test.pawdopt.dev",
+  foster: "foster@test.pawdopt.dev",
+  owner: "owner@test.pawdopt.dev",
 } as const;
 
 export type TestRole = keyof typeof TEST_EMAILS;

@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Welcome" };
 
 type SearchParams = Promise<{ next?: string }>;
 
-/** Onboarding page where a new user picks adopter or shelter and confirms their name. */
+/** Onboarding page where a new user confirms their name and whether they foster. */
 export default async function WelcomePage({
   searchParams,
 }: Readonly<{ searchParams: SearchParams }>) {

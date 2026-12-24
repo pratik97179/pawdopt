@@ -6,11 +6,11 @@ import type {
   Species,
 } from "../../../domain/pet/Pet";
 import type { PhotoKey } from "./photos";
-import type { ShelterSlug } from "./shelters";
+import type { TestUserKey } from "./users";
 
 export type PetSeed = {
   name: string;
-  shelter: ShelterSlug;
+  owner: TestUserKey;
   species: Species;
   breed: string;
   sex: PetSex;

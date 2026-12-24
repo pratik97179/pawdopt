@@ -1,11 +1,11 @@
 import { and, asc, count, eq } from "drizzle-orm";
 import type { PetProfile } from "@/application/ports/PetRepository";
 import type { Database } from "../connection";
-import { localities, petPhotos, pets, shelters } from "../schema";
+import { localities, petPhotos, pets, users } from "../schema";
 import { ageInMonths, waitingDaysSql } from "./petColumns";
 
 /**
- * Reads one pet with its shelter, its photos in order and the shelter's adoption count.
+ * Reads one pet with its owner, its photos in order and how many pets the owner has rehomed.
  * @param db database handle
  * @param id the pet id
  * @returns the profile, or null when no pet has the id
@@ -18,12 +18,17 @@ export async function findPetProfile(
     .select({
       pet: pets,
       waitingDays: waitingDaysSql,
-      shelter: shelters,
-      locality: localities.name,
+      owner: { id: users.id, name: users.name, isFoster: users.isFoster },
+      area: {
+        name: localities.name,
+        city: localities.city,
+        lat: localities.lat,
+        lng: localities.lng,
+      },
     })
     .from(pets)
-    .innerJoin(shelters, eq(shelters.id, pets.shelterId))
-    .innerJoin(localities, eq(localities.id, shelters.localityId))
+    .innerJoin(users, eq(users.id, pets.ownerId))
+    .innerJoin(localities, eq(localities.id, users.localityId))
     .where(eq(pets.id, id));
   if (!row) return null;
 
@@ -41,12 +46,10 @@ export async function findPetProfile(
     db
       .select({ total: count() })
       .from(pets)
-      .where(
-        and(eq(pets.shelterId, row.shelter.id), eq(pets.status, "adopted")),
-      ),
+      .where(and(eq(pets.ownerId, row.owner.id), eq(pets.status, "adopted"))),
   ]);
 
-  const { pet, shelter } = row;
+  const { pet, owner, area } = row;
   return {
     id: pet.id,
     name: pet.name,
@@ -73,16 +76,11 @@ export async function findPetProfile(
     feeInr: pet.feeInr,
     feeIncludes: pet.feeIncludes,
     photos,
-    shelter: {
-      slug: shelter.slug,
-      name: shelter.name,
-      locality: row.locality,
-      lat: shelter.lat,
-      lng: shelter.lng,
-      verified: shelter.status === "verified",
-      logoPath: shelter.logoPath,
-      typicalReplyHours: shelter.typicalReplyHours,
-      adoptions: adopted.total,
+    area,
+    owner: {
+      name: owner.name ?? "A Pawdopt member",
+      isFoster: owner.isFoster,
+      rehomed: adopted.total,
     },
   };
 }

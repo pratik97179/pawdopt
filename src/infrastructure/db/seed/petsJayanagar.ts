@@ -1,9 +1,9 @@
 import type { PetSeed } from "./petTypes";
 
-export const SECOND_SPRING_PETS: readonly PetSeed[] = [
+export const JAYANAGAR_PETS: readonly PetSeed[] = [
   {
     name: "Coco",
-    shelter: "second-spring",
+    owner: "secondFoster",
     species: "dog",
     breed: "Labrador mix",
     sex: "female",
@@ -23,7 +23,7 @@ export const SECOND_SPRING_PETS: readonly PetSeed[] = [
   },
   {
     name: "Sheru",
-    shelter: "second-spring",
+    owner: "secondFoster",
     species: "dog",
     breed: "Australian shepherd mix",
     sex: "male",
@@ -43,7 +43,7 @@ export const SECOND_SPRING_PETS: readonly PetSeed[] = [
   },
   {
     name: "Laddoo",
-    shelter: "second-spring",
+    owner: "secondFoster",
     species: "dog",
     breed: "Indie",
     sex: "male",
@@ -63,7 +63,7 @@ export const SECOND_SPRING_PETS: readonly PetSeed[] = [
   },
   {
     name: "Nimki",
-    shelter: "second-spring",
+    owner: "secondFoster",
     species: "dog",
     breed: "Spaniel mix",
     sex: "female",
@@ -83,7 +83,7 @@ export const SECOND_SPRING_PETS: readonly PetSeed[] = [
   },
   {
     name: "Raja",
-    shelter: "second-spring",
+    owner: "secondFoster",
     species: "dog",
     breed: "Corgi mix",
     sex: "male",
@@ -103,7 +103,7 @@ export const SECOND_SPRING_PETS: readonly PetSeed[] = [
   },
   {
     name: "Oreo",
-    shelter: "second-spring",
+    owner: "secondFoster",
     species: "cat",
     breed: "Domestic shorthair",
     sex: "male",
@@ -123,7 +123,7 @@ export const SECOND_SPRING_PETS: readonly PetSeed[] = [
   },
   {
     name: "Mishti",
-    shelter: "second-spring",
+    owner: "secondFoster",
     species: "cat",
     breed: "Ginger shorthair",
     sex: "female",
@@ -143,7 +143,7 @@ export const SECOND_SPRING_PETS: readonly PetSeed[] = [
   },
   {
     name: "Kaapi",
-    shelter: "second-spring",
+    owner: "secondFoster",
     species: "cat",
     breed: "Longhair mix",
     sex: "male",

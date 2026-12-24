@@ -34,7 +34,7 @@
   left: var(--space-5);
 }
 
-.page [data-category="shelters"] {
+.page [data-category="pets"] {
   --c: var(--color-accent);
   --t: var(--color-ink-inverse);
 }
@@ -106,7 +106,7 @@
   color: var(--t);
 }
 
-.page [data-category="shelters"] .dot {
+.page [data-category="pets"] .dot {
   background: var(--color-card);
   color: var(--color-accent);
 }
@@ -153,14 +153,6 @@
   box-shadow: 0 0 0 2px var(--color-card);
   color: var(--color-ink-inverse);
   font: 600 0.75rem/1.375rem var(--face-play);
-}
-
-.photoPin[data-pending] .print {
-  filter: grayscale(1) opacity(0.75);
-}
-
-.photoPin[data-pending] .count {
-  background: var(--color-ink-faint);
 }
 
 .you {
@@ -242,12 +234,6 @@
 .meta b {
   color: var(--color-ink);
   font-weight: 600;
-}
-
-.note {
-  margin: var(--space-3) 0 0;
-  color: var(--color-ink-soft);
-  font-size: var(--type-footnote-size);
 }
 
 .prints {

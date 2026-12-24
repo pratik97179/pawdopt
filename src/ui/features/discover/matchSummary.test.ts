@@ -16,7 +16,6 @@ const page: MatchPage = {
         species: "dog",
         breed: "Beagle",
         ageMonths: 24,
-        shelterName: "Paws",
         maxAloneHours: 4,
         photo: { pathBase: "/seed/biscuit", alt: "Biscuit the beagle" },
       },

@@ -4,9 +4,9 @@ import type { Actor } from "../Actor";
 export type RouteDecision =
   { kind: "allow" } | { kind: "redirect"; to: string };
 
-type RouteArea = "public" | "welcome" | "account" | "adopter" | "shelter";
+type RouteArea = "public" | "welcome" | "account" | "member";
 
-const ADOPTER_ROUTES = [
+const MEMBER_ROUTES = [
   /^\/shortlist(\/|$)/,
   /^\/profile\/adopter(\/|$)/,
   /^\/pets\/[^/]+\/apply(\/|$)/,
@@ -27,21 +27,9 @@ function areaOf(pathname: string): RouteArea {
   if (pathname === "/settings" || pathname.startsWith("/settings/")) {
     return "account";
   }
-  if (pathname === "/shelter" || pathname.startsWith("/shelter/")) {
-    return "shelter";
-  }
-  return ADOPTER_ROUTES.some((route) => route.test(pathname))
-    ? "adopter"
+  return MEMBER_ROUTES.some((route) => route.test(pathname))
+    ? "member"
     : "public";
-}
-
-/**
- * Where a signed-in user with a role starts.
- * @param actor the signed-in user
- * @returns the landing path
- */
-function homeFor(actor: Actor): string {
-  return actor.role === "shelter_staff" ? "/shelter" : "/";
 }
 
 /**
@@ -70,12 +58,7 @@ export function decideRoute(actor: Actor | null, path: string): RouteDecision {
       ? ALLOW
       : redirectWithNext("/welcome", safeNextPath(path));
   }
-  if (area === "welcome") return { kind: "redirect", to: homeFor(actor) };
-  if (area === "shelter" && actor.role !== "shelter_staff") {
-    return { kind: "redirect", to: "/" };
-  }
-  if (area === "adopter" && actor.role !== "adopter") {
-    return { kind: "redirect", to: homeFor(actor) };
-  }
-  return ALLOW;
+  const allowed =
+    area === "account" || (area === "member" && actor.role === "member");
+  return allowed ? ALLOW : { kind: "redirect", to: "/" };
 }

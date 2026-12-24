@@ -49,7 +49,6 @@ describe("TopNav", () => {
       <TopNav
         account={{
           name: "Asha Rao",
-          role: "adopter",
           signOutAction: async () => {},
         }}
       />,

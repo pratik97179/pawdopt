@@ -11,7 +11,6 @@ const candidate = (id: string, ageMonths: number, photo: string | null): MatchCa
     species: "dog",
     breed: "Indie",
     ageMonths,
-    shelterName: "Riverside",
     maxAloneHours: 8,
     photo: photo ? { pathBase: photo, alt: id } : null,
   },

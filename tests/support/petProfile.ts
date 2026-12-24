@@ -28,17 +28,8 @@ export function petProfile(overrides: Partial<PetProfile> = {}): PetProfile {
     feeInr: 3500,
     feeIncludes: "Vaccinations, microchip and spay.",
     photos: [],
-    shelter: {
-      slug: "riverside-paws",
-      name: "Riverside Paws Rescue",
-      locality: "Indiranagar",
-      lat: 12.97,
-      lng: 77.64,
-      verified: true,
-      logoPath: null,
-      typicalReplyHours: 48,
-      adoptions: 312,
-    },
+    area: { name: "Indiranagar", lat: 12.97, lng: 77.64 },
+    owner: { name: "Sameer Khan", isFoster: true, rehomed: 3 },
     ...overrides,
   };
 }

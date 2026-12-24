@@ -15,6 +15,20 @@
       "when": 1796795970842,
       "tag": "0001_lean_pestilence",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798130265833,
+      "tag": "0002_individual_owners",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798131184471,
+      "tag": "0003_mixed_sex",
+      "breakpoints": true
     }
   ]
 }

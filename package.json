@@ -15,8 +15,7 @@
     "tokens": "node scripts/build-tokens.mjs",
     "db:generate": "drizzle-kit generate && drizzle-kit generate --config drizzle.test.config.ts",
     "db:migrate": "tsx --env-file=.env.local scripts/db-migrate.ts",
-    "db:seed": "tsx --env-file=.env.local src/infrastructure/db/seed/index.ts",
-    "shelter:verify": "tsx --env-file=.env.local scripts/shelter-verify.ts"
+    "db:seed": "tsx --env-file=.env.local src/infrastructure/db/seed/index.ts"
   },
   "dependencies": {
     "@auth/drizzle-adapter": "^1.11.3",

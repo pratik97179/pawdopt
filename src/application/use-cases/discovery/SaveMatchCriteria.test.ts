@@ -5,7 +5,7 @@ import { saveMatchCriteria } from "./SaveMatchCriteria";
 
 const answers = { home: "house", household: "kids", away: "most_of_day" };
 const place = { name: "Indiranagar", lat: 12.97, lng: 77.64 };
-const adopter = { userId: "u1", role: "adopter" } as const;
+const adopter = { userId: "u1", role: "member" } as const;
 
 describe("saveMatchCriteria", () => {
   it("stores an adopter's answers and loads them back", async () => {
@@ -42,7 +42,7 @@ describe("saveMatchCriteria", () => {
     const profiles = new InMemoryAdopterProfiles();
     for (const actor of [
       null,
-      { userId: "s1", role: "shelter_staff" } as const,
+      { userId: "s1", role: "admin" } as const,
     ]) {
       const result = await saveMatchCriteria(
         { profiles },
