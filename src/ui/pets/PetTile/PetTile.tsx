@@ -1,6 +1,10 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import { photoVariantPath } from "@/domain/pet/PhotoVariants";
+import { LeadPhoto } from "@/ui/pets/LeadPhoto/LeadPhoto";
+import { setLead, type LeadSpot } from "@/ui/pets/LeadPhoto/lead";
 import { Icon } from "@/ui/system/primitives/Icon/Icon";
 import type { IconName } from "@/ui/system/primitives/Icon/names";
 import styles from "./PetTile.module.css";
@@ -34,30 +38,43 @@ const TRAIT: Record<TileTrait, Readonly<{ icon: IconName; label: string }>> = {
  * slides up a glass tray: name, breed and age, then good-with icons, distance and days
  * waiting, one line each. Reserved pets, and pets waiting 100+ days, get a glass chip.
  * @param pet tile content
+ * @param spot which part of the page the tile is in, so its photo can lead into the pet's page
  * @param priority load the photo eagerly for tiles above the fold
  * @param sizes the photo's rendered width hint for responsive images
  */
 export function PetTile({
   pet,
+  spot,
   priority = false,
   sizes = "(min-width: 64rem) 22vw, (min-width: 48rem) 30vw, 46vw",
-}: Readonly<{ pet: PetTileData; priority?: boolean; sizes?: string }>) {
+}: Readonly<{
+  pet: PetTileData;
+  spot: LeadSpot;
+  priority?: boolean;
+  sizes?: string;
+}>) {
   const flag = pet.reserved
     ? "Reserved"
     : pet.waitingDays >= LONG_WAIT_DAYS
       ? `${pet.waitingDays} days waiting`
       : null;
   return (
-    <Link href={`/pets/${pet.id}`} className={styles.tile}>
+    <Link
+      href={`/pets/${pet.id}`}
+      className={styles.tile}
+      onClick={({ currentTarget }) => setLead(pet.id, spot, currentTarget)}
+    >
       {pet.photo && (
-        <Image
-          src={photoVariantPath(pet.photo.pathBase, 800)}
-          alt={pet.photo.alt}
-          fill
-          sizes={sizes}
-          priority={priority}
-          className={styles.img}
-        />
+        <LeadPhoto petId={pet.id} spot={spot}>
+          <Image
+            src={photoVariantPath(pet.photo.pathBase, 800)}
+            alt={pet.photo.alt}
+            fill
+            sizes={sizes}
+            priority={priority}
+            className={styles.img}
+          />
+        </LeadPhoto>
       )}
       {flag && (
         <span className={styles.flag} data-reserved={pet.reserved || undefined}>

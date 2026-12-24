@@ -2,7 +2,7 @@
   .reveal {
     animation: fade-in linear both;
     animation-timeline: view();
-    animation-range: entry 0% cover 25%;
+    animation-range: entry 0% entry 60%;
   }
 
   @media (prefers-reduced-motion: no-preference) {

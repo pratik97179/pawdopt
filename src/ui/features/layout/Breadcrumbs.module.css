@@ -19,6 +19,7 @@
 
 .crumbs a {
   text-decoration: none;
+  transition: color var(--motion-fast) var(--ease-out);
 }
 
 .crumbs [aria-current="page"] {

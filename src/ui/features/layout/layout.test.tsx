@@ -4,7 +4,8 @@ import { Breadcrumbs } from "./Breadcrumbs";
 import { AppShell } from "./AppShell";
 import { MobileActionBar } from "./MobileActionBar";
 import { PageGrid } from "./PageGrid";
-import { StatusPage } from "./StatusPage";
+import { StatusPage } from "@/ui/features/status/StatusPage";
+import { Action } from "@/ui/system/primitives/Action/Action";
 import { StickyPanel } from "./StickyPanel";
 import { TabBar } from "./TabBar";
 import { TopNav } from "./TopNav";
@@ -30,14 +31,14 @@ describe("isActivePath", () => {
 });
 
 describe("TopNav", () => {
-  it("lists Discover, Pets and Shelters and a Sign in button", () => {
+  it("lists Discover, Pets and Map and a Sign in button", () => {
     render(<TopNav />);
     const main = screen.getByRole("navigation", { name: "Main" });
     expect(
       within(main)
         .getAllByRole("link")
         .map((l) => l.textContent),
-    ).toEqual(["Discover", "Pets", "Shelters"]);
+    ).toEqual(["Discover", "Pets", "Map"]);
     expect(screen.getByRole("link", { name: "Sign in" })).toHaveAttribute(
       "href",
       "/sign-in",
@@ -144,7 +145,9 @@ describe("panels", () => {
 describe("StatusPage", () => {
   it("shows one sentence, one photo and one action", () => {
     render(
-      <StatusPage message="Gone." action={{ label: "Home", href: "/" }} />,
+      <StatusPage message="Gone.">
+        <Action href="/">Home</Action>
+      </StatusPage>,
     );
     expect(screen.getByText("Gone.")).toBeVisible();
     expect(screen.getAllByRole("img")).toHaveLength(1);

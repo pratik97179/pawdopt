@@ -9,3 +9,33 @@
   line-height: var(--text-note-line);
   font-weight: 600;
 }
+
+/* A rejected value shakes its control once and the reason slides out from under it. */
+.field [aria-invalid="true"] {
+  animation: shake var(--motion-duration-overlay) linear;
+}
+
+.field > p {
+  transition:
+    translate var(--motion-spring-snappy-duration) var(--motion-spring-snappy),
+    opacity var(--motion-duration-settle) linear;
+}
+
+@starting-style {
+  .field > p {
+    opacity: 0;
+    translate: 0 calc(-1 * var(--motion-distance-shift));
+  }
+}
+
+@keyframes shake {
+  20%,
+  60% {
+    transform: translateX(calc(-1 * var(--motion-distance-nudge)));
+  }
+
+  40%,
+  80% {
+    transform: translateX(var(--motion-distance-nudge));
+  }
+}

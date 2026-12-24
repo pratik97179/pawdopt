@@ -10,6 +10,11 @@
   background: var(--color-bg-subtle);
   color: var(--color-text-primary);
   text-decoration: none;
+  transition: scale var(--motion-spring-snappy-duration) var(--motion-spring-snappy);
+}
+
+.tile:active {
+  scale: var(--motion-scale-settle);
 }
 
 .img {
@@ -214,6 +219,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .tile,
   .img,
   .base,
   .more {

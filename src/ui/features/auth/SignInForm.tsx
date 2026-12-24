@@ -6,12 +6,14 @@ import { GoogleMark } from "@/ui/system/primitives/Icon/GoogleMark";
 import { Action } from "@/ui/system/primitives/Action/Action";
 import { Field } from "@/ui/system/compositions/Field/Field";
 import { TextInput } from "@/ui/system/primitives/TextInput/TextInput";
+import { Stagger } from "@/ui/system/foundations/motion/Stagger";
 import { toast } from "@/ui/system/compositions/Toaster/toast";
 import styles from "./SignInForm.module.css";
 import { INITIAL_SIGN_IN_STATE, type SignInState } from "./signInState";
 
 export const SEND_FAILED_COPY =
   "We couldn't send the link. Try again in a minute.";
+const GOOGLE_FAILED_COPY = "We couldn't reach Google. Try again.";
 
 type Props = Readonly<{
   next: string;
@@ -31,26 +33,48 @@ export function SignInForm({ next, linkExpired, action }: Props) {
     INITIAL_SIGN_IN_STATE,
   );
   const [dismissed, setDismissed] = useState(false);
+  const [leaving, setLeaving] = useState(false);
 
   useEffect(() => {
     if (state.status === "failed") toast(SEND_FAILED_COPY);
     if (state.status === "limited") toast(state.message);
   }, [state]);
 
+  useEffect(() => {
+    const reset = (event: PageTransitionEvent) => {
+      if (event.persisted) setLeaving(false);
+    };
+    window.addEventListener("pageshow", reset);
+    return () => window.removeEventListener("pageshow", reset);
+  }, []);
+
+  /** Stays busy until the browser leaves for Google, or says it could not. */
+  async function leaveForGoogle() {
+    setLeaving(true);
+    try {
+      await signIn("google", { redirectTo: next });
+    } catch {
+      setLeaving(false);
+      toast(GOOGLE_FAILED_COPY);
+    }
+  }
+
   if (state.status === "sent" && !dismissed) {
     return (
-      <section className={styles.card} aria-labelledby="inbox-title">
-        <h1 id="inbox-title" className="type-title-1">
-          Check your inbox
-        </h1>
-        <p className={styles.lead}>
-          We sent a sign-in link to <strong>{state.email}</strong>. It works for
-          24 hours.
-        </p>
-        <Action emphasis="quiet" onClick={() => setDismissed(true)}>
-          Use a different email
-        </Action>
-      </section>
+      <Stagger key="sent" step="loose">
+        <section className={styles.card} aria-labelledby="inbox-title">
+          <h1 id="inbox-title" className="type-title-1">
+            Check your inbox
+          </h1>
+          <p className={styles.lead}>
+            We sent a sign-in link to <strong>{state.email}</strong>. It works
+            for 24 hours.
+          </p>
+          <Action emphasis="quiet" onClick={() => setDismissed(true)}>
+            Use a different email
+          </Action>
+        </section>
+      </Stagger>
     );
   }
 
@@ -67,7 +91,8 @@ export function SignInForm({ next, linkExpired, action }: Props) {
       <Action
         size="large"
         fit="fill"
-        onClick={() => signIn("google", { redirectTo: next })}
+        pending={leaving}
+        onClick={leaveForGoogle}
       >
         <span className={styles.google}>
           <GoogleMark size={20} />

@@ -1,7 +1,15 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useMemo, useOptimistic, useTransition } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useMemo,
+  useOptimistic,
+  useTransition,
+  type ReactNode,
+} from "react";
 import {
   activeFilterCount,
   FILTER_KEYS,
@@ -18,7 +26,7 @@ export type FilterKey = (typeof FILTER_KEYS)[number];
  * @returns the parsed query, the active filter count, setters (one key or
  *   several at once) and a pending flag
  */
-export function useFilterParams() {
+function useFilterState() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -37,7 +45,9 @@ export function useFilterParams() {
       const next = params.toString();
       startTransition(() => {
         showSearch(next);
-        router.replace(next ? `${pathname}?${next}` : pathname, { scroll: false });
+        router.replace(next ? `${pathname}?${next}` : pathname, {
+          scroll: false,
+        });
       });
     },
     [pathname, router, search, showSearch],
@@ -81,4 +91,26 @@ export function useFilterParams() {
     clear,
     setSort,
   };
+}
+
+const FilterParams = createContext<ReturnType<typeof useFilterState> | null>(
+  null,
+);
+
+/**
+ * Holds the filters for a page, so every control and the results share one
+ * pending flag and one optimistic query.
+ * @param children the controls and results
+ */
+export function FilterParamsProvider({
+  children,
+}: Readonly<{ children: ReactNode }>) {
+  return <FilterParams value={useFilterState()}>{children}</FilterParams>;
+}
+
+/** @returns the page's filters; needs a `FilterParamsProvider` above */
+export function useFilterParams() {
+  const filters = useContext(FilterParams);
+  if (!filters) throw new Error("useFilterParams needs a FilterParamsProvider");
+  return filters;
 }

@@ -2,6 +2,7 @@
 
 import { useRef, useState, type PointerEvent } from "react";
 import type { MatchSelection } from "@/domain/matching/criteria";
+import { setLead } from "@/ui/pets/LeadPhoto/lead";
 import { DeckEmpty } from "./DeckEmpty";
 import { DeckActions } from "./DeckActions";
 import { DeckCard } from "./DeckCard";
@@ -160,6 +161,7 @@ export function MatchDeck({
       <DeckActions
         onPass={pass}
         meet={{ name: top.name, href: `/pets/${top.id}` }}
+        onMeet={() => setLead(top.id, "deck", topRef.current)}
       />
       <p className={styles.visuallyHidden} role="status" aria-live="polite">
         {announcement}

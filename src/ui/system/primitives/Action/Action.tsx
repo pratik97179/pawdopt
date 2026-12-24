@@ -43,7 +43,8 @@ export type ActionProps = ButtonAction | LinkAction;
  * @param size regular is the control height, large the hero height
  * @param fit fill stretches to the parent's width
  * @param icon leading icon
- * @param pending shows a spinner, keeps the width and focus, sets aria-busy and ignores presses
+ * @param pending closes the button into a round loader and opens it again when false; keeps its
+ *   space and focus, sets aria-busy and ignores presses. Leave unset on actions that never load
  * @param disabled a disabled or pending link keeps its text but drops its href
  */
 export function Action(props: ActionProps) {
@@ -53,7 +54,7 @@ export function Action(props: ActionProps) {
     size = "regular",
     fit = "content",
     icon,
-    pending = false,
+    pending,
     disabled = false,
     children,
     ...native
@@ -72,8 +73,8 @@ export function Action(props: ActionProps) {
         {icon && <Icon name={icon} size={16} />}
         {children}
       </span>
-      {pending && (
-        <span className={styles.busy}>
+      {pending !== undefined && (
+        <span className={styles.busy} aria-hidden="true">
           <Spinner size="small" />
         </span>
       )}

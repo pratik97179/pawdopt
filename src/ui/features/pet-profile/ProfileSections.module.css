@@ -90,6 +90,27 @@
   background: var(--color-text-primary);
 }
 
+/* Each bar fills as its row scrolls in. The row carries the timeline because
+   the track clips its overflow and would count as the scroller. */
+@supports (animation-timeline: view()) {
+  .needs li {
+    view-timeline: --need;
+  }
+
+  .bar i {
+    transform-origin: left;
+    animation: fill var(--motion-spring-gentle) both;
+    animation-timeline: --need;
+    animation-range: entry 0% cover 22%;
+  }
+}
+
+@keyframes fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
 .value {
   color: var(--color-text-muted);
   text-align: right;

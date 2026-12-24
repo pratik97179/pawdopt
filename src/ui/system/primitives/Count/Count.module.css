@@ -1,0 +1,14 @@
+.count {
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+  transition:
+    translate var(--motion-spring-snappy-duration) var(--motion-spring-snappy),
+    opacity var(--motion-duration-settle) var(--motion-spring-snappy);
+}
+
+@starting-style {
+  .count {
+    opacity: 0;
+    translate: 0 0.6em;
+  }
+}

@@ -3,6 +3,7 @@ import { Bricolage_Grotesque, Fredoka, Instrument_Serif } from "next/font/google
 import { Toaster } from "@/ui/system/compositions/Toaster/Toaster";
 import { Splash } from "@/ui/features/splash/Splash";
 import "@/styles/globals.css";
+import "@/styles/transitions.css";
 
 const bricolage = Bricolage_Grotesque({
   subsets: ["latin"],

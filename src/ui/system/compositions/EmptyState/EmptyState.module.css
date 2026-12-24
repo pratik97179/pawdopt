@@ -10,3 +10,24 @@
 .photo {
   width: 5rem;
 }
+
+.empty > * {
+  transition:
+    translate var(--motion-spring-liquid-duration) var(--motion-spring-liquid),
+    opacity var(--motion-spring-snappy-duration) linear;
+}
+
+.empty > :nth-child(2) {
+  transition-delay: var(--motion-stagger-loose);
+}
+
+.empty > :nth-child(3) {
+  transition-delay: calc(2 * var(--motion-stagger-loose));
+}
+
+@starting-style {
+  .empty > * {
+    opacity: 0;
+    translate: 0 var(--motion-distance-shift);
+  }
+}

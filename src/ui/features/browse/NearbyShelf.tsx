@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef } from "react";
+import { ItemTransition } from "@/ui/system/foundations/motion/ViewTransition";
 import { Icon } from "@/ui/system/primitives/Icon/Icon";
 import { PetTile, type PetTileData } from "@/ui/pets/PetTile/PetTile";
 import styles from "./NearbyShelf.module.css";
@@ -45,9 +46,11 @@ export function NearbyShelf({
       </header>
       <ul ref={row} className={styles.row}>
         {pets.map((pet) => (
-          <li key={pet.id}>
-            <PetTile pet={pet} sizes="15rem" />
-          </li>
+          <ItemTransition key={pet.id}>
+            <li>
+              <PetTile pet={pet} spot="shelf" sizes="15rem" />
+            </li>
+          </ItemTransition>
         ))}
       </ul>
     </section>

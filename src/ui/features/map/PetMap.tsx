@@ -303,7 +303,11 @@ export function PetMap({
 
   return (
     <div className={styles.page} data-fill>
-      <div ref={box} className={styles.map} aria-label="Map of pet places near you" />
+      <div
+        ref={box}
+        className={styles.map}
+        data-loading={mapbox ? undefined : true}
+        aria-label="Map of pet places near you" />
       <div className={styles.locate}>
         <LocationPicker place={place} radiusKm={radiusKm} onChange={change} />
       </div>

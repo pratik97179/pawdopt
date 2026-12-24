@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { NavAccount } from "@/ui/features/layout/navAccount";
 import { AccountMenu } from "./AccountMenu";
@@ -12,8 +12,8 @@ describe("AccountMenu", () => {
   it("opens a menu with the name, Settings and Sign out", () => {
     render(<AccountMenu account={account()} />);
     fireEvent.click(screen.getByRole("button", { name: "Account menu" }));
-    const menu = screen.getByRole("menu");
-    expect(menu).toHaveTextContent("Asha Rao");
+    expect(screen.getByRole("menu")).toBeVisible();
+    expect(screen.getByText("Asha Rao")).toBeVisible();
     expect(
       screen.getAllByRole("menuitem").map((item) => item.textContent),
     ).toEqual(["Settings", "Sign out"]);
@@ -29,16 +29,16 @@ describe("AccountMenu", () => {
     expect(screen.getByRole("menuitem", { name: "Settings" })).toHaveFocus();
   });
 
-  it("closes on Esc and returns focus to the avatar", () => {
+  it("closes on Esc and returns focus to the avatar", async () => {
     render(<AccountMenu account={account()} />);
     const trigger = screen.getByRole("button", { name: "Account menu" });
     fireEvent.click(trigger);
     fireEvent.keyDown(document.activeElement!, { key: "Escape" });
-    expect(screen.queryByRole("menu")).toBeNull();
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
     expect(trigger).toHaveFocus();
   });
 
-  it("closes on click outside", () => {
+  it("closes on click outside", async () => {
     render(
       <>
         <AccountMenu account={account()} />
@@ -47,6 +47,6 @@ describe("AccountMenu", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: "Account menu" }));
     fireEvent.pointerDown(screen.getByText("elsewhere"));
-    expect(screen.queryByRole("menu")).toBeNull();
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
   });
 });

@@ -1,0 +1,75 @@
+/* Motion between pages, played by the browser's view transitions. The classes
+   are set by foundations/motion/ViewTransition.tsx. */
+
+/* The splash covers the page while it streams in. A transition would lift the
+   arriving content above it, so nothing takes part until the splash is gone. */
+:root:has([data-splash]),
+:root:has([data-splash]) * {
+  view-transition-name: none !important;
+}
+
+/* Clicks reach the page while it is still moving. */
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-old(.page-out) {
+  animation: page-out var(--motion-duration-quick) ease-out both;
+}
+
+::view-transition-new(.page-in) {
+  animation: page-in var(--motion-duration-settle) ease-out both;
+}
+
+::view-transition-group(.item) {
+  animation-duration: var(--motion-spring-snappy-duration);
+  animation-timing-function: var(--motion-spring-snappy);
+}
+
+::view-transition-old(.item-out) {
+  animation: page-out var(--motion-duration-quick) ease-out both;
+}
+
+::view-transition-new(.item-in) {
+  animation: page-in var(--motion-duration-settle) ease-out both;
+}
+
+/* The photo's box springs across while both pictures fill it uncropped by the box's shape. */
+::view-transition-group(.shared) {
+  z-index: 1;
+  overflow: clip;
+  border-radius: var(--radius-lg);
+  animation-duration: var(--motion-spring-snappy-duration);
+  animation-timing-function: var(--motion-spring-snappy);
+}
+
+::view-transition-image-pair(.shared) {
+  overflow: clip;
+}
+
+::view-transition-old(.shared),
+::view-transition-new(.shared),
+::view-transition-old(.item),
+::view-transition-new(.item) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+  }
+}
