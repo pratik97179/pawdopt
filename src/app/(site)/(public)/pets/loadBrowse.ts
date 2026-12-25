@@ -15,7 +15,7 @@ export type BrowseParams = Readonly<
 /**
  * Previews every filter-row choice against the current query.
  * @param params raw URL query params
- * @returns pet count and a photo per choice
+ * @returns pet count per choice
  */
 export async function loadFilterPreviews(
   params: BrowseParams,

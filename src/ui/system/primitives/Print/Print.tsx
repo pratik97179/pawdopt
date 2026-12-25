@@ -11,6 +11,7 @@ type PrintProps = Readonly<{
   pin?: PinTone;
   pinShift?: number;
   flag?: ReactNode;
+  picked?: boolean;
   children?: ReactNode;
 }>;
 
@@ -24,6 +25,8 @@ type PrintProps = Readonly<{
  * @param pin colour of the pin holding it up; unpinned when omitted
  * @param pinShift px the pin sits off the middle
  * @param flag short paper label over the picture's lower corner
+ * @param picked for a card that is a choice: true pins it up straight on warm
+ *   paper, false leaves it unpinned with its pin ready to drop in
  * @param children caption under the picture
  */
 export function Print({
@@ -34,6 +37,7 @@ export function Print({
   pin,
   pinShift,
   flag,
+  picked,
   children,
 }: PrintProps) {
   const style = {
@@ -43,7 +47,7 @@ export function Print({
 
   // The pin comes last so the photo stays the first image in the card.
   return (
-    <Element className={styles.print} style={style}>
+    <Element className={styles.print} data-picked={picked || undefined} style={style}>
       <span className={styles.frame}>
         <span className={styles.media} data-mat={mat ? "" : undefined}>
           {media}
@@ -51,7 +55,9 @@ export function Print({
         {flag ? <span className={styles.flag}>{flag}</span> : null}
       </span>
       {children ? <Element className={styles.caption}>{children}</Element> : null}
-      {pin ? <Pin tone={pin} shift={pinShift} /> : null}
+      {pin || picked !== undefined ? (
+        <Pin tone={pin} shift={pinShift} out={picked === false} />
+      ) : null}
     </Element>
   );
 }

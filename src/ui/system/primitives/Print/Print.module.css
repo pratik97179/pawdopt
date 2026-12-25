@@ -10,6 +10,16 @@
   padding: var(--print-edge);
   rotate: var(--print-turn);
   transform-origin: 50% 0;
+  transition: rotate var(--motion-spring-snappy-duration)
+    var(--motion-spring-snappy);
+}
+
+.print[data-picked] {
+  rotate: 0deg;
+}
+
+.print[data-picked]::after {
+  background: var(--material-print-picked);
 }
 
 .print::before,
@@ -89,5 +99,11 @@
 @media (width >= 64rem) {
   .print {
     --print-edge: 0.7rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .print {
+    transition: none;
   }
 }

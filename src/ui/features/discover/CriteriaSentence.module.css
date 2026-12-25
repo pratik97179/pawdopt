@@ -1,7 +1,8 @@
 .sentence {
   position: relative;
   color: var(--color-ink);
-  max-width: 12em;
+  max-width: 14em;
+  line-height: 1.95;
 }
 
 .word,
@@ -11,4 +12,10 @@
 
 .keep {
   white-space: nowrap;
+}
+
+@media (width < 47.5rem) {
+  .sentence {
+    line-height: 2.4;
+  }
 }

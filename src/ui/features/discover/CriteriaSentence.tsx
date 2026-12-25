@@ -10,9 +10,10 @@ import {
   type HomeKind,
   type Household,
 } from "@/domain/matching/criteria";
-import type { Choice } from "@/ui/system/compositions/choice";
+import type { StickerChoice } from "@/ui/system/compositions/burst/StickerOptions";
 import { SentenceChoice } from "@/ui/system/compositions/SentenceChoice/SentenceChoice";
 import { Flow } from "@/ui/system/foundations/motion/Flow";
+import type { StickerName } from "@/ui/system/primitives/Sticker/names";
 import { Text } from "@/ui/system/primitives/Text/Text";
 import styles from "./CriteriaSentence.module.css";
 
@@ -30,11 +31,22 @@ const AWAY_LABELS: Record<AwaySpan, string> = {
   few_hours: "a few hours",
   most_of_day: "most of the day",
 };
+const STICKERS: Record<HomeKind | Household | AwaySpan, StickerName> = {
+  flat: "flat",
+  house: "garden",
+  adults: "adults",
+  kids: "kids",
+  cat: "cat",
+  dog: "dog",
+  few_hours: "few",
+  most_of_day: "most",
+};
 
-const choices = <K extends string>(
+const choices = <K extends keyof typeof STICKERS>(
   keys: readonly K[],
   labels: Record<K, string>,
-): Choice<K>[] => keys.map((value) => ({ value, label: labels[value] }));
+): StickerChoice<K>[] =>
+  keys.map((value) => ({ value, label: labels[value], sticker: STICKERS[value] }));
 
 /** Each word as its own box, so `Flow` can glide it when line breaks move. */
 function Words({ text }: Readonly<{ text: string }>) {
@@ -66,6 +78,7 @@ export function CriteriaSentence({
         <Words text="I live in" />{" "}
         <SentenceChoice
           label="Home"
+          tint="sage"
           choices={choices(HOME_KINDS, HOME_LABELS)}
           value={value.home}
           onValueChange={(home) => onValueChange({ home })}
@@ -74,6 +87,7 @@ export function CriteriaSentence({
         <span className={styles.keep}>
           <SentenceChoice
             label="Household"
+            tint="peach"
             choices={choices(HOUSEHOLDS, HOUSEHOLD_LABELS)}
             value={value.household}
             onValueChange={(household) => onValueChange({ household })}
@@ -84,6 +98,7 @@ export function CriteriaSentence({
         <span className={styles.keep}>
           <SentenceChoice
             label="Time away"
+            tint="sky"
             choices={choices(AWAY_SPANS, AWAY_LABELS)}
             value={value.away}
             onValueChange={(away) => onValueChange({ away })}

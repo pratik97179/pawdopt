@@ -78,7 +78,7 @@ export function browsePets(
  * @param params the current URL query params
  * @param patches one set of params per filter choice
  * @param saved the viewer's saved sentence answers and location
- * @returns per choice, the pet count and lead photo
+ * @returns per choice, the pet count
  */
 export function previewBrowseOptions(
   params: Readonly<Record<string, string | string[] | undefined>>,

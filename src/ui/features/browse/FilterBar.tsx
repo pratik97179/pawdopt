@@ -1,6 +1,5 @@
 "use client";
 
-import { photoVariantPath } from "@/domain/pet/PhotoVariants";
 import { FacetChoice } from "@/ui/system/compositions/FacetChoice/FacetChoice";
 import { Segments } from "@/ui/system/compositions/Segments/Segments";
 import { Flow } from "@/ui/system/foundations/motion/Flow";
@@ -19,10 +18,10 @@ import { useFilterParams } from "./useFilterParams";
 const pets = (n: number) => `${n} ${n === 1 ? "pet" : "pets"}`;
 
 /**
- * One filter row: species as segments on the left; on the right, a photo
+ * One filter row: species as segments on the left; on the right, a sticker
  * facet per filter, distance as a slider facet and the reserved toggle.
  * Hidden below bp-medium, where the sheet holds every filter.
- * @param previews pet count and photo per filter choice
+ * @param previews pet count per filter choice
  * @param total pets the current filters show
  */
 export function FilterBar({
@@ -40,17 +39,12 @@ export function FilterBar({
       .map(choiceId);
 
   const options = (facet: Facet) =>
-    facet.choices.map((c) => {
-      const preview = previews[choiceId(c)];
-      return {
-        value: choiceId(c),
-        label: c.label,
-        hint: pets(preview?.total ?? 0),
-        photo: preview?.photo
-          ? photoVariantPath(preview.photo.pathBase, 320)
-          : undefined,
-      };
-    });
+    facet.choices.map((c) => ({
+      value: choiceId(c),
+      label: c.label,
+      hint: pets(previews[choiceId(c)] ?? 0),
+      sticker: c.sticker,
+    }));
 
   /** Sets every choice of the facet on or off to match the chosen ids. */
   const apply = (facet: Facet, ids: readonly string[]) => {
@@ -94,6 +88,7 @@ export function FilterBar({
                 label={facet.label}
                 question={facet.question}
                 clearLabel={facet.clear}
+                sticker={facet.sticker}
                 choices={options(facet)}
                 summarize={(picked) =>
                   picked.length === 1
@@ -110,6 +105,7 @@ export function FilterBar({
                 label={facet.label}
                 question={facet.question}
                 clearLabel={facet.clear}
+                sticker={facet.sticker}
                 choices={options(facet)}
                 status={status}
                 value={on(facet)[0] ?? null}
@@ -121,6 +117,7 @@ export function FilterBar({
           )}
           <FacetChoice
             label="Distance"
+            sticker="place"
             question="How far?"
             clearLabel="Any distance"
             summary={query.radius === undefined ? null : `${query.radius} km`}

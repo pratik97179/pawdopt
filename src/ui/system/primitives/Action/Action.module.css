@@ -131,7 +131,7 @@
   --action-shadow: var(--shadow-sticker), var(--shadow-float);
 }
 
-.action:where([aria-pressed="true"]) {
+.action:where([aria-pressed="true"], [data-set]) {
   --action-fill: var(--sticker-coral);
   --action-fill-hover: var(--sticker-coral-deep);
 }

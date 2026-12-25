@@ -25,6 +25,7 @@ export function Sticker({ name, size, alt = "" }: StickerProps) {
       width={size ?? ART_PX}
       height={size ?? ART_PX}
       sizes={size ? undefined : "12.5rem"}
+      loading="eager"
       data-fill={size ? undefined : ""}
       draggable={false}
     />
