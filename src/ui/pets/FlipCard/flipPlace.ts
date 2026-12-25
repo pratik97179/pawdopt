@@ -6,8 +6,8 @@ const BIG_PX = 380;
 export type Anchor = "middle" | "bottom";
 
 /**
- * Works out where the turned card lies: on its spot and as large as it, only taller if its back
- * would not fit.
+ * Works out where the turned card lies: on its spot and as large as it. A back too tall for a
+ * wide, low card is set smaller, and only if that does not fit either is the card taller.
  * @param card the flyer
  * @param host the card's spot
  * @param anchor side that stays put as the card grows
@@ -21,6 +21,8 @@ export function measure(card: HTMLElement, host: HTMLElement, anchor: Anchor): {
   card.toggleAttribute("data-big", from.w > BIG_PX);
   back.style.width = `${from.w}px`;
   back.style.height = "auto";
+  back.removeAttribute("data-low");
+  back.toggleAttribute("data-low", back.offsetHeight > from.h);
   const h = Math.max(from.h, back.offsetHeight);
   back.style.height = `${h}px`;
 

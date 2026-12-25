@@ -99,6 +99,11 @@
   container-type: inline-size;
 }
 
+/* Too low for the roomy back its width would give it, so its width is not asked. */
+.back[data-low] {
+  container-type: normal;
+}
+
 .shade {
   inset: 0;
   z-index: 5;
