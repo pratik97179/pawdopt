@@ -14,7 +14,6 @@ import { StreetMap } from "./StreetMap";
 import { usePlaceSearch } from "./usePlaceSearch";
 import styles from "./LocationCard.module.css";
 
-const TAPE_MARKS = [5, 10, 15, 20, 25, 30] as const;
 const LIST_ID = "location-results";
 const optionId = (i: number) => `location-option-${i}`;
 
@@ -176,10 +175,7 @@ export function LocationCard({
         <Explainer place={place} km={km} />
         {place ? (
           <TapeMeasure
-            label={radiusRange.label}
-            max={radiusRange.max}
-            marks={TAPE_MARKS}
-            format={radiusRange.format}
+            {...radiusRange}
             value={km}
             onValueChange={setDragKm}
             onValueCommit={(next) => {

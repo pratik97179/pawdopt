@@ -85,3 +85,19 @@
   font-size: 0.9375rem;
   white-space: nowrap;
 }
+
+/* Four cards abreast on the narrowest phones, each word still inside its card. */
+@media (width < 23.75rem) {
+  .options[data-compact] {
+    gap: 0.4rem;
+  }
+
+  .options[data-compact] .name {
+    font-size: 0.8125rem;
+  }
+
+  .options[data-compact] .hint {
+    font-size: 0.75rem;
+    white-space: nowrap;
+  }
+}

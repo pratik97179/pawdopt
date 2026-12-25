@@ -2,7 +2,7 @@
 
 import { FacetChoice } from "@/ui/system/compositions/FacetChoice/FacetChoice";
 import { DoodleWord, press } from "@/ui/system/primitives/DoodleWord/DoodleWord";
-import { DistanceDial } from "./DistanceDial";
+import { DistanceTape } from "./DistanceTape";
 import { FACETS, type FilterPreviews } from "./filterFacets";
 import styles from "./StripFilters.module.css";
 import { petCount, useFacets } from "./useFacets";
@@ -76,7 +76,7 @@ export function StripFilters({
           status={status}
           onClear={() => setFilter("radius", undefined)}
         >
-          <DistanceDial
+          <DistanceTape
             value={query.radius}
             onCommit={(km) => setFilter("radius", String(km))}
           />

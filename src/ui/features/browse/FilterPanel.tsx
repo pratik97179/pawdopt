@@ -4,7 +4,7 @@ import { useRef } from "react";
 import { StickerOptions } from "@/ui/system/compositions/burst/StickerOptions";
 import { useRovingFocus } from "@/ui/system/foundations/behaviours/useRovingFocus";
 import { Action } from "@/ui/system/primitives/Action/Action";
-import { DistanceDial } from "./DistanceDial";
+import { DistanceTape } from "./DistanceTape";
 import { FACETS, type Facet, type FilterPreviews } from "./filterFacets";
 import styles from "./FilterPanel.module.css";
 import { useFacets } from "./useFacets";
@@ -54,7 +54,7 @@ export function FilterPanel({ previews }: Readonly<{ previews: FilterPreviews }>
       ))}
       <section className={styles.section}>
         <h3 className={styles.title}>How far?</h3>
-        <DistanceDial
+        <DistanceTape
           value={query.radius}
           onCommit={(km) => setFilter("radius", String(km))}
         />
