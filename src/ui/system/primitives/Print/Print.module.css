@@ -1,0 +1,93 @@
+.print {
+  --print-edge: 0.55rem;
+
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+  padding: var(--print-edge);
+  rotate: var(--print-turn);
+  transform-origin: 50% 0;
+}
+
+.print::before,
+.print::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+}
+
+.print::before {
+  inset: 55% 4% 0.3rem;
+  border-radius: 0 0 45% 45% / 0 0 0.875rem 0.875rem;
+  box-shadow: var(--shadow-hung);
+}
+
+.print::after {
+  inset: 0;
+  border-radius: var(--round-paper);
+  background: var(--material-print);
+  box-shadow: var(--shadow-paper);
+}
+
+.frame {
+  position: relative;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+}
+
+.media {
+  position: relative;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  min-height: 0;
+  overflow: hidden;
+  border-radius: var(--round-photo);
+}
+
+.media[data-mat] {
+  padding: 5% 6%;
+  background: var(--material-shade), var(--print-mat);
+}
+
+.media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--material-gloss);
+  box-shadow: var(--shadow-inlay);
+  pointer-events: none;
+}
+
+.flag {
+  position: absolute;
+  z-index: 1;
+  right: -0.9rem;
+  bottom: 0.6rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: var(--round-photo);
+  background: var(--material-label);
+  box-shadow: var(--shadow-paper);
+  color: var(--color-ink);
+  font-size: var(--text-caption-size);
+  font-weight: 600;
+  white-space: nowrap;
+  rotate: -3deg;
+}
+
+.caption {
+  display: block;
+  min-width: 0;
+  padding: var(--space-2) 0.15rem 0;
+}
+
+@media (width >= 64rem) {
+  .print {
+    --print-edge: 0.7rem;
+  }
+}
