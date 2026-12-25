@@ -26,7 +26,6 @@
   outline-offset: 6px;
 }
 
-/* The scroll margins are the room the bars take, which the open card stays clear of. */
 .flyer {
   --thickness: 11px;
 
@@ -34,19 +33,12 @@
   z-index: 50;
   transform-origin: 50% 0;
   perspective: 1500px;
-  scroll-margin-block: calc(var(--size-nav) + 0.5rem) calc(var(--size-tabbar) + 1rem);
   color: var(--color-ink);
   cursor: pointer;
 }
 
 .flyer[data-big] {
   --thickness: 15px;
-}
-
-@media (width >= 64rem) {
-  .flyer {
-    scroll-margin-bottom: 0.75rem;
-  }
 }
 
 .hung,

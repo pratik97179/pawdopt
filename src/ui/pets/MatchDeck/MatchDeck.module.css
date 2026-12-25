@@ -95,13 +95,13 @@
 
 @media (width < 47.5rem) {
   .deck {
-    width: min(100% - 0.5rem, 22rem);
+    width: min(100% - 2.5rem, 18.5rem);
     min-height: 13.25rem;
-    max-height: 25rem;
+    max-height: 20.5rem;
   }
 
   .column {
-    justify-content: flex-start;
+    justify-content: space-evenly;
     padding-block: 0;
   }
 

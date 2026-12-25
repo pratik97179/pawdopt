@@ -122,3 +122,41 @@
     display: inline;
   }
 }
+
+/* A small tile: one fact a line, and no room for how long it has waited. */
+@container (width <= 270px) {
+  .back {
+    gap: 0.2rem;
+    padding: 0.95rem 0.7rem 0.6rem;
+  }
+
+  .name {
+    font-size: 1.125rem;
+  }
+
+  .about {
+    margin-top: 0.1rem;
+    font-size: 0.75rem;
+    line-height: 1.2;
+  }
+
+  .facts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.2rem;
+    font-size: 0.75rem;
+    line-height: 1.15;
+  }
+
+  .facts li {
+    gap: 0.35rem;
+  }
+
+  .sticker {
+    width: 1.15rem;
+    height: 1.15rem;
+  }
+
+  .waiting {
+    display: none;
+  }
+}

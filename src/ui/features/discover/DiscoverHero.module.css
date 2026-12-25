@@ -39,7 +39,7 @@
   .place {
     position: fixed;
     top: calc((var(--size-nav) - var(--size-control-compact)) / 2);
-    right: max(1.1rem, var(--space-edge) - 0.9rem);
+    right: calc(var(--space-edge) - 0.25rem);
     left: auto;
     z-index: 61;
   }

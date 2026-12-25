@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, type RefObject } from "react";
 import { isCalm } from "@/ui/system/foundations/motion/calm";
 import { turnCard } from "./flipMotion";
-import { measure, nudgeIntoView, type Anchor } from "./flipPlace";
+import { measure, type Anchor } from "./flipPlace";
 
 type Flip = Readonly<{
   card: RefObject<HTMLElement | null>;
@@ -30,7 +30,6 @@ export function useFlip({ card, host, tilt, anchor, onClosed }: Flip): () => voi
     if (!flyer || !spot) return;
     let running: Animation[] = [];
     let closing = false;
-    let nudge: number | undefined;
 
     const stop = () => {
       if (running[0]) running[0].onfinish = null;
@@ -40,15 +39,13 @@ export function useFlip({ card, host, tilt, anchor, onClosed }: Flip): () => voi
     const play = (at: CSSNumberish) => {
       stop();
       const { from, to } = measure(flyer, spot, anchor);
-      nudge ??= nudgeIntoView(flyer, to);
-      const rest = { ...to, y: to.y + nudge };
       Object.assign(flyer.style, {
-        left: `${rest.x}px`,
-        top: `${rest.y}px`,
-        width: `${rest.w}px`,
-        height: `${rest.h}px`,
+        left: `${to.x}px`,
+        top: `${to.y}px`,
+        width: `${to.w}px`,
+        height: `${to.h}px`,
       });
-      running = turnCard(flyer, from, rest, tilt);
+      running = turnCard(flyer, from, to, tilt);
       running[0]!.onfinish = () => closing && onClosed();
       running.forEach((animation) => {
         animation.currentTime = at;

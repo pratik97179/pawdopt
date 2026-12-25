@@ -88,7 +88,7 @@
 @media (width < 47.5rem) {
   .slot {
     z-index: 2;
-    margin-inline: -0.6rem;
+    margin-inline: -0.25rem;
   }
 
   .slot:has(> [data-open]) {
@@ -139,6 +139,15 @@
     margin-top: 0;
   }
 
+  /* Shades the pets while the answers are being changed; a tap on it folds the note. */
+  .veil {
+    position: fixed;
+    inset: 0;
+    z-index: 5;
+    background: var(--ref-color-umber-a20);
+    animation: veil var(--motion-duration-quick);
+  }
+
   .note[data-open] {
     position: absolute;
     inset: 0 0 auto;
@@ -164,7 +173,7 @@
 
 @media (width < 23.75rem) {
   .slot {
-    margin-inline: -1.1rem;
+    margin-inline: -0.35rem;
   }
 
   .brief {
@@ -181,6 +190,12 @@
   }
 }
 
+@keyframes veil {
+  from {
+    opacity: 0;
+  }
+}
+
 @keyframes unfold {
   from {
     transform: scaleY(0.42);
@@ -188,6 +203,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .veil,
   .note[data-open] {
     animation: none;
   }

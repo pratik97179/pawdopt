@@ -26,9 +26,7 @@ function poseAt(t: number, from: Box, to: Box) {
     grown,
     facing: Math.abs(Math.cos((degrees * Math.PI) / 180)),
     lift: Math.sin(Math.PI * t),
-    x: between("x"),
     y: between("y"),
-    w: between("w"),
     h: between("h"),
   };
 }
@@ -36,10 +34,10 @@ function poseAt(t: number, from: Box, to: Box) {
 type Pose = ReturnType<typeof poseAt>;
 
 /**
- * Turns a card over from its spot on the board to where its back is read.
+ * Turns a card over on its spot on the board.
  * @param card the flyer; its moving pieces are marked `data-part`
  * @param from the card's spot
- * @param to where the open card rests
+ * @param to its place once turned, taller than the spot if its back needs the room
  * @param tilt degrees the card hangs at on its spot
  * @returns the running animations, which all share one length
  */
@@ -50,18 +48,12 @@ export function turnCard(card: HTMLElement, from: Box, to: Box, tilt: number): A
   const part = (name: string) => card.querySelector(`[data-part="${name}"]`)!;
 
   // A card that keeps its size only turns, which costs no layout.
-  const moves = (["x", "y", "w", "h"] as const).some((side) => Math.abs(to[side] - from[side]) > 0.5);
-  const grows = to.w > from.w + 4;
+  const grows = to.h - from.h > 0.5;
 
   return [
     play(card, (pose) => ({
       rotate: `${tilt * (1 - pose.grown)}deg`,
-      ...(moves && {
-        left: `${pose.x}px`,
-        top: `${pose.y}px`,
-        width: `${pose.w}px`,
-        height: `${pose.h}px`,
-      }),
+      ...(grows && { top: `${pose.y}px`, height: `${pose.h}px` }),
     })),
     play(part("slab"), ({ lift, degrees }) => ({
       transform: `translateZ(${70 * lift}px) rotateY(${degrees}deg)`,
@@ -70,9 +62,9 @@ export function turnCard(card: HTMLElement, from: Box, to: Box, tilt: number): A
       transform: `translateY(${14 * lift}px) scaleX(${Math.max(facing, 0.06)})`,
       opacity: 1 - 0.75 * lift,
     })),
-    play(part("lifted"), ({ lift, facing, grown }) => ({
+    play(part("lifted"), ({ lift, facing }) => ({
       transform: `translateY(${34 * lift}px) scaleX(${Math.max(facing, 0.09)})`,
-      opacity: 0.55 * lift + (grows ? 0.33 * grown * (1 - lift) : 0),
+      opacity: 0.55 * lift,
     })),
     play(part("front-shade"), ({ facing }) => ({ opacity: 0.67 * (1 - facing) })),
     play(part("back-shade"), ({ facing }) => ({ opacity: 0.49 * (1 - facing) })),

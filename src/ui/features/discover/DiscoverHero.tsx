@@ -50,6 +50,7 @@ export function DiscoverHero({
   const [shown, setShown] = useState(summary);
   const [error, setError] = useState<string | null>(null);
   const [bump, setBump] = useState(false);
+  const [changing, setChanging] = useState(false);
   const [pending, startTransition] = useTransition();
   const [optimistic, setOptimistic] = useOptimistic(answers);
 
@@ -116,6 +117,7 @@ export function DiscoverHero({
           onValueChange={change}
           count={shown.count}
           href={browseHref(answers)}
+          onOpenChange={setChanging}
           status={
             <MatchCount
               count={shown.count}
@@ -136,6 +138,7 @@ export function DiscoverHero({
         hidden={shown.hidden}
         loosen={shown.loosen}
         busy={pending}
+        resting={changing}
         onDismiss={pass}
         onLoosen={change}
       />

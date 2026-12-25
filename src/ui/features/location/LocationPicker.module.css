@@ -37,6 +37,6 @@
 
 @media (width < 23.75rem) {
   .label {
-    max-width: 4.75rem;
+    max-width: clamp(4.75rem, 100vw - 16.25rem, 7.5rem);
   }
 }

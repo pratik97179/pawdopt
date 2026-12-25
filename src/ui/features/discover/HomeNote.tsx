@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import type { CriteriaAnswers } from "@/domain/matching/criteria";
 import { fitText } from "@/ui/pets/MatchCount/MatchCount";
@@ -13,12 +13,13 @@ import styles from "./HomeNote.module.css";
 /**
  * The torn, folded note about the adopter's home: the sentence, the count and a link to every
  * fitting pet. On a phone it is folded to the count and the answers in brief; Change unfolds the
- * sentence over what lies below, which keeps its place.
+ * sentence over what lies below, which keeps its place and rests until the note is folded again.
  * @param value current answers
  * @param onValueChange called with the one answer that changed
  * @param count how many pets fit
  * @param status the live count, announced when it changes
  * @param href where every fitting pet is listed
+ * @param onOpenChange told when the note unfolds and when it is folded again; must be stable
  */
 export function HomeNote({
   value,
@@ -26,12 +27,14 @@ export function HomeNote({
   count,
   status,
   href,
+  onOpenChange,
 }: Readonly<{
   value: CriteriaAnswers;
   onValueChange: (patch: Partial<CriteriaAnswers>) => void;
   count: number;
   status: ReactNode;
   href: string;
+  onOpenChange: (open: boolean) => void;
 }>) {
   /** Height of the folded note while it is open, so the page does not move under it. */
   const [held, setHeld] = useState<number | null>(null);
@@ -39,6 +42,15 @@ export function HomeNote({
   const sentence = useRef<HTMLDivElement>(null);
   const change = useRef<HTMLButtonElement>(null);
   const open = held !== null;
+
+  useEffect(() => {
+    onOpenChange(open);
+    if (!open) return;
+    const roomy = matchMedia("(width >= 47.5rem)");
+    const unhold = () => setHeld(null);
+    roomy.addEventListener("change", unhold);
+    return () => roomy.removeEventListener("change", unhold);
+  }, [open, onOpenChange]);
 
   const unfold = () => {
     flushSync(() => setHeld(note.current!.offsetHeight));
@@ -56,6 +68,7 @@ export function HomeNote({
 
   return (
     <div className={styles.slot} style={{ "--held": `${held ?? 0}px` } as CSSProperties}>
+      {open && <div className={styles.veil} onClick={fold} />}
       <div
         ref={note}
         className={styles.note}
