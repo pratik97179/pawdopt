@@ -17,12 +17,16 @@ export type Spot = Readonly<{ x: number; y: number }>;
 type Spots = Readonly<Partial<Record<ToyId, Spot>>>;
 
 export const TOY_SIZE = 62;
+/** How many times larger a toy is off its shelf. */
+export const OUT_SCALE = 1.7;
+/** Units a toy off its shelf reaches past the place it takes on one, on every side. */
+const GROWTH = (TOY_SIZE * (OUT_SCALE - 1)) / 2;
 export const CORNER_WIDTH = 304;
 const STORAGE = "pd_toys";
 /** Space kept around a toy, in units. */
 const GAP = 8;
 const SEARCH_STEP = 8;
-const SEARCH_REACH = 80;
+const SEARCH_REACH = 120;
 const SEARCH_TURNS = 24;
 
 /** Toys as they were left, ignoring anything that is not a place. */
@@ -63,10 +67,10 @@ export function useToys(corner: RefObject<HTMLElement | null>) {
       const taken = [...stage.querySelectorAll("[data-clear]")].map((el) => el.getBoundingClientRect());
       const shelf = TOYS.find((toy) => toy.id === id)!;
       const free = ({ x, y }: Spot) => {
-        const l = box.left + (shelf.x + x - GAP) * unit;
-        const t = box.top + (shelf.y + y - GAP) * unit;
-        const r = l + (TOY_SIZE + 2 * GAP) * unit;
-        const b = t + (TOY_SIZE + 2 * GAP) * unit;
+        const l = box.left + (shelf.x + x - GROWTH - GAP) * unit;
+        const t = box.top + (shelf.y + y - GROWTH - GAP) * unit;
+        const r = l + (TOY_SIZE + 2 * (GROWTH + GAP)) * unit;
+        const b = t + (TOY_SIZE + 2 * (GROWTH + GAP)) * unit;
         return (
           l >= page.left && t >= page.top && r <= page.right && b <= page.bottom &&
           !taken.some((q) => r > q.left && l < q.right && b > q.top && t < q.bottom)
