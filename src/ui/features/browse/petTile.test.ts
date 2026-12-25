@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { BrowseCandidate } from "@/application/ports/PetRepository";
+import { pet as traits } from "@/domain/matching/fixtures";
 import { toTile } from "./petTile";
 
 type Input = Parameters<typeof toTile>[0];
@@ -13,14 +14,14 @@ const candidate = (
     name: "Biscuit",
     species: "dog",
     breed: "Beagle",
+    sex: "male",
     ageMonths: 26,
     maxAloneHours: 6,
     photo: null,
     ...over,
   },
   reserved,
-  distanceKm: 3.2,
-  waitingDays: 41,
+  traits: traits({ distanceKm: 3.2, waitingDays: 41 }),
 });
 
 describe("toTile", () => {
@@ -40,7 +41,7 @@ describe("toTile", () => {
   });
 
   it("shortens a distance under a kilometre", () => {
-    const tile = toTile({ ...candidate(), distanceKm: 0.4 });
+    const tile = toTile({ ...candidate(), traits: traits({ distanceKm: 0.4 }) });
     expect(tile.distanceShort).toBe("<1 km");
   });
 

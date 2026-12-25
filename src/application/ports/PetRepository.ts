@@ -15,6 +15,7 @@ export type PetSummary = Readonly<{
   name: string;
   species: Species;
   breed: string;
+  sex: PetSex;
   ageMonths: number | null;
   maxAloneHours: number;
   photo: Readonly<{ pathBase: string; alt: string }> | null;

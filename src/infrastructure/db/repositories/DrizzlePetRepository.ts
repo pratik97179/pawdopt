@@ -74,6 +74,7 @@ export class DrizzlePetRepository implements PetRepository {
         name: pets.name,
         species: pets.species,
         breed: pets.breed,
+        sex: pets.sex,
         ageEstimateMonths: pets.ageEstimateMonths,
         birthDate: pets.birthDate,
         flatFriendly: pets.flatFriendly,
@@ -108,6 +109,7 @@ export class DrizzlePetRepository implements PetRepository {
         name: row.name,
         species: row.species,
         breed: row.breed,
+        sex: row.sex,
         ageMonths: ageInMonths(row.ageEstimateMonths, row.birthDate),
         maxAloneHours: row.maxAloneHours,
         photo: row.photoBase
@@ -138,6 +140,7 @@ export class DrizzlePetRepository implements PetRepository {
         name: pets.name,
         species: pets.species,
         breed: pets.breed,
+        sex: pets.sex,
         ageEstimateMonths: pets.ageEstimateMonths,
         birthDate: pets.birthDate,
         status: pets.status,
@@ -177,6 +180,7 @@ export class DrizzlePetRepository implements PetRepository {
         name: row.name,
         species: row.species,
         breed: row.breed,
+        sex: row.sex,
         ageMonths: ageInMonths(row.ageEstimateMonths, row.birthDate),
         maxAloneHours: row.maxAloneHours,
         photo: row.photoBase

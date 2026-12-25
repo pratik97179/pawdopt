@@ -10,6 +10,7 @@ const candidate = (id: string, ageMonths: number): MatchCandidate => ({
     name: id,
     species: "dog",
     breed: "Indie",
+    sex: "female",
     ageMonths,
     maxAloneHours: 8,
     photo: null,

@@ -1,20 +1,13 @@
 "use client";
 
-import Link from "next/link";
-import { setLead, type LeadSpot } from "@/ui/pets/LeadPhoto/lead";
-import { PetPrint, type PrintedPet } from "@/ui/pets/PetPrint/PetPrint";
+import { FlipCard } from "@/ui/pets/FlipCard/FlipCard";
+import type { LeadSpot } from "@/ui/pets/LeadPhoto/lead";
+import type { PetCardData } from "@/ui/pets/petCard";
+import { PetPrint } from "@/ui/pets/PetPrint/PetPrint";
 import { pinTones } from "@/ui/system/primitives/Pin/Pin";
 import styles from "./PetTile.module.css";
 
-export type PetTileData = PrintedPet &
-  Readonly<{
-    name: string;
-    age: string | null;
-    breed: string;
-    distanceShort: string;
-    reserved: boolean;
-    waitingDays: number;
-  }>;
+export type PetTileData = PetCardData & Readonly<{ age: string | null; reserved: boolean }>;
 
 const LONG_WAIT_DAYS = 100;
 
@@ -24,8 +17,8 @@ const PIN_SHIFTS = [0, 5, -6, 3, -3] as const;
 const cycle = <T,>(list: readonly T[], at: number) => list[at % list.length]!;
 
 /**
- * A pet pinned to the board as a photo card that opens its page: picture, name,
- * age and distance. Reserved pets, and pets waiting 100+ days, carry a paper label.
+ * A pet pinned to the board as a photo card that turns over: picture, name, age and
+ * distance on the front, details and a link to its page on the back. Reserved pets, and pets waiting 100+ days, carry a paper label.
  * @param pet card content
  * @param index place in its row or grid, which sets the tilt and the pin
  * @param spot which part of the page the card is in, so its photo can lead into the pet's page
@@ -50,30 +43,31 @@ export function PetTile({
     : pet.waitingDays >= LONG_WAIT_DAYS
       ? `${pet.waitingDays} days waiting`
       : undefined;
+  const tilt = cycle(TURNS, index);
+  const pin = { tone: cycle(pinTones, index * 3 + 1), shift: cycle(PIN_SHIFTS, index) };
   return (
-    <Link
-      href={`/pets/${pet.id}`}
-      className={styles.tile}
-      onClick={({ currentTarget }) => setLead(pet.id, spot, currentTarget)}
-    >
-      <PetPrint
-        pet={pet}
-        spot={spot}
-        sizes={sizes}
-        priority={priority}
-        turn={cycle(TURNS, index)}
-        pin={cycle(pinTones, index * 3 + 1)}
-        pinShift={cycle(PIN_SHIFTS, index)}
-        flag={flag}
-      >
-        <span className={styles.name}>{pet.name}</span>
-        <span className={styles.meta}>
-          {[pet.age, pet.distanceShort].filter(Boolean).join(" · ")}
-          <span className={styles.visuallyHidden}>
-            {` away, ${pet.breed}, waiting ${pet.waitingDays} days`}
+    <FlipCard
+      pet={pet}
+      spot={spot}
+      tilt={tilt}
+      pin={pin}
+      face={(loose) => (
+        <PetPrint
+          pet={pet}
+          spot={loose ? undefined : spot}
+          sizes={sizes}
+          priority={priority}
+          turn={loose ? 0 : tilt}
+          pin={loose ? undefined : pin.tone}
+          pinShift={pin.shift}
+          flag={flag}
+        >
+          <span className={styles.name}>{pet.name}</span>
+          <span className={styles.meta}>
+            {[pet.age, pet.distanceShort].filter(Boolean).join(" · ")}
           </span>
-        </span>
-      </PetPrint>
-    </Link>
+        </PetPrint>
+      )}
+    />
   );
 }

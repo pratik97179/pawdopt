@@ -1,0 +1,87 @@
+.back {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  height: 100%;
+  padding: 1.5rem 1.15rem 1.1rem;
+}
+
+.name {
+  font-family: var(--face-play);
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.about {
+  margin-top: 0.25rem;
+  color: var(--color-ink-soft);
+  font-size: var(--text-note-size);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem 0.75rem;
+  font-size: var(--text-note-size);
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.facts li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.sticker {
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+}
+
+.waiting {
+  align-self: flex-start;
+  padding: 0.3rem 0.75rem;
+  border-radius: var(--round-photo);
+  background: var(--material-label);
+  box-shadow: var(--shadow-paper);
+  font-size: var(--text-note-size);
+  font-weight: 600;
+  rotate: -1.5deg;
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-top: auto;
+  padding-top: 0.3rem;
+}
+
+@container (width > 380px) {
+  .back {
+    gap: 1.5rem;
+    padding: 2.4rem 1.9rem 1.6rem;
+  }
+
+  .name {
+    font-size: 2.5rem;
+  }
+
+  .about,
+  .facts {
+    font-size: 1.0625rem;
+  }
+
+  .facts {
+    gap: 1.4rem 1.25rem;
+  }
+
+  .sticker {
+    width: 3.75rem;
+    height: 3.75rem;
+  }
+}

@@ -1,4 +1,5 @@
 import type { Ref } from "react";
+import { FlipCard } from "@/ui/pets/FlipCard/FlipCard";
 import { CardFace } from "./CardFace";
 import type { DeckCardData } from "./deckCard.utils";
 import styles from "./MatchDeck.module.css";
@@ -14,9 +15,7 @@ const TURNS = [-1, 3.5, -4] as const;
  * @param index zero-based place in the deck
  * @param total number of cards in the deck
  * @param innerRef ref to the card element
- * @param open true while the card shows its details
- * @param onToggle called when the front card is clicked
- * @param onProfile called as its profile link is followed
+ * @param onTurn told when the card turns over and when it is back
  */
 export function DeckCard({
   pet,
@@ -24,20 +23,17 @@ export function DeckCard({
   index,
   total,
   innerRef,
-  open = false,
-  onToggle,
-  onProfile,
+  onTurn,
 }: Readonly<{
   pet: DeckCardData;
   position: 0 | 1 | 2 | "hide";
   index: number;
   total: number;
   innerRef?: Ref<HTMLElement>;
-  open?: boolean;
-  onToggle?: () => void;
-  onProfile?: () => void;
+  onTurn?: (turned: boolean) => void;
 }>) {
   const front = position === 0;
+  const tilt = position === "hide" ? 0 : TURNS[position];
   return (
     <article
       ref={innerRef}
@@ -48,15 +44,23 @@ export function DeckCard({
       aria-hidden={front ? undefined : true}
       inert={front ? undefined : true}
     >
-      <CardFace
+      <FlipCard
         pet={pet}
-        spot={front ? "deck" : undefined}
-        turn={position === "hide" ? 0 : TURNS[position]}
-        priority={front}
-        blank={!front}
-        open={open}
-        onToggle={onToggle}
-        onProfile={onProfile}
+        spot="deck"
+        tilt={tilt}
+        pin={{ size: "large" }}
+        anchor="bottom"
+        still={!front}
+        onTurn={onTurn}
+        face={(loose) => (
+          <CardFace
+            pet={pet}
+            spot={front && !loose ? "deck" : undefined}
+            turn={loose ? 0 : tilt}
+            priority={front}
+            blank={!front}
+          />
+        )}
       />
     </article>
   );

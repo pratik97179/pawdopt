@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 import type { MatchPage } from "@/application/use-cases/discovery/GetMatches";
+import { pet as traits } from "@/domain/matching/fixtures";
 import { toMatchSummary } from "./matchSummary";
 
 const page: MatchPage = {
@@ -15,10 +16,12 @@ const page: MatchPage = {
         name: "Biscuit",
         species: "dog",
         breed: "Beagle",
+        sex: "male",
         ageMonths: 24,
         maxAloneHours: 4,
         photo: { pathBase: "/seed/biscuit", alt: "Biscuit the beagle" },
       },
+      traits: traits({ goodWithCats: "no", goodWithDogs: "unknown", maxAloneHours: 4, distanceKm: 3.2, waitingDays: 41 }),
       score: 80,
       reasons: ["Fine in a flat", "Good with kids"],
       distanceKm: 3.2,
@@ -37,10 +40,14 @@ it("keeps the total as the count and builds a card per item", () => {
       name: "Biscuit",
       species: "dog",
       announce: "Biscuit, beagle, 2 years",
-      about: "Beagle, 2 years",
-      detail: "Beagle, 2 years, 3 km away",
-      distance: "3 km away",
-      reasons: ["Fine in a flat", "Good with kids"],
+      breed: "Beagle",
+      about: "Beagle, 2 years, male",
+      distanceShort: "3 km",
+      facts: [
+        { text: "Good with kids", sticker: "kids" },
+        { text: "Settles in flats", sticker: "flat" },
+        { text: "Fine alone for 4 hours", sticker: "few" },
+      ],
       waitingDays: 41,
       photo: { pathBase: "/seed/biscuit", alt: "Biscuit the beagle" },
     },

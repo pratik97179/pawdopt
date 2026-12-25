@@ -1,0 +1,142 @@
+.host {
+  position: relative;
+  container-type: inline-size;
+  height: 100%;
+}
+
+.host[data-turned] > * {
+  visibility: hidden;
+}
+
+/* The whole card is the button. */
+.button {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 0;
+  border: 0;
+  border-radius: var(--round-paper);
+  background: none;
+  transform-origin: 50% 0;
+  cursor: pointer;
+}
+
+.button:focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 6px;
+}
+
+/* The scroll margins are the room the bars take, which the open card stays clear of. */
+.flyer {
+  --thickness: 11px;
+
+  position: absolute;
+  z-index: 50;
+  transform-origin: 50% 0;
+  perspective: 1500px;
+  scroll-margin-block: calc(var(--size-nav) + 0.5rem) calc(var(--size-tabbar) + 1rem);
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
+.flyer[data-big] {
+  --thickness: 15px;
+}
+
+@media (width >= 64rem) {
+  .flyer {
+    scroll-margin-bottom: 0.75rem;
+  }
+}
+
+.hung,
+.lifted,
+.shade,
+.pin {
+  position: absolute;
+  pointer-events: none;
+}
+
+.hung {
+  inset: 55% 4% 0.3rem;
+  border-radius: 0 0 45% 45% / 0 0 0.875rem 0.875rem;
+  box-shadow: var(--shadow-hung);
+}
+
+.lifted {
+  inset: 4% 3% -2%;
+  border-radius: 1.5rem;
+  background: var(--ref-color-umber-a45);
+  filter: blur(16px);
+}
+
+.slab {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 50% calc(var(--thickness) / -2);
+  transform-style: preserve-3d;
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--round-paper);
+  backface-visibility: hidden;
+}
+
+.front {
+  container-type: inline-size;
+}
+
+/* The flyer casts the card's shadow itself, flat on the board. */
+.front > :first-child::before {
+  display: none;
+}
+
+.rear {
+  overflow: hidden;
+  background: var(--material-print);
+  box-shadow: var(--shadow-paper);
+  transform: translateZ(calc(var(--thickness) * -1)) rotateY(180deg);
+}
+
+.back {
+  position: absolute;
+  top: 0;
+  left: 0;
+  container-type: inline-size;
+}
+
+.shade {
+  inset: 0;
+  z-index: 5;
+  border-radius: var(--round-paper);
+  background: var(--ref-color-umber-a45);
+}
+
+.edge {
+  position: absolute;
+  width: var(--thickness);
+  background: var(--material-card-edge);
+  transform-origin: 0 0;
+}
+
+.edge[data-side] {
+  top: calc(var(--round-paper) - 0.4px);
+  height: calc(100% - 2 * var(--round-paper) + 0.8px);
+  transform: rotateY(90deg);
+}
+
+.edge[data-side="left"] {
+  left: 0;
+}
+
+.edge[data-side="right"] {
+  left: 100%;
+}
+
+.pin {
+  inset: 0;
+  z-index: 6;
+  transform-origin: 50% 0;
+}

@@ -1,3 +1,4 @@
+import { CardBack } from "@/ui/pets/FlipCard/CardBack";
 import { CardFace } from "./CardFace";
 import type { DeckCardData } from "./deckCard.utils";
 import styles from "./TornCard.module.css";
@@ -6,15 +7,21 @@ import styles from "./TornCard.module.css";
  * A card just torn off its pin: the print drops away and fades, and the scrap
  * left under the pin follows. Decorative; the deck has already moved on.
  * @param pet the card's content
- * @param open whether its details were showing
+ * @param turned whether its back was showing
  * @param onGone called once both pieces are out of sight
  */
 export function TornCard({
   pet,
-  open,
+  turned,
   onGone,
-}: Readonly<{ pet: DeckCardData; open: boolean; onGone: () => void }>) {
-  const face = <CardFace pet={pet} turn={-1} open={open} />;
+}: Readonly<{ pet: DeckCardData; turned: boolean; onGone: () => void }>) {
+  const face = turned ? (
+    <div className={styles.back}>
+      <CardBack pet={pet} />
+    </div>
+  ) : (
+    <CardFace pet={pet} turn={-1} />
+  );
   return (
     <div className={styles.torn} aria-hidden="true" inert>
       <div className={styles.body}>{face}</div>

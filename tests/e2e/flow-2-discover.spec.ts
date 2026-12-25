@@ -207,12 +207,15 @@ test("the deck shows the best fits with reasons and a link to meet the pet", asy
   const flip = first.getByRole("button", { name: /^More about / });
   await expect(flip).toHaveAttribute("aria-expanded", "false");
   await flip.click();
-  await expect(flip).toHaveAttribute("aria-expanded", "true");
-  await expect(first.getByRole("list", { name: "Why it fits" })).toBeVisible();
-  await expect(first.getByRole("link", { name: /'s profile$/ })).toHaveAttribute(
+  const card = page.getByRole("dialog");
+  await expect(card.getByRole("list", { name: "Good to know" })).toBeVisible();
+  await expect(card.getByRole("link", { name: /'s profile$/ })).toHaveAttribute(
     "href",
     /^\/pets\/.+/,
   );
+  await page.keyboard.press("Escape");
+  await expect(card).toHaveCount(0);
+  await expect(flip).toBeFocused();
   await expect(page.getByRole("link", { name: /^Meet / })).toHaveAttribute(
     "href",
     /^\/pets\/.+/,

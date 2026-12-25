@@ -15,11 +15,11 @@ import styles from "./MatchDeck.module.css";
 
 export type DeckLoosen = Readonly<{ label: string; selection: MatchSelection }>;
 
-type Torn = Readonly<{ pet: DeckCardData; open: boolean }>;
+type Torn = Readonly<{ pet: DeckCardData; turned: boolean }>;
 
 /**
  * The best-fitting pets as photo cards on one pin: the front card, with two
- * showing behind it. Clicking the front card opens its details in place.
+ * showing behind it. Clicking the front card turns it over.
  * "Not for me" tears it off: `onDismiss` runs and the next card is in front at
  * once, while the torn one drops away above it, so passes can follow each
  * other as fast as the adopter likes.
@@ -50,7 +50,7 @@ export function MatchDeck({
 }>) {
   const [torn, setTorn] = useState<readonly Torn[]>([]);
   const [announcement, setAnnouncement] = useState("");
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [turned, setTurned] = useState(false);
   const front = useRef<HTMLElement>(null);
   const top = cards[0];
 
@@ -58,7 +58,8 @@ export function MatchDeck({
 
   const pass = () => {
     if (!top) return;
-    if (!isCalm()) setTorn((list) => [...list, { pet: top, open: openId === top.id }]);
+    if (!isCalm()) setTorn((list) => [...list, { pet: top, turned }]);
+    setTurned(false);
     setAnnouncement(cards[1]?.announce ?? "");
     onDismiss(top.id);
   };
@@ -84,13 +85,7 @@ export function MatchDeck({
             index={index}
             total={cards.length}
             innerRef={index === 0 ? front : undefined}
-            open={index === 0 && pet.id === openId}
-            onToggle={
-              index === 0
-                ? () => setOpenId(openId === pet.id ? null : pet.id)
-                : undefined
-            }
-            onProfile={lead}
+            onTurn={index === 0 ? setTurned : undefined}
           />
         ))}
         {top ? null : hidden > 0 ? (
@@ -112,15 +107,15 @@ export function MatchDeck({
             }
           />
         )}
-        {torn.map(({ pet, open }) => (
+        {torn.map(({ pet, turned }) => (
           <TornCard
             key={pet.id}
             pet={pet}
-            open={open}
+            turned={turned}
             onGone={() => setTorn((list) => list.filter((left) => left.pet.id !== pet.id))}
           />
         ))}
-        <Pin size="large" />
+        {!turned && <Pin size="large" />}
       </div>
       {top && (
         <>

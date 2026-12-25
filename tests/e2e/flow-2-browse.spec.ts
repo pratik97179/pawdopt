@@ -34,8 +34,19 @@ test("a visitor browses every pet and filters are kept in the URL", async ({
   await expect(countText(page)).toBeVisible();
   const all = await total(page);
   expect(all).toBeGreaterThan(0);
-  const tile = page.getByRole("link", { name: / \d+ days/ }).first();
-  await expect(tile).toHaveAttribute("href", /^\/pets\/.+/);
+  const tile = page.getByRole("button", { name: / \d+ days$/ }).first();
+  const card = page.getByRole("dialog");
+  await clickUntil(
+    () => tile.click(),
+    () => expect(card).toBeVisible({ timeout: 2000 }),
+  );
+  await expect(card.getByRole("link", { name: /'s profile$/ })).toHaveAttribute(
+    "href",
+    /^\/pets\/.+/,
+  );
+  await page.keyboard.press("Escape");
+  await expect(card).toHaveCount(0);
+  await expect(tile).toBeFocused();
 
   const cats = page
     .getByRole("group", { name: "Filters" })
@@ -107,9 +118,11 @@ test("on a phone, the Filters sheet applies and closes", async ({ page }) => {
 });
 
 const distances = async (page: Page) =>
-  (await page.getByRole("link", { name: / \d+ days/ }).allInnerTexts()).map(
-    (text) => Number(text.match(/(\d+) km away/)?.[1] ?? 0),
-  );
+  (
+    await page
+      .getByRole("button", { name: / \d+ days$/ })
+      .evaluateAll((cards) => cards.map((card) => card.getAttribute("aria-label") ?? ""))
+  ).map((text) => Number(text.match(/, (\d+) km away/)?.[1] ?? 0));
 
 test("a visitor sorts pets and best fit leads when answers are known", async ({
   page,

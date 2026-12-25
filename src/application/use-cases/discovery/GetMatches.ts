@@ -3,6 +3,7 @@ import {
   type MatchCriteria,
   type Place,
 } from "@/domain/matching/criteria";
+import type { MatchablePet } from "@/domain/matching/MatchablePet";
 import { reasons } from "@/domain/matching/reasons";
 import { score } from "@/domain/matching/score";
 import { domainError } from "@/domain/shared/DomainError";
@@ -19,6 +20,7 @@ import {
 
 export type MatchItem = Readonly<{
   pet: PetSummary;
+  traits: MatchablePet;
   score: number;
   reasons: readonly string[];
   distanceKm: number;
@@ -95,6 +97,7 @@ export async function getMatches(
   const ranked = visible
     .map(({ pet, traits }) => ({
       pet,
+      traits,
       score: score(traits, criteria),
       reasons: reasons(traits, criteria),
       distanceKm: traits.distanceKm,

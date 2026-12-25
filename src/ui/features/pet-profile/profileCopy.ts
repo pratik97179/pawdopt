@@ -1,9 +1,7 @@
 import type { PetProfile } from "@/application/ports/PetRepository";
 import type { IconName } from "@/ui/system/primitives/Icon/names";
-import {
-  ageLabel,
-  WAITING_PILL_DAYS,
-} from "@/ui/pets/MatchDeck/deckCard.utils";
+import { ageLabel } from "@/ui/pets/MatchDeck/deckCard.utils";
+import { WAITING_PILL_DAYS } from "@/ui/pets/petCard";
 
 export type Trait = Readonly<{ icon: IconName; title: string; detail: string }>;
 export type Need = Readonly<{ label: string; level: number; value: string }>;
