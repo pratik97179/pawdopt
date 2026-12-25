@@ -32,7 +32,11 @@ type Look = Readonly<{
 
 /** Inline colour for an action that sits on a mat's shade; undefined without one. */
 export const tintOf = (tint: Mat | undefined) =>
-  tint && ({ "--action-tint": `var(--mat-${tint})` } as CSSProperties);
+  tint &&
+  ({
+    "--action-tint": `var(--mat-${tint})`,
+    "--action-lettering": `var(--lettering-${tint})`,
+  } as CSSProperties);
 
 type Excluded = keyof Look | "className" | "style";
 

@@ -1,6 +1,6 @@
 .sentence {
   position: relative;
-  color: var(--color-ink);
+  color: var(--lettering-pencil);
   font-family: var(--text-sentence-family);
   font-size: 1.5rem;
   font-weight: 500;
@@ -16,12 +16,5 @@
   .sentence {
     font-size: 1.25rem;
     line-height: 2.75;
-  }
-}
-
-@media (width < 23.75rem) {
-  .sentence {
-    font-size: 1.125rem;
-    line-height: 2.9;
   }
 }

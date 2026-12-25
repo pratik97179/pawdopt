@@ -124,11 +124,13 @@
 .action:where([data-emphasis="hero"]) {
   --action-fill: var(--sticker-coral);
   --action-fill-hover: var(--sticker-coral-deep);
+  --action-ink: var(--lettering-coral);
 }
 
 .action:where([data-emphasis="primary"]) {
   --action-fill: var(--sticker-sun);
   --action-fill-hover: var(--sticker-sun-deep);
+  --action-ink: var(--lettering-sun);
 }
 
 .action:where([data-emphasis="secondary"]) {
@@ -143,11 +145,13 @@
 .action:where([data-tint]) {
   --action-fill: var(--action-tint);
   --action-fill-hover: color-mix(in srgb, var(--action-tint), var(--color-ink) 6%);
+  --action-ink: var(--action-lettering);
 }
 
 .action:where([aria-pressed="true"], [data-set]) {
   --action-fill: var(--sticker-coral);
   --action-fill-hover: var(--sticker-coral-deep);
+  --action-ink: var(--lettering-coral);
 }
 
 .action:where([data-intent="critical"]) {

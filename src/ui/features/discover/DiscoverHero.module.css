@@ -46,6 +46,6 @@
 
   .lines {
     gap: 0.8rem;
-    padding-block: 0;
+    padding: 1.4rem 1.2rem;
   }
 }

@@ -14,9 +14,6 @@ const word = (page: Page, label: string) =>
   page.getByRole("button", { name: new RegExp(`^${label}:`) });
 
 const choose = async (page: Page, label: string, option: string) => {
-  const change = page.getByRole("button", { name: "Change your answers" });
-  if ((await change.isVisible()) && !(await word(page, label).isVisible()))
-    await change.click();
   await word(page, label).click();
   const list = page.getByRole("listbox", { name: label });
   await list.getByRole("option", { name: option }).click();
@@ -178,7 +175,7 @@ test("searching an area, picking it and setting the radius updates the count and
   await expect(
     page.getByRole("group", { name: "Pets that fit" }),
   ).not.toHaveAttribute("aria-busy", "true");
-  await expect(page.getByRole("link", { name: "See them all" })).toHaveAttribute(
+  await expect(page.getByRole("link", { name: /^See \d+ pets?$/ })).toHaveAttribute(
     "href",
     /near=Koramangala&lat=12\.935192&lng=77\.62448&radius=15/,
   );
@@ -393,7 +390,7 @@ test("the whole Discover screen fits the viewport and links to every pet that fi
     ),
   ).toBe(true);
   await expect(
-    page.getByRole("link", { name: "See them all" }),
+    page.getByRole("link", { name: /^See \d+ pets?$/ }),
   ).toHaveAttribute(
     "href",
     /^\/pets\?home=flat&household=adults&away=few_hours/,

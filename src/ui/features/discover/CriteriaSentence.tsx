@@ -7,18 +7,10 @@ import {
   HOUSEHOLDS,
   type CriteriaAnswers,
 } from "@/domain/matching/criteria";
-import type { StickerChoice } from "@/ui/system/compositions/burst/StickerOptions";
 import { SentenceChoice } from "@/ui/system/compositions/SentenceChoice/SentenceChoice";
 import { Flow } from "@/ui/system/foundations/motion/Flow";
-import { LOOKS } from "./criteriaLooks";
+import { choicesOf } from "./criteriaLooks";
 import styles from "./CriteriaSentence.module.css";
-
-const choices = <K extends keyof typeof LOOKS>(keys: readonly K[]): StickerChoice<K>[] =>
-  keys.map((value) => ({
-    value,
-    label: LOOKS[value].words,
-    sticker: LOOKS[value].sticker,
-  }));
 
 /** Each word as its own box, so `Flow` can glide it when line breaks move. */
 function Words({ text }: Readonly<{ text: string }>) {
@@ -51,7 +43,7 @@ export function CriteriaSentence({
         <SentenceChoice
           label="Home"
           tint="sage"
-          choices={choices(HOME_KINDS)}
+          choices={choicesOf(HOME_KINDS)}
           value={value.home}
           onValueChange={(home) => onValueChange({ home })}
         />{" "}
@@ -60,7 +52,7 @@ export function CriteriaSentence({
         <SentenceChoice
           label="Household"
           tint="peach"
-          choices={choices(HOUSEHOLDS)}
+          choices={choicesOf(HOUSEHOLDS)}
           value={value.household}
           onValueChange={(household) => onValueChange({ household })}
         />{" "}
@@ -69,7 +61,7 @@ export function CriteriaSentence({
         <SentenceChoice
           label="Time away"
           tint="sky"
-          choices={choices(AWAY_SPANS)}
+          choices={choicesOf(AWAY_SPANS)}
           value={value.away}
           onValueChange={(away) => onValueChange({ away })}
         />

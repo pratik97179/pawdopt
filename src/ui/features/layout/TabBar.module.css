@@ -49,7 +49,7 @@
     inset 0 0 0 2.5px var(--sticker-edge),
     0 -1px 2px var(--ref-color-umber-a25),
     0 -5px 9px -2px var(--ref-color-umber-a20);
-  color: var(--color-ink);
+  color: var(--tab-lettering);
   font-family: var(--face-play);
   font-size: 0.75rem;
   font-weight: 600;

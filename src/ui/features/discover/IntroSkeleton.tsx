@@ -9,13 +9,11 @@ export function IntroSkeleton() {
       <div className={styles.place}>
         <Placeholder width="9rem" height="2.25rem" round="card" />
       </div>
-      <div className={note.slot}>
-        <div className={note.note}>
-          <div className={styles.lines}>
-            <Placeholder width="80%" height="1.75rem" />
-            <Placeholder width="92%" height="1.75rem" />
-            <Placeholder width="48%" height="1.75rem" />
-          </div>
+      <div className={note.note}>
+        <div className={styles.lines}>
+          <Placeholder width="80%" height="1.75rem" />
+          <Placeholder width="92%" height="1.75rem" />
+          <Placeholder width="48%" height="1.75rem" />
         </div>
       </div>
     </div>

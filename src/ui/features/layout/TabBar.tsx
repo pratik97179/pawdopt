@@ -22,7 +22,11 @@ import { useTabSlide } from "./useTabSlide";
 const TURNS = [-1.2, 0.8, -0.6, 1.1, -0.9] as const;
 
 const look = (tint: Mat, index: number) =>
-  ({ "--tab-tint": `var(--mat-${tint})`, "--tab-turn": `${TURNS[index]}deg` }) as CSSProperties;
+  ({
+    "--tab-tint": `var(--mat-${tint})`,
+    "--tab-lettering": `var(--lettering-${tint})`,
+    "--tab-turn": `${TURNS[index]}deg`,
+  }) as CSSProperties;
 
 /**
  * Bottom navigation on phones: loose divider tabs, as in a file. The tab of the page in view

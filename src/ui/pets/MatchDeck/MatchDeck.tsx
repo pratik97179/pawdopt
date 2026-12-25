@@ -28,7 +28,6 @@ type Torn = Readonly<{ pet: DeckCardData; turned: boolean }>;
  * @param hidden how many fitting pets are hidden by dismissals
  * @param loosen the one change that would give matches when none fit
  * @param busy marks the deck as updating while new matches load
- * @param resting whether the deck is out of reach for now, such as under an open note
  * @param onDismiss called with the pet id as soon as it is passed
  * @param onLoosen called when the suggested change is chosen
  */
@@ -38,7 +37,6 @@ export function MatchDeck({
   hidden,
   loosen,
   busy = false,
-  resting = false,
   onDismiss,
   onLoosen,
 }: Readonly<{
@@ -47,7 +45,6 @@ export function MatchDeck({
   hidden: number;
   loosen: DeckLoosen | null;
   busy?: boolean;
-  resting?: boolean;
   onDismiss: (petId: string) => void;
   onLoosen: (selection: MatchSelection) => void;
 }>) {
@@ -70,7 +67,7 @@ export function MatchDeck({
   const browse = { label: "Browse every pet", href: "/pets" };
 
   return (
-    <div className={styles.column} inert={resting || undefined}>
+    <div className={styles.column}>
       <div
         className={styles.deck}
         data-deck

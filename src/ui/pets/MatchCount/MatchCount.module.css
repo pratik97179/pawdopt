@@ -1,34 +1,9 @@
-.result {
-  margin: 0;
-  color: var(--color-ink-soft);
-  font-size: var(--text-note-size);
-}
-
 .count {
-  display: inline-block;
-}
-
-.scope {
   position: absolute;
   width: 1px;
   height: 1px;
+  margin: 0;
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-
-.count[data-bump] {
-  animation: bump var(--motion-spring-liquid-duration) var(--motion-spring-liquid);
-}
-
-@keyframes bump {
-  50% {
-    transform: scale(1.06);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .count[data-bump] {
-    animation: none;
-  }
 }
