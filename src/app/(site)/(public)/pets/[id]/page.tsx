@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { getActor } from "@/composition/auth";
 import { Breadcrumbs } from "@/ui/features/layout/Breadcrumbs";
 import { PageGrid } from "@/ui/features/layout/PageGrid";
 import { Gallery } from "@/ui/pets/Gallery/Gallery";
 import { ApplyPanel } from "@/ui/features/pet-profile/ApplyPanel";
+import { OwnPetPanel } from "@/ui/features/pet-profile/OwnPetPanel";
 import { PetHeader } from "@/ui/features/pet-profile/PetHeader";
 import {
   FitSection,
@@ -31,7 +33,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 /** One pet: photos, fit, story, needs, owner and how to apply. */
 export default async function PetProfilePage({ params }: Props) {
-  const result = await loadPet((await params).id);
+  const [result, actor] = await Promise.all([
+    loadPet((await params).id),
+    getActor(),
+  ]);
   if (!result.ok) notFound();
   const { pet, fitReasons } = result.value;
   const kind = pet.species === "dog" ? "Dogs" : "Cats";
@@ -61,7 +66,11 @@ export default async function PetProfilePage({ params }: Props) {
               <OwnerBlock owner={pet.owner} area={pet.area} />
             </div>
             <div className={styles.side}>
-              <ApplyPanel pet={pet} />
+              {actor?.userId === pet.owner.id ? (
+                <OwnPetPanel pet={pet} />
+              ) : (
+                <ApplyPanel pet={pet} />
+              )}
             </div>
           </PageGrid>
         </div>

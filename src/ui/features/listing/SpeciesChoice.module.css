@@ -1,0 +1,69 @@
+.faces {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.face {
+  position: relative;
+  text-align: center;
+  cursor: pointer;
+}
+
+.face input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.face img {
+  display: block;
+  width: 4rem;
+  height: 4rem;
+  border-radius: 50%;
+  object-fit: cover;
+  transition:
+    filter var(--motion-duration-overlay) linear,
+    scale var(--motion-spring-liquid-duration) var(--motion-spring-liquid);
+}
+
+.face span {
+  font: 600 1.0625rem/1.4 var(--face-play);
+  white-space: nowrap;
+}
+
+.face :checked ~ span::after {
+  content: "✓" / "";
+  margin-left: 0.25em;
+  color: var(--color-accent-ink);
+}
+
+.faces[data-picked] input:not(:checked) ~ img {
+  filter: grayscale(0.85);
+  scale: 0.8;
+}
+
+.faces[data-picked] input:not(:checked) ~ span {
+  color: var(--color-ink-soft);
+  font-weight: 500;
+}
+
+.face :focus-visible ~ img {
+  outline: var(--border-ring) solid var(--color-focus);
+  outline-offset: 4px;
+}
+
+@media (width >= 68.75rem) {
+  .faces {
+    gap: 1.75rem;
+  }
+
+  .face img {
+    width: clamp(6rem, min(11vw, 17vh), 11rem);
+    height: clamp(6rem, min(11vw, 17vh), 11rem);
+  }
+}

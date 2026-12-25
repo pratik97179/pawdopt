@@ -26,6 +26,12 @@ const FRAME_REM = 0.625;
 /** The least room between the card and the top of the screen, in rem. */
 const EDGE_REM = 0.25;
 
+const LINKS = [
+  { href: "/pets/new", label: "List a pet", icon: "plus" },
+  { href: "/my-pets", label: "My pets", icon: "paw" },
+  { href: "/settings", label: "Settings", icon: "settings" },
+] as const;
+
 /**
  * Avatar button that grows into the signed-in user's card, the way the
  * location pill does: the avatar stays put as the card's corner and the card
@@ -117,17 +123,20 @@ export function AccountMenu({ account }: Readonly<{ account: NavAccount }>) {
                   aria-label="Account"
                   className={styles.menu}
                 >
-                  <Link
-                    role="menuitem"
-                    href="/settings"
-                    className={rows.row}
-                    onClick={close}
-                  >
-                    <span className={rows.glyph}>
-                      <Icon name="settings" size={20} />
-                    </span>
-                    Settings
-                  </Link>
+                  {LINKS.map(({ href, label, icon }) => (
+                    <Link
+                      key={href}
+                      role="menuitem"
+                      href={href}
+                      className={rows.row}
+                      onClick={close}
+                    >
+                      <span className={rows.glyph}>
+                        <Icon name={icon} size={20} />
+                      </span>
+                      {label}
+                    </Link>
+                  ))}
                   <button
                     type="button"
                     role="menuitem"

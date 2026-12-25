@@ -1,0 +1,287 @@
+/* Narrow screens show one step at a time; wide ones spread two across the page. */
+.form {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+  max-width: 32rem;
+  margin-inline: auto;
+  padding: 0 var(--space-edge) 1.5rem;
+}
+
+.form h1 {
+  margin: 0 0 0.9rem;
+  overflow-wrap: anywhere;
+  outline: 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.progress {
+  order: -1;
+  margin: 0 0 0.15rem;
+  color: var(--color-ink-soft);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.step {
+  display: none;
+  flex: 1;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.step h1 {
+  margin-bottom: 0;
+}
+
+.form[data-at="0"] [data-step="0"],
+.form[data-at="1"] [data-step="1"],
+.form[data-at="2"] [data-step="2"],
+.form[data-at="3"] [data-step="3"] {
+  display: flex;
+}
+
+.print {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.kind {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 1rem;
+}
+
+.hint {
+  margin: 0;
+  color: var(--color-ink-soft);
+  font-size: 0.9375rem;
+}
+
+.life {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.alone {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  white-space: nowrap;
+}
+
+.spread {
+  display: none;
+}
+
+.dock {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 75;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 0.75rem max(var(--space-edge), calc(50vw - 14.5rem))
+    calc(0.75rem + env(safe-area-inset-bottom));
+  background: var(--color-canvas);
+}
+
+.dock > :last-child {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+}
+
+.back {
+  min-height: var(--size-control);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-ink);
+  font: inherit;
+  font-size: 1.0625rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.back[data-first] {
+  display: none;
+}
+
+@media (47.5rem <= width < 68.75rem) {
+  .form {
+    padding-bottom: 4rem;
+  }
+}
+
+@media (width < 23.5rem) {
+  .alone,
+  .kind {
+    display: block;
+  }
+}
+
+@media (width >= 68.75rem) {
+  .form {
+    display: grid;
+    grid-template-rows: auto auto minmax(0, 1fr) auto auto auto;
+    gap: 0 clamp(2.5rem, 5vw, 6rem);
+    max-width: none;
+    padding: 0 5vw;
+  }
+
+  .form[data-at="0"],
+  .form[data-at="1"] {
+    grid-template-columns: minmax(20rem, 1.05fr) minmax(21rem, 1fr) auto;
+  }
+
+  .form[data-at="2"],
+  .form[data-at="3"] {
+    grid-template-columns:
+      minmax(23rem, 1fr) minmax(18rem, 0.95fr)
+      minmax(20rem, 1.15fr);
+  }
+
+  .form:is([data-at="0"], [data-at="1"]) :is([data-step="0"], [data-step="1"]),
+  .form:is([data-at="2"], [data-at="3"]) :is([data-step="2"], [data-step="3"]) {
+    display: contents;
+  }
+
+  .form :is([data-step="1"], [data-step="3"]) h1 {
+    display: none;
+  }
+
+  .progress,
+  .form h1 {
+    grid-column: 1 / -1;
+  }
+
+  .form h1 {
+    margin-bottom: 1.25rem;
+    font-size: 2.25rem;
+  }
+
+  .print,
+  .life {
+    grid-row: 3 / 6;
+    grid-column: 1;
+  }
+
+  .kind {
+    display: flex;
+    grid-row: 3;
+    grid-column: 2;
+    flex-direction: column;
+    justify-content: space-evenly;
+  }
+
+  .age {
+    grid-row: 4;
+    grid-column: 2;
+    margin-bottom: 1rem;
+  }
+
+  .weight {
+    grid-row: 5;
+    grid-column: 2;
+  }
+
+  .facts {
+    display: grid;
+    grid-row: 3 / 6;
+    grid-column: 3;
+  }
+
+  .life {
+    justify-content: space-between;
+  }
+
+  .alone {
+    justify-content: flex-start;
+  }
+
+  .alone > :first-child {
+    width: 10rem;
+  }
+
+  .form [data-step="3"] > [data-field] {
+    grid-row: 3 / 6;
+    min-height: 0;
+  }
+
+  .single {
+    display: none;
+  }
+
+  .spread {
+    display: inline;
+  }
+
+  .dock {
+    position: static;
+    z-index: auto;
+    grid-row: 6;
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+    padding: 1.25rem 0 0;
+    background: none;
+  }
+
+  .dock > :last-child {
+    flex: 0 0 18rem;
+  }
+
+  .back[data-first-spread] {
+    display: none;
+  }
+}
+
+@media (width >= 68.75rem) and (height < 47.5rem) {
+  .form h1 {
+    margin-bottom: 0.75rem;
+    font-size: 1.875rem;
+  }
+
+  .age {
+    margin-bottom: 0.5rem;
+  }
+
+  .life {
+    gap: 0.2rem;
+  }
+
+  .dock {
+    padding-top: 0.75rem;
+  }
+}
+
+@media (width < 47.5rem) {
+  /* Keeps a field the keyboard moves to clear of the button bar. */
+  .form :is(input, button, textarea) {
+    scroll-margin-block: 1rem 7rem;
+  }
+}
+
+@media (width < 47.5rem) and (height < 47.5rem) {
+  .form {
+    padding-bottom: 0.4rem;
+  }
+
+  .form h1 {
+    font-size: 1.5rem;
+  }
+
+  .step {
+    gap: 0.6rem;
+  }
+
+  .life {
+    gap: 0.1rem;
+  }
+}

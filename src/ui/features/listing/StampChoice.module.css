@@ -1,0 +1,158 @@
+.sheet {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.sheet legend {
+  margin-bottom: 0.4rem;
+}
+
+.stamps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 0.7rem;
+}
+
+.stamp {
+  position: relative;
+  display: block;
+  filter: drop-shadow(0 1px 1px rgb(35 31 28 / 0.18))
+    drop-shadow(0 6px 10px rgb(35 31 28 / 0.12));
+  cursor: pointer;
+  transition:
+    rotate var(--motion-spring-liquid-duration) var(--motion-spring-liquid),
+    scale var(--motion-spring-liquid-duration) var(--motion-spring-liquid);
+}
+
+.stamp input {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* Sizes are multiples of the 12px perforation, so the teeth end evenly. */
+.paper {
+  display: flex;
+  flex-direction: column;
+  width: 96px;
+  height: 108px;
+  padding: 0.6rem;
+  background: var(--color-card);
+  mask:
+    linear-gradient(#000 0 0) center / calc(100% - 12px) calc(100% - 12px)
+      no-repeat,
+    radial-gradient(circle, #0000 3.4px, #000 3.9px) -6px -6px / 12px 12px;
+}
+
+.face {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  margin-bottom: 0.3rem;
+  background: var(--color-well);
+  color: var(--color-ink-soft);
+  transition: background var(--motion-duration-overlay) linear;
+}
+
+.name {
+  display: flex;
+  align-items: flex-end;
+  min-height: 2.2em;
+  font-size: 0.8125rem;
+  font-weight: 650;
+  line-height: 1.1;
+}
+
+.stamp:has(:checked) {
+  rotate: var(--turn);
+  scale: 1.04;
+}
+
+.stamp :checked + .paper .face {
+  background: var(--ink);
+  color: var(--color-ink);
+}
+
+.stamp:has(:focus-visible) {
+  outline: var(--border-ring) solid var(--color-focus);
+  outline-offset: 4px;
+}
+
+.postmark {
+  position: absolute;
+  top: -0.3rem;
+  right: -0.3rem;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 2px solid var(--color-accent-ink);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-card) 88%, transparent);
+  color: var(--color-accent-ink);
+  font: 700 0.875rem / 1 var(--face-play);
+  opacity: 0;
+  rotate: -14deg;
+  scale: 1.7;
+  transition:
+    opacity var(--motion-duration-tap) linear,
+    scale var(--motion-spring-snappy-duration) var(--motion-spring-snappy);
+}
+
+.stamp :checked ~ .postmark {
+  opacity: 1;
+  scale: 1;
+}
+
+@media (width >= 68.75rem) {
+  .sheet {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .stamps {
+    display: grid;
+    flex: 1;
+    grid-template-columns: repeat(2, auto);
+    align-content: space-between;
+    gap: 0.6rem 1.5rem;
+  }
+
+  .paper {
+    width: 132px;
+    height: round(down, clamp(108px, 20vh, 192px), 12px);
+  }
+
+  .stamp:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .stamp:last-child .paper {
+    width: 288px;
+  }
+
+  .name {
+    font-size: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stamp,
+  .postmark {
+    transition: none;
+  }
+}
+
+@media (width < 47.5rem) and (height < 47.5rem) {
+  .paper {
+    height: 96px;
+  }
+}

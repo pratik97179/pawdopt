@@ -1,4 +1,5 @@
 import type { GeoPoint } from "@/domain/geo/haversine";
+import type { AreaPoint } from "@/application/ports/AreaRepository";
 import type { Place } from "@/domain/matching/criteria";
 
 const BASE = "https://api.mapbox.com/search/geocode/v6";
@@ -19,9 +20,13 @@ type Feature = Readonly<{
     name: string;
     feature_type: string;
     place_formatted?: string;
+    context?: Readonly<{ place?: Readonly<{ name: string }> }>;
     coordinates: Readonly<{ latitude: number; longitude: number }>;
   }>;
 }>;
+
+const BIG_CITIES =
+  /\b(Mumbai|Delhi|Bengaluru|Bangalore|Hyderabad|Chennai|Kolkata|Pune|Ahmedabad|Jaipur|Lucknow|Surat|Kochi|Chandigarh|Gurugram|Gurgaon|Noida|Goa)\b/i;
 
 const isShort = (name: string) =>
   name.trim().split(/\s+/).length <= MAX_WORDS;
@@ -56,11 +61,15 @@ export function toPlaces(features: readonly Feature[]): PlaceResult[] {
  * @returns a name of at most three words, or null
  */
 export function areaName(features: readonly Feature[]): string | null {
+  return areaFeature(features)?.properties.name.trim() ?? null;
+}
+
+function areaFeature(features: readonly Feature[]): Feature | undefined {
   const short = features.filter(({ properties }) => isShort(properties.name));
-  const best =
+  return (
     short.find(({ properties }) => properties.feature_type === "locality") ??
-    short[0];
-  return best?.properties.name.trim() ?? null;
+    short[0]
+  );
 }
 
 async function geocode(
@@ -80,20 +89,36 @@ async function geocode(
 /**
  * Searches areas, towns and cities by name, nearest to a point first.
  * @param text what the adopter typed
- * @param near the point to rank results around
+ * @param near the point to rank results around; without one, only places in
+ * India are searched, those in its biggest cities first
  * @param signal aborts a search the adopter has typed past
  * @returns up to five places
  */
 export async function searchPlaces(
   text: string,
-  near: GeoPoint,
+  near?: GeoPoint,
   signal?: AbortSignal,
 ): Promise<PlaceResult[]> {
-  const proximity = `${near.lng},${near.lat}`;
+  const search = (reach: Record<string, string>) =>
+    geocode("forward", { ...SEARCH_PARAMS, ...reach, q: text }, signal);
+  if (near) {
+    return toPlaces(await search({ proximity: `${near.lng},${near.lat}` }));
+  }
+  const inBigCity = ({ properties: p }: Feature) =>
+    Number(BIG_CITIES.test(`${p.name} ${p.place_formatted ?? ""}`));
   return toPlaces(
-    await geocode("forward", { ...SEARCH_PARAMS, proximity, q: text }, signal),
+    [...(await search({ country: "in" }))].sort(
+      (a, b) => inBigCity(b) - inBigCity(a),
+    ),
   );
 }
+
+const reverse = ({ lat, lng }: GeoPoint, signal?: AbortSignal) =>
+  geocode(
+    "reverse",
+    { ...AREA_PARAMS, latitude: String(lat), longitude: String(lng) },
+    signal,
+  );
 
 /**
  * Names the area around a point.
@@ -101,11 +126,21 @@ export async function searchPlaces(
  * @returns the area's name, or null when Mapbox has none
  */
 export async function nameArea(point: GeoPoint): Promise<string | null> {
-  return areaName(
-    await geocode("reverse", {
-      ...AREA_PARAMS,
-      latitude: String(point.lat),
-      longitude: String(point.lng),
-    }),
-  );
+  return areaName(await reverse(point));
+}
+
+/**
+ * Names the area around a point and the city it is in.
+ * @param point where the member lives
+ * @param signal aborts a lookup the member has moved past
+ * @returns the area at that point, or null when Mapbox has none
+ */
+export async function areaAt(
+  point: GeoPoint,
+  signal?: AbortSignal,
+): Promise<AreaPoint | null> {
+  const found = areaFeature(await reverse(point, signal))?.properties;
+  if (!found) return null;
+  const name = found.name.trim();
+  return { ...point, name, city: found.context?.place?.name.trim() || name };
 }

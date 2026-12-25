@@ -28,6 +28,7 @@ export function petProfile(overrides: Partial<PetProfile> = {}): PetProfile {
     photos: [],
     area: { name: "Indiranagar", city: "Bengaluru", lat: 12.97, lng: 77.64 },
     owner: {
+      id: "33333333-3333-4333-8333-333333333333",
       name: "Sameer Khan",
       isFoster: true,
       rehomed: 3,

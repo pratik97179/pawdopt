@@ -18,19 +18,23 @@ const EMPTY: PlaceSearch = { results: [], answered: "", failed: false };
 /**
  * Searches areas as the adopter types, dropping answers they have typed past.
  * @param text the search box's text
- * @param near the point to rank results around
+ * @param near the point to rank results around; none searches India, biggest cities first
  * @returns the latest results and the text they answer
  */
-export function usePlaceSearch(text: string, near: GeoPoint): PlaceSearch {
+export function usePlaceSearch(text: string, near?: GeoPoint): PlaceSearch {
   const [search, setSearch] = useState(EMPTY);
   const query = text.trim();
-  const { lat, lng } = near;
+  const { lat, lng } = near ?? {};
 
   useEffect(() => {
     if (!query) return;
     const controller = new AbortController();
     const timer = setTimeout(() => {
-      searchPlaces(query, { lat, lng }, controller.signal).then(
+      searchPlaces(
+        query,
+        lat === undefined || lng === undefined ? undefined : { lat, lng },
+        controller.signal,
+      ).then(
         (results) => setSearch({ results, answered: query, failed: false }),
         () => {
           if (!controller.signal.aborted) {

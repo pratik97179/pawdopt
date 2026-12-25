@@ -54,6 +54,7 @@ export type PetPhoto = Readonly<{
 }>;
 
 export type PetOwner = Readonly<{
+  id: string;
   name: string;
   isFoster: boolean;
   /** Pets they have already found homes for through Pawdopt. */

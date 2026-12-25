@@ -5,6 +5,7 @@ import { FilterBar } from "@/ui/features/browse/FilterBar";
 import { FilterSheet } from "@/ui/features/browse/FilterSheet";
 import { NearbyShelf } from "@/ui/features/browse/NearbyShelf";
 import { FilterParamsProvider } from "@/ui/features/browse/useFilterParams";
+import { Action } from "@/ui/system/primitives/Action/Action";
 import { PageTransition } from "@/ui/system/foundations/motion/ViewTransition";
 import { loadMorePets } from "../actions";
 import {
@@ -45,9 +46,14 @@ export default async function PetsPage({ searchParams }: Props) {
         <FilterParamsProvider>
           <section aria-labelledby="browse-title" className={styles.main}>
             <header className={styles.head}>
-              <h1 id="browse-title" className="type-title-1">
-                Every pet looking for a home
-              </h1>
+              <div className={styles.title}>
+                <h1 id="browse-title" className="type-title-1">
+                  Every pet looking for a home
+                </h1>
+                <Action href="/pets/new" emphasis="secondary" icon="plus">
+                  List a pet
+                </Action>
+              </div>
               <FilterBar
                 previews={previews}
                 total={result.ok ? result.page.total : 0}
