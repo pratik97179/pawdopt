@@ -43,18 +43,8 @@
 
 .pet {
   position: relative;
-  height: calc(520 * var(--u));
+  height: calc(452 * var(--u));
   margin-bottom: calc(8 * var(--u));
-}
-
-.rug {
-  position: absolute;
-  top: calc(367 * var(--u));
-  left: calc(-20 * var(--u));
-  width: calc(528 * var(--u));
-  height: calc(152 * var(--u));
-  max-width: none;
-  filter: drop-shadow(0 3px 2px var(--ref-color-umber-a25));
 }
 
 .name {

@@ -16,13 +16,13 @@ import { useStickerBurst } from "@/ui/system/compositions/burst/useStickerBurst"
 import { useAnchor, type Placement } from "@/ui/system/foundations/behaviours/useAnchor";
 import { Sticker } from "@/ui/system/primitives/Sticker/Sticker";
 import { choicesOf, LOOKS } from "../criteriaLooks";
-import { Lettering, linesOf, type LetteringTint } from "./Lettering";
+import { Lettering, type LetteringTint } from "./Lettering";
 import { MapLens } from "./MapLens";
 import styles from "./StageAnswers.module.css";
 
 const OVER: Placement = { side: "over" };
 /** Width of an answer's doodle in units, the same as in the stylesheet. */
-const DOODLE = 92;
+const DOODLE = 78;
 const ANSWER_ROOM = 320;
 const PLACE_ROOM = 244;
 
@@ -93,7 +93,6 @@ function Answer<V extends keyof typeof LOOKS>({
         type="button"
         className={styles.answer}
         data-spot={spot}
-        data-tall={linesOf(look.words).length > 1 || undefined}
         data-clear
         aria-haspopup="listbox"
         aria-expanded={open}

@@ -10,6 +10,7 @@
 
 .doodle {
   position: absolute;
+  max-width: none;
   overflow: visible;
   filter: drop-shadow(0 calc(3 * var(--u)) calc(2 * var(--u)) var(--ref-color-umber-a25));
   pointer-events: none;

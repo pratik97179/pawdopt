@@ -35,8 +35,6 @@ export function StageLayout({
         <div className={styles.answers}>{answers}</div>
         <div className={styles.middle}>
           <div className={styles.pet} data-busy={busy || undefined} aria-busy={busy || undefined} data-clear>
-            {/* eslint-disable-next-line @next/next/no-img-element -- fixed art, already sized */}
-            <img className={styles.rug} src="/stage/rug.webp" alt="" loading="lazy" draggable={false} />
             {pet}
           </div>
           {pile}

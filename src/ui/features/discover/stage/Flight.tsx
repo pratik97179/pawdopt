@@ -12,7 +12,7 @@ const FLIGHT_MS = 620;
 const STAMP = 0.27;
 
 /**
- * A pet that has just left the rug: a hearted one shrinks into the pile, any other is thrown off
+ * A pet that has just left the middle: a hearted one shrinks into the pile, any other is thrown off
  * the page. Decorative; the page has already moved on.
  * @param leaving the pet and where it goes
  * @param pile the pile of stamps

@@ -1,7 +1,7 @@
 /* Pinned to the corner. Two poses, tucked and up, and one slide between them. It is drawn a little
    smaller than the page, so that even when up it stays below the pet's buttons. */
 .corner {
-  --c: calc(0.8 * var(--u));
+  --c: calc(0.78 * var(--u));
   --slide: calc(250 * var(--c));
 
   position: absolute;

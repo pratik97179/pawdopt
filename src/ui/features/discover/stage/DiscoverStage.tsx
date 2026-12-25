@@ -15,13 +15,13 @@ import { PetHolder } from "./PetHolder";
 import { PetName } from "./PetName";
 import { SeeBox } from "./SeeBox";
 import { StageAnswers } from "./StageAnswers";
-import { EmptyRug, EmptyWords } from "./StageEmpty";
+import { EmptySpot, EmptyWords } from "./StageEmpty";
 import { StageLayout } from "./StageLayout";
 import { BlankName, BlankPet } from "./StageSkeleton";
 import { StampPile } from "./StampPile";
 
 /**
- * Discover on a large screen: one pet at a time on the rug between the adopter's answers and the
+ * Discover on a large screen: one pet at a time between the adopter's answers and the
  * pet's name, with the hearted ones collected as stamps below.
  * @param deck the answers, the pets that fit and the moves
  * @param heading the page's heading
@@ -45,7 +45,7 @@ export function DiscoverStage({
   const [leaving, setLeaving] = useState<readonly Leaving[]>([]);
   const [moved, setMoved] = useState(false);
   const [said, setSaid] = useState("");
-  const rug = useRef<HTMLDivElement>(null);
+  const stand = useRef<HTMLDivElement>(null);
   const pile = useRef<HTMLDivElement>(null);
   const pet = shown.cards[0];
   const flying = new Set(
@@ -101,13 +101,13 @@ export function DiscoverStage({
       pet={
         <>
           {pet ? (
-            <div key={pet.id} ref={rug} className={styles.stand} data-enters={moved || undefined}>
+            <div key={pet.id} ref={stand} className={styles.stand} data-enters={moved || undefined}>
               <PetHolder pet={pet} leads />
             </div>
           ) : shown.count > 0 ? (
             <BlankPet />
           ) : (
-            <EmptyRug passed={shown.hidden > 0} />
+            <EmptySpot passed={shown.hidden > 0} />
           )}
           {leaving.map((one) => (
             <Flight
@@ -133,7 +133,7 @@ export function DiscoverStage({
         pet ? (
           <PetName
             pet={pet}
-            onMeet={() => setLead(pet.id, "stage", rug.current)}
+            onMeet={() => setLead(pet.id, "stage", stand.current)}
             onPass={() => leave(pet, "away")}
             onKeep={() => leave(pet, "pile")}
           />

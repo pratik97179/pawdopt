@@ -7,13 +7,14 @@ import { Sticker } from "@/ui/system/primitives/Sticker/Sticker";
 import { useCoat } from "./coat";
 import { Doodle } from "./Doodle";
 import styles from "./PetHolder.module.css";
+import { PetTail } from "./PetTail";
 import { units } from "./units";
 
 const PHOTO_HEIGHT = 320;
 const HEAD_ROOM = 94;
-/** Photos narrower or wider than this are cropped, so the name beside them keeps its place. */
+/** Photos narrower or wider than this are cropped, so the tail keeps clear of the answers. */
 const NARROWEST = 0.78;
-const WIDEST = 1.34;
+const WIDEST = 1.25;
 
 /** A hand-drawn rectangle. */
 const outline = (w: number, h: number) =>
@@ -49,7 +50,7 @@ function DogHead() {
 }
 
 /**
- * A doodled cat or dog holding up the pet's own photo, whatever shape it was taken in. Every photo
+ * A doodled cat or dog standing behind the pet's own photo, whatever shape it was taken in. Every photo
  * is the same height. A pet without a photo is a sticker on the bare print.
  * @param pet whose photo it holds
  * @param leads lets the photo grow into the pet's page
@@ -99,6 +100,7 @@ export function PetHolder({ pet, leads = false }: Readonly<{ pet: DeckCardData; 
         <Eye x={74} />
         <Eye x={126} />
       </Doodle>
+      <PetTail species={pet.species} x={0} y={HEAD_ROOM + PHOTO_HEIGHT - 62} />
       <div className={styles.print} style={{ top: units(HEAD_ROOM), height: units(PHOTO_HEIGHT) }}>
         <svg className={styles.sheet} viewBox={`0 0 ${width} ${PHOTO_HEIGHT}`} aria-hidden="true">
           <clipPath id={clip} clipPathUnits="objectBoundingBox">

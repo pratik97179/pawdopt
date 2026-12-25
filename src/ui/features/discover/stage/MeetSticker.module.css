@@ -1,35 +1,71 @@
 .meet {
-  display: flex;
-  align-items: center;
-  gap: calc(8 * var(--u));
-  margin-left: calc(-6 * var(--u));
+  --thick: calc(7 * var(--u));
+
+  position: relative;
+  display: block;
+  color: #3a1c10;
   text-decoration: none;
   transition: transform var(--motion-spring-snappy-duration) var(--motion-spring-snappy);
 }
 
+.meet > svg {
+  filter: drop-shadow(0 var(--thick) 0 #c4a98a) drop-shadow(0 calc(4 * var(--u)) calc(4 * var(--u)) var(--ref-color-umber-a35));
+}
+
 .meet:hover {
-  transform: translateY(calc(-3 * var(--u))) scale(1.03);
+  --thick: calc(9 * var(--u));
+
+  transform: translateY(calc(-2 * var(--u)));
 }
 
 .meet:active {
-  transform: scale(0.97);
+  --thick: calc(1 * var(--u));
+
+  transform: translateY(calc(6 * var(--u)));
 }
 
 .toy {
-  flex: none;
-  width: calc(88 * var(--u));
-  height: calc(88 * var(--u));
-  background: center / 100% 100% no-repeat;
-  filter: drop-shadow(0 2px 1px var(--ref-color-umber-a35));
-  transition: rotate var(--motion-spring-elastic-duration) var(--motion-spring-elastic);
+  fill: #f08a68;
 }
 
-.meet:hover .toy {
-  rotate: -14deg;
+.ear {
+  fill: #ffd0bd;
+  stroke: none;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .meet:hover .toy {
-    rotate: none;
-  }
+.eye {
+  fill: var(--color-ink);
+  stroke-width: 3;
+}
+
+.nose {
+  fill: #c8452a;
+  stroke-width: 4;
+}
+
+.shine {
+  stroke: #ffd9c8;
+}
+
+.room {
+  position: absolute;
+  top: calc(14 * var(--u));
+  bottom: calc(6 * var(--u));
+  display: grid;
+  align-items: center;
+  justify-items: center;
+}
+
+.words {
+  --cutout-width: 0.26em;
+
+  max-width: 100%;
+  overflow: hidden;
+  padding: 0.2em;
+  font-family: var(--face-play);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

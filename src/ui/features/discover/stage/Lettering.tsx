@@ -16,7 +16,7 @@ const ONE_LINE = 15;
  * @param words what it says
  * @returns one or two lines
  */
-export function linesOf(words: string): readonly string[] {
+function linesOf(words: string): readonly string[] {
   if (words.length <= ONE_LINE || !words.includes(" ")) return [words];
   const joined = words.indexOf(" with ");
   if (joined > 0) return [words.slice(0, joined), words.slice(joined + 1)];
@@ -47,7 +47,7 @@ export function Lettering({
   const size = Math.max(SMALLEST, Math.min(LARGEST, room / (longest * LETTER)));
   const style: CSSProperties = { fontSize: units(size), maxWidth: units(room) };
   return (
-    <span className={styles.words} data-tint={tint} style={style}>
+    <span className={styles.words} data-tint={tint} data-lines={rows.length} style={style}>
       {rows.map((row) => (
         <span key={row} className={styles.row}>
           {[...row].map((letter, i) => (

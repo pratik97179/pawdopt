@@ -1,11 +1,11 @@
 /* Closed, the glass sits beside the place's name. Open, it covers the answers' column. */
 .lens {
   position: absolute;
-  top: calc(var(--home) + 23 * var(--u));
-  left: calc(290 * var(--u));
+  top: var(--lens);
+  left: calc(312 * var(--u));
   z-index: 3;
-  width: calc(88 * var(--u));
-  height: calc(88 * var(--u));
+  width: calc(70 * var(--u));
+  height: calc(70 * var(--u));
   border-radius: 50%;
   transition-property: top, left, width, height;
   transition-duration: 0.5s;

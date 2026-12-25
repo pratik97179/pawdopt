@@ -6,10 +6,10 @@ import type { LoosenSuggestion } from "../criteriaResult";
 import styles from "./StageEmpty.module.css";
 
 /**
- * The rug with no pet left to show.
+ * The pet's place with none left to show.
  * @param passed whether the adopter passed on pets that fit
  */
-export function EmptyRug({ passed }: Readonly<{ passed: boolean }>) {
+export function EmptySpot({ passed }: Readonly<{ passed: boolean }>) {
   return (
     <div className={styles.animal}>
       <Sticker name={passed ? "calm" : "curious"} sizes="24rem" />
@@ -18,8 +18,8 @@ export function EmptyRug({ passed }: Readonly<{ passed: boolean }>) {
 }
 
 /**
- * Why the rug is empty and the single way forward. Takes the focus if the button that emptied
- * the rug had it.
+ * Why no pet is there and the single way forward. Takes the focus if the button that sent
+ * the last pet away had it.
  * @param hidden how many fitting pets were passed on
  * @param loosen the one change that would give matches, if any
  * @param onLoosen called when that change is chosen

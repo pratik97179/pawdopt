@@ -44,7 +44,6 @@ export function PetName({
         </p>
       </div>
       <MeetSticker
-        id={pet.id}
         name={pet.name}
         species={pet.species}
         href={`/pets/${pet.id}`}
