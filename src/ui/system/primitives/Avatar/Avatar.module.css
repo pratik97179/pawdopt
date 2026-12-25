@@ -13,6 +13,9 @@
 .photo {
   overflow: hidden;
   border-radius: var(--round-pill);
+  transform-origin: 50% 12%;
+  transition: rotate var(--motion-spring-elastic-duration)
+    var(--motion-spring-elastic);
 }
 
 .photo img {
@@ -52,7 +55,8 @@
 
 @media (hover: hover) and (pointer: fine) {
   .avatar:hover .tag,
-  button:hover > .avatar .tag {
+  button:hover .avatar .tag,
+  button:hover .photo {
     rotate: 12deg;
   }
 }

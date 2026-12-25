@@ -6,7 +6,9 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useDismiss } from "@/ui/system/foundations/behaviours/useDismiss";
 import { useSound } from "@/ui/system/foundations/behaviours/useSound";
 import { pullNextPage } from "@/ui/system/foundations/motion/pull";
+import { useMotionScope } from "@/ui/system/foundations/motion/scope";
 import type { Mat } from "@/ui/system/foundations/tokens/tokens";
+import { swing } from "@/ui/features/auth/badgeMotion";
 import { SignOutPlace } from "@/ui/features/auth/SignOutPlace";
 import { Avatar } from "@/ui/system/primitives/Avatar/Avatar";
 import { Sticker } from "@/ui/system/primitives/Sticker/Sticker";
@@ -34,6 +36,8 @@ export function TabBar({ account }: Readonly<{ account?: NavAccount }>) {
   const bar = useRef<HTMLElement>(null);
   const you = useRef<HTMLButtonElement>(null);
   const slide = useTabSlide();
+  const tag = useRef<HTMLSpanElement>(null);
+  const motion = useMotionScope();
   const bells = useSound(TAG_BELLS);
 
   useEffect(() => setOpen(false), [pathname]);
@@ -86,18 +90,23 @@ export function TabBar({ account }: Readonly<{ account?: NavAccount }>) {
           data-here={yours || open || undefined}
           aria-expanded={open}
           aria-controls="your-places"
-          onPointerEnter={bells.onPointerEnter}
+          onTransitionStart={bells.onTransitionStart}
           onClick={() => {
-            bells.play();
+            motion.play(tag.current!, swing);
+            bells.playOnceMoving();
             setOpen(!open);
           }}
         >
           <span className={styles.doodle}>
-            {account ? (
-              <Avatar name={account.name} src={account.photo} aria-hidden />
-            ) : (
-              <Sticker name="profile" sizes="3rem" />
-            )}
+            <span ref={tag} className={styles.tag}>
+              {account ? (
+                <Avatar name={account.name} src={account.photo} aria-hidden />
+              ) : (
+                <span className={styles.guest}>
+                  <Sticker name="profile" sizes="3rem" />
+                </span>
+              )}
+            </span>
           </span>
           You
         </button>

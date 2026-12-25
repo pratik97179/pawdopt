@@ -73,6 +73,24 @@
   transition: scale var(--motion-spring-snappy-duration) var(--motion-spring-snappy);
 }
 
+/* Swings from its ring, like the name tag that hangs there once signed in. */
+.tag,
+.guest {
+  display: block;
+  height: 100%;
+  transform-origin: 50% 12%;
+}
+
+.guest {
+  transition: rotate var(--motion-spring-elastic-duration) var(--motion-spring-elastic);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tab:hover .guest {
+    rotate: 12deg;
+  }
+}
+
 .tab[data-here],
 .tab:has([data-pending]) {
   --tab-lift: 0.9rem;

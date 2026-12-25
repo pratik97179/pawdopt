@@ -35,7 +35,7 @@ export function AccountMenu({ account }: Readonly<{ account: NavAccount }>) {
   const badge = useRef<HTMLDivElement>(null);
   const menu = useRef<HTMLDivElement>(null);
   const motion = useMotionScope();
-  const bells = useSound(TAG_BELLS);
+  const { onTransitionStart, playOnceMoving } = useSound(TAG_BELLS);
   const close = () => setOpen(false);
 
   const { mounted, leaving } = usePresence(open, () =>
@@ -50,7 +50,8 @@ export function AccountMenu({ account }: Readonly<{ account: NavAccount }>) {
     const middle = document.documentElement.clientWidth - left - width / 2;
     el.style.right = `${Math.max(EDGE, middle - el.offsetWidth / 2)}px`;
     motion.play(el, letDown);
-  }, [open, motion]);
+    playOnceMoving();
+  }, [open, motion, playOnceMoving]);
 
   useRovingFocus(menu, open);
   useDismiss(open, {
@@ -72,11 +73,8 @@ export function AccountMenu({ account }: Readonly<{ account: NavAccount }>) {
         aria-label="Account menu"
         aria-haspopup="menu"
         aria-expanded={open}
-        onPointerEnter={bells.onPointerEnter}
-        onClick={() => {
-          bells.play();
-          setOpen(!open);
-        }}
+        onTransitionStart={onTransitionStart}
+        onClick={() => setOpen(!open)}
         onKeyDown={(event) => {
           if (event.key !== "ArrowDown") return;
           event.preventDefault();
