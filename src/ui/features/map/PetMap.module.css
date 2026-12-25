@@ -7,13 +7,34 @@
   --mustard: #e7b84a;
 }
 
+/* The board carries on under the map, its weave in line with the page's, and
+   the map is inked on it: no edge where one ends and the other begins. */
 .map {
+  --fade: linear-gradient(to bottom, transparent, #000 5rem);
+
   position: absolute;
   inset: 0;
-  background: var(--color-canvas);
 }
 
-/* The drawn map eases in over the blank canvas instead of popping in tile by tile. */
+/* The ink blends with what lies in Mapbox's own holder, so the weave is there too. */
+.map,
+.map :global(.mapboxgl-canvas-container) {
+  background: var(--material-board) var(--color-canvas);
+  background-position: 0 calc(-1 * var(--size-nav));
+}
+
+.map :global(.mapboxgl-canvas-container) {
+  height: 100%;
+  isolation: isolate;
+}
+
+.map :global(.mapboxgl-canvas) {
+  mix-blend-mode: multiply;
+  -webkit-mask-image: var(--fade);
+  mask-image: var(--fade);
+}
+
+/* The drawn map eases in over the blank board instead of popping in tile by tile. */
 .map :global(.mapboxgl-canvas-container) {
   transition: opacity var(--motion-spring-gentle-duration) var(--motion-spring-snappy);
 }
@@ -22,9 +43,9 @@
   opacity: 0;
 }
 
-/* Streets sketched in the map's paper colours, so it draws over a map and not a void. */
+/* Streets sketched in the map's ink, so it draws over a map and not a void. */
 .map::before {
-  --street: color-mix(in srgb, var(--color-card) 85%, var(--color-well-deep));
+  --street: var(--ref-color-kraft-200);
 
   content: "";
   position: absolute;
@@ -33,8 +54,9 @@
     linear-gradient(24deg, transparent 49.2%, var(--street) 49.2% 50.8%, transparent 50.8%) 0 0 / 34rem 26rem,
     linear-gradient(-58deg, transparent 49.4%, var(--street) 49.4% 50.6%, transparent 50.6%) 6rem 3rem / 27rem 31rem,
     linear-gradient(82deg, transparent 49.6%, var(--street) 49.6% 50.4%, transparent 50.4%) 2rem 9rem / 13rem 22rem,
-    linear-gradient(-8deg, transparent 49.4%, var(--street) 49.4% 50.6%, transparent 50.6%) 0 5rem / 24rem 11rem,
-    color-mix(in srgb, var(--color-well-deep) 45%, var(--color-canvas));
+    linear-gradient(-8deg, transparent 49.4%, var(--street) 49.4% 50.6%, transparent 50.6%) 0 5rem / 24rem 11rem;
+  -webkit-mask-image: var(--fade);
+  mask-image: var(--fade);
   opacity: 0;
   transition: opacity var(--motion-spring-gentle-duration) var(--motion-spring-snappy);
 }
@@ -494,6 +516,10 @@
 @media (width < 47.5rem) {
   .page {
     bottom: calc(var(--size-tabbar) + env(safe-area-inset-bottom));
+  }
+
+  .map {
+    --fade: linear-gradient(to bottom, transparent, #000 5rem calc(100% - 3rem), transparent);
   }
 
   .locate {

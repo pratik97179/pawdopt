@@ -145,7 +145,7 @@ export function PetMap({
       map = made;
       made.addControl(new lib.NavigationControl({ showCompass: false }), "top-right");
       made.addControl(new lib.AttributionControl({ compact: true }), "bottom-right");
-      made.on("style.load", () => warm(made));
+      made.on("style.load", () => warm(made, "board"));
       made.on("load", () => setMapbox({ lib, map: made }));
       made.on("click", ({ originalEvent }) => {
         const target = originalEvent.target as Element | null;
@@ -238,7 +238,7 @@ export function PetMap({
       id: "reach-fill",
       type: "fill",
       source: "reach",
-      paint: { "fill-color": accent, "fill-opacity": 0.05 },
+      paint: { "fill-color": accent, "fill-opacity": 0.02 },
     });
     map.addLayer({
       id: "reach-line",
