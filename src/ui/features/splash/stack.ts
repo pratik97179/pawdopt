@@ -12,8 +12,8 @@ const CARD_TURN = -1;
 
 /** The deck's three visible slots, top print last, as the deck draws them. */
 const SLOTS = [
-  { x: -1.25, y: -0.25, turn: -5, scale: 0.9 },
-  { x: 1.5, y: -0.5, turn: 4, scale: 0.95 },
+  { x: 0, y: 0, turn: -4, scale: 1 },
+  { x: 0, y: 0, turn: 3.5, scale: 1 },
   { x: 0, y: 0, turn: -1, scale: 1 },
 ] as const;
 

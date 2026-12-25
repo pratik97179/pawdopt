@@ -117,6 +117,15 @@
   --action-height: var(--size-control);
 }
 
+.action:where([data-shape="icon"][data-size="large"]):has(img) {
+  --action-height: clamp(3rem, 8dvh, 4rem);
+}
+
+.action:where([data-emphasis="hero"]) {
+  --action-fill: var(--sticker-coral);
+  --action-fill-hover: var(--sticker-coral-deep);
+}
+
 .action:where([data-emphasis="primary"]) {
   --action-fill: var(--sticker-sun);
   --action-fill-hover: var(--sticker-sun-deep);
@@ -129,6 +138,11 @@
 
 .action:where([data-emphasis="raised"]) {
   --action-shadow: var(--shadow-sticker), var(--shadow-float);
+}
+
+.action:where([data-tint]) {
+  --action-fill: var(--action-tint);
+  --action-fill-hover: color-mix(in srgb, var(--action-tint), var(--color-ink) 6%);
 }
 
 .action:where([aria-pressed="true"], [data-set]) {
@@ -173,6 +187,12 @@
 .action[aria-busy="true"] {
   --gather: 1;
   cursor: progress;
+}
+
+/* Taller than the button, so it hangs over the edge like a sticker. */
+.doodle {
+  flex: none;
+  margin: -0.75rem 0 -0.5rem -0.75rem;
 }
 
 /* The words are carried in with the ends and gone before the circle closes. */

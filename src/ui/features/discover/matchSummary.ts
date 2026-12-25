@@ -29,6 +29,7 @@ export function toMatchSummary(
     cards: page.items.map((item) => ({
       id: item.pet.id,
       name: item.pet.name,
+      species: item.pet.species,
       announce: cardAnnouncement(
         item.pet.name,
         item.pet.breed,

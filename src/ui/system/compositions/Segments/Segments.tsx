@@ -1,19 +1,24 @@
 "use client";
 
-import { useRef, type CSSProperties } from "react";
+import { useRef } from "react";
 import type { Choice } from "../choice";
 import { useRovingFocus } from "../../foundations/behaviours/useRovingFocus";
 import { useControllable } from "../../foundations/useControllable";
-import { Icon } from "../../primitives/Icon/Icon";
+import type { Mat } from "../../foundations/tokens/tokens";
+import { Action } from "../../primitives/Action/Action";
+import type { StickerName } from "../../primitives/Sticker/names";
 import styles from "./Segments.module.css";
 
+/** A mode as a sticker button, with its own colour and an optional doodle. */
+export type SegmentChoice<V extends string> = Choice<V> &
+  Readonly<{ sticker?: StickerName; tint: Mat }>;
+
 /**
- * Two to four exclusive modes, always visible, with a tray that springs to
- * the chosen one. A radiogroup and one Tab stop: arrows move and select.
+ * Two to four exclusive modes as a row of stickers, always visible; the
+ * chosen one is orange and stands off the board. A radiogroup and one Tab stop: arrows move and select.
  * @param label the group's accessible name
  * @param choices the modes; the first is chosen when nothing else is
  * @param onValueChange the newly chosen value
- * @param size compact matches filter-pill height
  */
 export function Segments<V extends string>({
   label,
@@ -21,15 +26,13 @@ export function Segments<V extends string>({
   value,
   defaultValue,
   onValueChange,
-  size = "regular",
   disabled,
 }: Readonly<{
   label: string;
-  choices: readonly Choice<V>[];
+  choices: readonly SegmentChoice<V>[];
   value?: NoInfer<V>;
   defaultValue?: NoInfer<V>;
   onValueChange?: (value: NoInfer<V>) => void;
-  size?: "regular" | "compact";
   disabled?: boolean;
 }>) {
   const group = useRef<HTMLDivElement>(null);
@@ -39,10 +42,6 @@ export function Segments<V extends string>({
     onChange: onValueChange,
   });
   useRovingFocus(group, !disabled);
-  const index = Math.max(
-    0,
-    choices.findIndex((c) => c.value === current),
-  );
 
   return (
     <div
@@ -50,24 +49,21 @@ export function Segments<V extends string>({
       role="radiogroup"
       aria-label={label}
       className={styles.segments}
-      data-size={size}
-      style={
-        { "--segments": choices.length, "--index": index } as CSSProperties
-      }
     >
       {choices.map((c) => (
-        <button
+        <Action
           key={c.value}
-          type="button"
           role="radio"
+          size="small"
+          sticker={c.sticker}
+          tint={c.tint}
           aria-checked={c.value === current}
+          data-set={c.value === current || undefined}
           disabled={disabled || c.disabled}
-          className={styles.segment}
           onClick={() => set(c.value)}
         >
-          {c.icon ? <Icon name={c.icon} size={16} /> : null}
           {c.label}
-        </button>
+        </Action>
       ))}
     </div>
   );

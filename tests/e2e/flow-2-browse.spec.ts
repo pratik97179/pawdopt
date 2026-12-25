@@ -87,10 +87,10 @@ test("on a phone, the Filters sheet applies and closes", async ({ page }) => {
   await page.getByRole("button", { name: /^Filters/ }).click();
   const sheet = page.getByRole("dialog", { name: "Filters" });
   await expect(sheet).toBeVisible();
-  const dogs = sheet.getByRole("radio", { name: "Dogs" });
+  const young = sheet.getByRole("option", { name: /^1–3 yrs/ });
   await clickUntil(
-    () => dogs.click(),
-    () => expect(page).toHaveURL(/species=dog/, { timeout: 2000 }),
+    () => young.click(),
+    () => expect(page).toHaveURL(/age=young/, { timeout: 2000 }),
   );
 
   const apply = sheet.getByRole("button", { name: /^Show \d+ pets?$/ });

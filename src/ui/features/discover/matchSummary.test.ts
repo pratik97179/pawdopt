@@ -35,6 +35,7 @@ it("keeps the total as the count and builds a card per item", () => {
     {
       id: "p1",
       name: "Biscuit",
+      species: "dog",
       announce: "Biscuit, beagle, 2 years",
       about: "Beagle, 2 years",
       detail: "Beagle, 2 years, 3 km away",

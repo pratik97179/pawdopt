@@ -1,48 +1,26 @@
-.column {
-  padding-bottom: var(--size-deck-foot);
-}
-
-.front {
-  cursor: default;
+.caption {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-2) var(--space-4);
   text-align: center;
 }
 
-.photo {
-  position: relative;
-  flex: 1 1 9rem;
-  min-height: 9rem;
-  overflow: hidden;
-  border-radius: 0.25rem;
-}
-
-.caption {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-5) var(--space-4) var(--space-4);
-}
-
 .caption h2 {
-  margin: 0;
   font-family: var(--face-play);
-  font-size: clamp(1.5rem, 4dvh, 2.25rem);
+  font-size: 1.25rem;
   font-weight: 600;
-  line-height: 1.1;
-  text-wrap: balance;
+  line-height: 1.2;
+}
+
+@media (width >= 64rem) {
+  .caption h2 {
+    font-size: 1.5rem;
+  }
 }
 
 .caption p {
-  margin: 0 0 var(--space-3);
+  margin-bottom: var(--space-2);
   color: var(--color-ink-soft);
-  font-size: var(--text-body-size);
-  text-wrap: pretty;
-}
-
-/* Words need more width than a phone's print has. */
-@media (width < 47.5rem) {
-  .deck {
-    width: min(100%, 22rem);
-    aspect-ratio: auto;
-  }
+  font-size: var(--text-note-size);
 }

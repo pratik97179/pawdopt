@@ -53,6 +53,7 @@
   }
 
   .shell:has([data-fill]) .main {
+    padding-top: var(--space-3);
     padding-bottom: calc(
       var(--size-tabbar) + var(--space-4) + env(safe-area-inset-bottom)
     );

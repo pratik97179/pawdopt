@@ -8,6 +8,7 @@ type StickerProps = Readonly<{
   name: StickerName;
   size?: number;
   alt?: string;
+  sizes?: string;
 }>;
 
 /**
@@ -15,8 +16,9 @@ type StickerProps = Readonly<{
  * @param name doodle to show
  * @param size width and height in px; fills its parent when omitted
  * @param alt describes the doodle; leave out when nearby text says the same
+ * @param sizes rendered width hint for one that fills a parent wider than 12.5rem
  */
-export function Sticker({ name, size, alt = "" }: StickerProps) {
+export function Sticker({ name, size, alt = "", sizes = "12.5rem" }: StickerProps) {
   return (
     <Image
       className={styles.sticker}
@@ -24,7 +26,7 @@ export function Sticker({ name, size, alt = "" }: StickerProps) {
       alt={alt}
       width={size ?? ART_PX}
       height={size ?? ART_PX}
-      sizes={size ? undefined : "12.5rem"}
+      sizes={size ? undefined : sizes}
       loading="eager"
       data-fill={size ? undefined : ""}
       draggable={false}

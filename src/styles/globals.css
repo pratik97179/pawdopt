@@ -28,7 +28,7 @@ html[data-scroll-locked] {
 body {
   margin: 0;
   overflow-x: clip;
-  background: var(--color-canvas);
+  background: var(--material-board) var(--color-canvas);
   color: var(--color-ink);
   font-family: var(--text-body-family);
   font-size: var(--text-body-size);
@@ -81,6 +81,14 @@ textarea {
 
 a {
   color: inherit;
+}
+
+/* Words cut out of white paper and stuck on the board. */
+.cutout {
+  paint-order: stroke;
+  -webkit-text-stroke: var(--cutout-width, 0.36em) var(--sticker-edge);
+  stroke-linejoin: round;
+  filter: var(--cutout-rest);
 }
 
 :focus-visible {

@@ -8,7 +8,7 @@
   flex-direction: column;
   width: min(26rem, 100%);
   border-radius: var(--round-card) 0 0 var(--round-card);
-  background: var(--color-card);
+  background: var(--material-board) var(--color-canvas);
   color: var(--color-ink);
   box-shadow: var(--shadow-pop);
 }

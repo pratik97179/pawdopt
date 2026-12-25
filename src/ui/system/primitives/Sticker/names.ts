@@ -25,10 +25,34 @@ export const homeStickers = [
 
 export const actionStickers = ["heart", "no"] as const;
 
+/** One drawing for each sample pet, in `public/stickers/pets`. */
+export const portraitStickers = [
+  "pets/bao",
+  "pets/biscuit",
+  "pets/bruno",
+  "pets/calico",
+  "pets/cloud",
+  "pets/coco",
+  "pets/juniper",
+  "pets/luna",
+  "pets/marmalade",
+  "pets/moti",
+  "pets/pair",
+  "pets/pepper",
+  "pets/raja",
+  "pets/saffron",
+  "pets/spotted",
+  "pets/tango",
+  "pets/tara",
+  "pets/toffee",
+  "pets/ziggy",
+] as const;
+
 export type StickerName =
   | (typeof ageStickers)[number]
   | (typeof sizeStickers)[number]
   | (typeof petStickers)[number]
   | (typeof natureStickers)[number]
   | (typeof homeStickers)[number]
-  | (typeof actionStickers)[number];
+  | (typeof actionStickers)[number]
+  | (typeof portraitStickers)[number];

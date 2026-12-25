@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { PageGrid } from "@/ui/features/layout/PageGrid";
 import { BrowseResults } from "@/ui/features/browse/BrowseResults";
 import { FilterBar } from "@/ui/features/browse/FilterBar";
-import { FilterSheet } from "@/ui/features/browse/FilterSheet";
 import { NearbyShelf } from "@/ui/features/browse/NearbyShelf";
 import { FilterParamsProvider } from "@/ui/features/browse/useFilterParams";
 import { Action } from "@/ui/system/primitives/Action/Action";
@@ -47,10 +46,10 @@ export default async function PetsPage({ searchParams }: Props) {
           <section aria-labelledby="browse-title" className={styles.main}>
             <header className={styles.head}>
               <div className={styles.title}>
-                <h1 id="browse-title" className="text-title">
+                <h1 id="browse-title" className={`${styles.heading} cutout`}>
                   Every pet looking for a home
                 </h1>
-                <Action href="/pets/new" emphasis="secondary" icon="plus">
+                <Action href="/pets/new" size="small" icon="plus">
                   List a pet
                 </Action>
               </div>
@@ -61,7 +60,6 @@ export default async function PetsPage({ searchParams }: Props) {
             </header>
             {result.ok ? (
               <>
-                <FilterSheet total={result.page.total} />
                 {shelf.length > 0 && <NearbyShelf pets={shelf} />}
                 <BrowseResults
                   page={result.page}

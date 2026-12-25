@@ -2,35 +2,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-3);
-}
-
-.pass button,
-.like button {
-  transition: color var(--motion-spring-snappy-duration) var(--motion-spring-snappy);
-}
-
-.pass button:disabled,
-.like button:disabled {
-  opacity: 1;
-}
-
-.pass svg,
-.like svg {
-  transition:
-    fill var(--motion-spring-snappy-duration) var(--motion-spring-snappy),
-    color var(--motion-spring-snappy-duration) var(--motion-spring-snappy);
-}
-
-@media (hover: hover) {
-  .pass button:not(:disabled):hover svg {
-    color: var(--color-pass);
-  }
-
-  .like button:hover svg {
-    color: var(--color-like);
-    fill: var(--color-like);
-  }
+  gap: var(--space-4);
 }
 
 .tip {
@@ -66,10 +38,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pass button,
-  .like button,
-  .pass svg,
-  .like svg,
   .tip::after {
     transition: none;
   }

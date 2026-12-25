@@ -3,10 +3,10 @@ import { IconAction } from "@/ui/system/primitives/IconAction/IconAction";
 import styles from "./DeckActions.module.css";
 
 /**
- * Actions under the deck: pass, the save placeholder and the link to the top pet.
- * The round actions are icon only and name themselves in a tooltip on hover or focus.
+ * Sticker buttons under the deck: pass, the save placeholder and the link to the front pet.
+ * The round ones have no words and name themselves in a tooltip on hover or focus.
  * @param onPass called when "Not for me" is pressed
- * @param meet name and profile link of the top pet
+ * @param meet name and profile link of the front pet
  * @param onMeet called as that link is followed
  */
 export function DeckActions({
@@ -20,28 +20,13 @@ export function DeckActions({
 }>) {
   return (
     <div className={styles.actions}>
-      <span className={`${styles.tip} ${styles.pass}`} data-tip="Not for me">
-        <IconAction
-          icon="x"
-          label="Not for me"
-          emphasis="raised"
-          size="large"
-          onClick={onPass}
-        />
+      <span className={styles.tip} data-tip="Not for me">
+        <IconAction sticker="no" label="Not for me" tint="sky" size="large" onClick={onPass} />
       </span>
-      <span
-        className={`${styles.tip} ${styles.like}`}
-        data-tip="Shortlist is coming soon"
-      >
-        <IconAction
-          icon="heart"
-          label="Save to shortlist"
-          emphasis="raised"
-          size="large"
-          disabled
-        />
+      <span className={styles.tip} data-tip="Shortlist is coming soon">
+        <IconAction sticker="heart" label="Save to shortlist" tint="peach" size="large" disabled />
       </span>
-      <Action href={meet.href} onClick={onMeet}>
+      <Action href={meet.href} emphasis="hero" size="large" onClick={onMeet}>
         Meet {meet.name}
       </Action>
     </div>

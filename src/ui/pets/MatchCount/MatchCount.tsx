@@ -1,7 +1,9 @@
+import { Tape } from "@/ui/system/primitives/Tape/Tape";
 import styles from "./MatchCount.module.css";
 
 /**
- * Live count of pets that fit, with where it looks.
+ * Live count of pets that fit on a strip of tape, with where it looks. A phone
+ * shows only the tape; the rest stays for screen readers.
  * @param count total matching pets
  * @param scope where the count looks, such as "within 10 km"
  * @param bump plays the count bump when the number changes
@@ -22,9 +24,11 @@ export function MatchCount({
         className={styles.count}
         data-bump={bump || undefined}
       >
-        {count} {count === 1 ? "pet fits" : "pets fit"} your home
+        <Tape turn={-0.8}>
+          {count} {count === 1 ? "pet fits" : "pets fit"} your home
+        </Tape>
       </strong>{" "}
-      {scope}
+      <span className={styles.scope}>{scope}</span>
     </p>
   );
 }

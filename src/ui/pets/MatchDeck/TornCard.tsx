@@ -1,0 +1,31 @@
+import { CardFace } from "./CardFace";
+import type { DeckCardData } from "./deckCard.utils";
+import styles from "./TornCard.module.css";
+
+/**
+ * A card just torn off its pin: the print drops away and fades, and the scrap
+ * left under the pin follows. Decorative; the deck has already moved on.
+ * @param pet the card's content
+ * @param open whether its details were showing
+ * @param onGone called once both pieces are out of sight
+ */
+export function TornCard({
+  pet,
+  open,
+  onGone,
+}: Readonly<{ pet: DeckCardData; open: boolean; onGone: () => void }>) {
+  const face = <CardFace pet={pet} turn={-1} open={open} />;
+  return (
+    <div className={styles.torn} aria-hidden="true" inert>
+      <div className={styles.body}>{face}</div>
+      <div
+        className={styles.scrap}
+        onAnimationEnd={(event) => {
+          if (event.target === event.currentTarget) onGone();
+        }}
+      >
+        {face}
+      </div>
+    </div>
+  );
+}

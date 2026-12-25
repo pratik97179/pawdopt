@@ -15,6 +15,7 @@ const PETS: readonly Pet[] = [
 export const SPLASH_PETS: readonly DeckCardData[] = PETS.map((pet) => ({
   id: `splash-${pet.photo}`,
   name: pet.name,
+  species: "dog",
   announce: pet.name,
   about: `${pet.breed}, ${pet.age}`,
   detail: `${pet.breed}, ${pet.age}, ${pet.km} km away`,

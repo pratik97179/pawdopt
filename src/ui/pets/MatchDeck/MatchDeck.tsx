@@ -1,46 +1,29 @@
 "use client";
 
-import { useRef, useState, type PointerEvent } from "react";
+import { useRef, useState } from "react";
 import type { MatchSelection } from "@/domain/matching/criteria";
 import { setLead } from "@/ui/pets/LeadPhoto/lead";
-import { DeckEmpty } from "./DeckEmpty";
+import { isCalm } from "@/ui/system/foundations/motion/calm";
+import { Pin } from "@/ui/system/primitives/Pin/Pin";
 import { DeckActions } from "./DeckActions";
 import { DeckCard } from "./DeckCard";
+import { DeckEmpty } from "./DeckEmpty";
 import { DeckSkeleton } from "./DeckSkeleton";
+import { TornCard } from "./TornCard";
 import type { DeckCardData } from "./deckCard.utils";
-import { useDeckGesture } from "./useDeckGesture";
 import styles from "./MatchDeck.module.css";
 
 export type DeckLoosen = Readonly<{ label: string; selection: MatchSelection }>;
 
-const PHOTO_DONE = "/seed/1583511655857-d19b40a7a54e-800.webp";
-const PHOTO_NO_FIT = "/seed/1596854407944-bf87f6fdd49e-800.webp";
-
-/** Tilts the deck towards a mouse pointer through the --rx and --ry custom properties. */
-function tilt(event: PointerEvent<HTMLElement>) {
-  if (event.pointerType !== "mouse") return;
-  const box = event.currentTarget.getBoundingClientRect();
-  const x = (event.clientX - box.left) / box.width - 0.5;
-  const y = (event.clientY - box.top) / box.height - 0.5;
-  event.currentTarget.style.setProperty("--ry", `${x * 8}deg`);
-  event.currentTarget.style.setProperty("--rx", `${y * -6}deg`);
-}
-
-/** Clears the tilt once the pointer leaves the deck. */
-function untilt(event: PointerEvent<HTMLElement>) {
-  event.currentTarget.style.removeProperty("--rx");
-  event.currentTarget.style.removeProperty("--ry");
-}
+type Torn = Readonly<{ pet: DeckCardData; open: boolean }>;
 
 /**
- * Stack of the best-fitting pets as photo prints: the top print in front, two fanned behind.
- * Hovering or focusing the deck opens the top print to show the pet's details. Touch
- * screens have no hover, so there a tap raises them in a drawer over the photo.
- * "Not for me" works by button, ArrowLeft while focus is in the deck, or a
- * left swipe. A pass counts at once: `onDismiss` runs and the next print is
- * on top straight away, while the passed one animates out above it. Passes
- * can follow each other as fast as the adopter likes.
- * @param cards pets in rank order
+ * The best-fitting pets as photo cards on one pin: the front card, with two
+ * showing behind it. Clicking the front card opens its details in place.
+ * "Not for me" tears it off: `onDismiss` runs and the next card is in front at
+ * once, while the torn one drops away above it, so passes can follow each
+ * other as fast as the adopter likes.
+ * @param cards pets in rank order, without the ones already passed
  * @param count how many pets fit in total
  * @param hidden how many fitting pets are hidden by dismissals
  * @param loosen the one change that would give matches when none fit
@@ -65,105 +48,94 @@ export function MatchDeck({
   onDismiss: (petId: string) => void;
   onLoosen: (selection: MatchSelection) => void;
 }>) {
-  const [gone, setGone] = useState<readonly DeckCardData[]>([]);
+  const [torn, setTorn] = useState<readonly Torn[]>([]);
   const [announcement, setAnnouncement] = useState("");
   const [openId, setOpenId] = useState<string | null>(null);
-  const topRef = useRef<HTMLElement>(null);
-  const staying = cards.filter((card) => !gone.some((left) => left.id === card.id));
-  const top = staying[0];
+  const front = useRef<HTMLElement>(null);
+  const top = cards[0];
+
+  if (!top && count > 0) return <DeckSkeleton />;
 
   const pass = () => {
     if (!top) return;
-    setGone((list) => [...list, top]);
-    setAnnouncement(staying[1]?.announce ?? "");
+    if (!isCalm()) setTorn((list) => [...list, { pet: top, open: openId === top.id }]);
+    setAnnouncement(cards[1]?.announce ?? "");
     onDismiss(top.id);
   };
-
-  const forget = (id: string) => setGone((list) => list.filter((left) => left.id !== id));
-
-  const gesture = useDeckGesture(topRef, pass);
-
-  if (staying.length === 0) {
-    if (count > 0) return <DeckSkeleton />;
-    if (hidden > 0)
-      return (
-        <DeckEmpty
-          photo={PHOTO_DONE}
-          title="You've seen everyone who fits"
-          message={`You passed on ${hidden} ${hidden === 1 ? "pet" : "pets"}. New pets join every week.`}
-          action={{ label: "Browse every pet", href: "/pets" }}
-        />
-      );
-    return (
-      <DeckEmpty
-        photo={PHOTO_NO_FIT}
-        title="No pets fit all of that yet"
-        message="Try 'a few hours' or a wider area."
-        action={
-          loosen
-            ? { label: loosen.label, onClick: () => onLoosen(loosen.selection) }
-            : { label: "Browse every pet", href: "/pets" }
-        }
-      />
-    );
-  }
+  const lead = () => top && setLead(top.id, "deck", front.current);
+  const browse = { label: "Browse every pet", href: "/pets" };
 
   return (
-    <div
-      className={styles.column}
-      onKeyDown={(event) => {
-        if (event.key !== "ArrowLeft") return;
-        event.preventDefault();
-        pass();
-      }}
-    >
+    <div className={styles.column}>
       <div
         className={styles.deck}
         data-deck
-        role="group"
-        aria-roledescription="carousel"
-        aria-label="Pets that fit"
+        role={top && "group"}
+        aria-roledescription={top && "carousel"}
+        aria-label={top && "Pets that fit"}
         aria-busy={busy || undefined}
         data-busy={busy || undefined}
-        tabIndex={0}
-        onPointerMove={tilt}
-        onPointerLeave={untilt}
       >
-        {[...gone, ...staying].map((pet) => {
-          const leaving = gone.includes(pet);
-          const index = leaving ? 0 : staying.indexOf(pet);
-          const isTop = !leaving && index === 0;
-          return (
-            <DeckCard
-              key={pet.id}
-              pet={pet}
-              position={leaving ? 0 : index < 3 ? (index as 0 | 1 | 2) : "hide"}
-              index={index}
-              total={staying.length}
-              leaving={leaving}
-              onLeft={leaving ? () => forget(pet.id) : undefined}
-              innerRef={isTop ? topRef : undefined}
-              gesture={isTop ? gesture : undefined}
-              open={pet.id === openId}
-              onToggle={
-                isTop
-                  ? () => setOpenId(openId === pet.id ? null : pet.id)
-                  : undefined
-              }
-            />
-          );
-        })}
+        {cards.map((pet, index) => (
+          <DeckCard
+            key={pet.id}
+            pet={pet}
+            position={index < 3 ? (index as 0 | 1 | 2) : "hide"}
+            index={index}
+            total={cards.length}
+            innerRef={index === 0 ? front : undefined}
+            open={index === 0 && pet.id === openId}
+            onToggle={
+              index === 0
+                ? () => setOpenId(openId === pet.id ? null : pet.id)
+                : undefined
+            }
+            onProfile={lead}
+          />
+        ))}
+        {top ? null : hidden > 0 ? (
+          <DeckEmpty
+            sticker="calm"
+            title="You've seen everyone who fits"
+            message={`You passed on ${hidden} ${hidden === 1 ? "pet" : "pets"}. New pets join every week.`}
+            action={browse}
+          />
+        ) : (
+          <DeckEmpty
+            sticker="curious"
+            title="No pets fit all of that yet"
+            message="Try 'a few hours' or a wider area."
+            action={
+              loosen
+                ? { label: loosen.label, onClick: () => onLoosen(loosen.selection) }
+                : browse
+            }
+          />
+        )}
+        {torn.map(({ pet, open }) => (
+          <TornCard
+            key={pet.id}
+            pet={pet}
+            open={open}
+            onGone={() => setTorn((list) => list.filter((left) => left.pet.id !== pet.id))}
+          />
+        ))}
+        <Pin size="large" />
       </div>
-      <p className={styles.hint} aria-hidden="true">
-        <span className={styles.mouse}>Hover</span>
-        <span className={styles.touch}>Tap</span> the photo to see more about
-        them
-      </p>
-      <DeckActions
-        onPass={pass}
-        meet={{ name: top.name, href: `/pets/${top.id}` }}
-        onMeet={() => setLead(top.id, "deck", topRef.current)}
-      />
+      {top && (
+        <>
+          <p className={styles.hint} aria-hidden="true">
+            <span className={styles.mouse}>Click</span>
+            <span className={styles.touch}>Tap</span> the card to see more about
+            them
+          </p>
+          <DeckActions
+            onPass={pass}
+            meet={{ name: top.name, href: `/pets/${top.id}` }}
+            onMeet={lead}
+          />
+        </>
+      )}
       <p className={styles.visuallyHidden} role="status" aria-live="polite">
         {announcement}
       </p>

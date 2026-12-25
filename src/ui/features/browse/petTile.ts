@@ -1,46 +1,27 @@
 import type { BrowseCandidate } from "@/application/ports/PetRepository";
-import type {
-  PetTileData,
-  TileTrait,
-} from "@/ui/pets/PetTile/PetTile";
-import {
-  ageLabel,
-  distanceLabel,
-  shortDistance,
-} from "@/ui/pets/MatchDeck/deckCard.utils";
+import type { PetTileData } from "@/ui/pets/PetTile/PetTile";
+import { ageLabel, shortDistance } from "@/ui/pets/MatchDeck/deckCard.utils";
 
 /**
  * Turns a browse result into the content a PetTile shows.
- * @param candidate pet with its distance, days waiting and traits
- * @returns serialisable tile data with "Breed · age" as the detail line, a short
- *   distance for tight rows, and the confirmed traits only
+ * @param candidate pet with its distance and days waiting
+ * @returns serialisable tile data, with a short distance for tight rows
  */
 export function toTile({
   pet,
   reserved,
   distanceKm,
   waitingDays,
-  traits,
-}: Pick<
-  BrowseCandidate,
-  "pet" | "reserved" | "distanceKm" | "waitingDays" | "traits"
->): PetTileData {
-  const age = pet.ageMonths === null ? null : ageLabel(pet.ageMonths);
-  const goodWith: TileTrait[] = [];
-  if (traits.goodWithKids === "yes") goodWith.push("kids");
-  if (traits.goodWithCats === "yes") goodWith.push("cats");
-  if (traits.goodWithDogs === "yes") goodWith.push("dogs");
-  if (traits.flatFriendly) goodWith.push("flat");
+}: Pick<BrowseCandidate, "pet" | "reserved" | "distanceKm" | "waitingDays">): PetTileData {
   return {
     id: pet.id,
     name: pet.name,
-    age,
-    detail: age === null ? pet.breed : `${pet.breed} · ${age}`,
-    distance: distanceLabel(distanceKm),
+    species: pet.species,
+    breed: pet.breed,
+    age: pet.ageMonths === null ? null : ageLabel(pet.ageMonths),
     distanceShort: shortDistance(distanceKm),
     reserved,
     waitingDays,
-    goodWith,
     photo: pet.photo,
   };
 }

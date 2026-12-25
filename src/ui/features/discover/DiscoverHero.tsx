@@ -15,16 +15,16 @@ import { PageGrid } from "@/ui/features/layout/PageGrid";
 import { MatchDeck } from "@/ui/pets/MatchDeck/MatchDeck";
 import { MatchCount } from "@/ui/pets/MatchCount/MatchCount";
 import { CriteriaSentence } from "./CriteriaSentence";
-import Link from "next/link";
 import { browseHref } from "./browseHref";
+import { Action } from "@/ui/system/primitives/Action/Action";
 import { LocationPicker } from "@/ui/features/location/LocationPicker";
 import { countScope } from "@/ui/features/location/rangeText";
 import type { CriteriaResult, Summary } from "./criteriaResult";
 import styles from "./DiscoverHero.module.css";
 
 /**
- * Discover hero, one viewport tall: location pill, sentence filter, match count and a
- * link to every fitting pet beside the deck.
+ * Discover hero, one viewport tall: the home sentence on a note with the location stuck to its
+ * corner, the match count and a link to every fitting pet, beside the deck.
  * @param greeting heading shown above the sentence
  * @param initial answers to start from
  * @param summary count and place for those answers
@@ -56,6 +56,7 @@ export function DiscoverHero({
 
   const latest = useRef(answers);
   const request = useRef(0);
+  const passes = useRef(0);
   const dismissed = useRef(new Set<string>());
 
   const withoutDismissed = (result: Summary): Summary => ({
@@ -91,8 +92,10 @@ export function DiscoverHero({
       cards: current.cards.filter((card) => card.id !== petId),
     }));
     const mine = request.current;
+    const nth = ++passes.current;
     void dismiss(petId, latest.current).then((result) => {
-      if (mine !== request.current) return;
+      // Passes can overlap; only the last reply knows about all of them.
+      if (mine !== request.current || nth !== passes.current) return;
       if (result.ok) setShown(withoutDismissed(result));
       else setError(result.message);
     });
@@ -102,12 +105,16 @@ export function DiscoverHero({
     <PageGrid layout="5/7" as="section" fill>
       <div className={styles.intro}>
         {greeting}
-        <LocationPicker
-          place={optimistic.place ?? null}
-          radiusKm={optimistic.radiusKm ?? DEFAULT_RADIUS_KM}
-          onChange={change}
-        />
-        <CriteriaSentence value={optimistic} onValueChange={change} />
+        <div className={styles.note}>
+          <div className={styles.place}>
+            <LocationPicker
+              place={optimistic.place ?? null}
+              radiusKm={optimistic.radiusKm ?? DEFAULT_RADIUS_KM}
+              onChange={change}
+            />
+          </div>
+          <CriteriaSentence value={optimistic} onValueChange={change} />
+        </div>
         <div className={styles.result}>
           <MatchCount
             count={shown.count}
@@ -115,9 +122,9 @@ export function DiscoverHero({
             bump={bump}
           />
           {shown.count > 0 && (
-            <Link href={browseHref(answers)} className={styles.all}>
+            <Action href={browseHref(answers)} size="small">
               See them all
-            </Link>
+            </Action>
           )}
         </div>
         {error ? (

@@ -1,5 +1,5 @@
 import type { StickerName } from "@/ui/system/primitives/Sticker/names";
-import { AGES, ANY, SEXES, SIZES, TRAITS } from "./filterOptions";
+import { AGES, SEXES, SIZES, TRAITS } from "./filterOptions";
 import type { FilterKey } from "./useFilterParams";
 
 /** One choice in a facet: the URL param it sets and the value it sets it to. */
@@ -40,16 +40,14 @@ const single = (
   param: FilterKey,
   options: readonly Readonly<{ value: string; label: string }>[],
 ) =>
-  options
-    .filter((o) => o.value !== ANY)
-    .map((o) => ({
-      label: o.label,
-      param,
-      value: o.value,
-      sticker: STICKERS[o.value]!,
-    }));
+  options.map((o) => ({
+    label: o.label,
+    param,
+    value: o.value,
+    sticker: STICKERS[o.value]!,
+  }));
 
-/** The filter row's sticker buttons, in order; species stays a segment and distance a slider. */
+/** The filter row's sticker buttons, in order; species has its own row and distance a slider. */
 export const FACETS: readonly Facet[] = [
   { label: "Age", question: "Which life stage?", clear: "Any age", sticker: "young", multi: false, choices: single("age", AGES) },
   { label: "Size", question: "How big?", clear: "Any size", sticker: "large", multi: false, choices: single("size", SIZES) },

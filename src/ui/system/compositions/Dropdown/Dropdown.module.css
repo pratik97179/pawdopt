@@ -45,13 +45,20 @@
 }
 
 .dropdown[data-size="compact"] {
-  --dropdown-height: var(--size-control-small);
+  --dropdown-height: var(--size-control-compact);
   --dropdown-inset: var(--space-3);
-  --dropdown-line: var(--color-line-firm);
-  --dropdown-round: var(--round-pill);
-  --dropdown-fill: transparent;
-  --dropdown-text: var(--text-caption-size);
-  --dropdown-weight: 500;
+  --dropdown-line: var(--sticker-edge);
+  --dropdown-round: 0.9375rem;
+  --dropdown-fill: var(--material-sheen) var(--sticker-plain);
+  --dropdown-text: var(--text-note-size);
+  --dropdown-weight: 600;
+}
+
+/* A sticker like the buttons beside it. */
+.dropdown[data-size="compact"] .select {
+  border-width: 3px;
+  box-shadow: var(--shadow-sticker);
+  font-family: var(--face-play);
 }
 
 .select[aria-invalid="true"] {

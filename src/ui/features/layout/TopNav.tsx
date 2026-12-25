@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AccountMenu } from "@/ui/features/auth/AccountMenu";
+import { Action } from "@/ui/system/primitives/Action/Action";
 import { LinkPending } from "./LinkPending";
 import type { NavAccount } from "./navAccount";
 import { isActivePath, topNavItems } from "./navItems";
 import styles from "./TopNav.module.css";
 
 /**
- * Sticky frosted header: wordmark, centred section links and the sign-in link or account menu.
+ * Sticky header of cut-out stickers: wordmark, centred section links and the sign-in button or account menu.
  * The TabBar takes over the section links below bp-compact.
  */
 export function TopNav({ account }: Readonly<{ account?: NavAccount }>) {
@@ -17,7 +18,7 @@ export function TopNav({ account }: Readonly<{ account?: NavAccount }>) {
   return (
     <header className={styles.nav}>
       <div className={styles.inner}>
-        <Link href="/" className={styles.brand} data-brand>
+        <Link href="/" className={`${styles.brand} cutout`} data-brand>
           pawdopt
           <span className={styles.dot} aria-hidden="true" data-dot>
             .
@@ -28,7 +29,7 @@ export function TopNav({ account }: Readonly<{ account?: NavAccount }>) {
             <Link
               key={href}
               href={href}
-              className={styles.link}
+              className={`${styles.link} cutout`}
               aria-current={isActivePath(pathname, href) ? "page" : undefined}
             >
               {label}
@@ -40,10 +41,10 @@ export function TopNav({ account }: Readonly<{ account?: NavAccount }>) {
           {account ? (
             <AccountMenu account={account} />
           ) : (
-            <Link href="/sign-in" className={styles.signIn}>
+            <Action href="/sign-in" size="small" tint="sky">
               Sign in
               <LinkPending />
-            </Link>
+            </Action>
           )}
         </div>
       </div>

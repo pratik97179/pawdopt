@@ -4,7 +4,6 @@ import { EmptyStateShowcase } from "../compositions/EmptyState/EmptyState.showca
 import { LightboxShowcase } from "../compositions/Lightbox/Lightbox.showcase";
 import { SheetShowcase } from "../compositions/Sheet/Sheet.showcase";
 import { ToasterShowcase } from "../compositions/Toaster/Toaster.showcase";
-import { ChipSetShowcase } from "../compositions/ChipSet/ChipSet.showcase";
 import { DropdownShowcase } from "../compositions/Dropdown/Dropdown.showcase";
 import { FacetChoiceShowcase } from "../compositions/FacetChoice/FacetChoice.showcase";
 import { FieldShowcase } from "../compositions/Field/Field.showcase";
@@ -17,7 +16,7 @@ const groups = [
   { title: "Fields", entries: [FieldShowcase, DropdownShowcase] },
   {
     title: "Choices",
-    entries: [SegmentsShowcase, ChipSetShowcase, TileSetShowcase],
+    entries: [SegmentsShowcase, TileSetShowcase],
   },
   { title: "Bursts", entries: [SentenceChoiceShowcase, FacetChoiceShowcase] },
   {

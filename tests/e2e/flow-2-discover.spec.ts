@@ -204,15 +204,22 @@ test("the deck shows the best fits with reasons and a link to meet the pet", asy
   await expect(first).toHaveAttribute("aria-roledescription", "slide");
   await expect(first).toHaveAttribute("aria-label", /^1 of \d+$/);
   await expect(first.getByRole("heading", { level: 2 })).toBeVisible();
-  await first.hover();
+  const flip = first.getByRole("button", { name: /^More about / });
+  await expect(flip).toHaveAttribute("aria-expanded", "false");
+  await flip.click();
+  await expect(flip).toHaveAttribute("aria-expanded", "true");
   await expect(first.getByRole("list", { name: "Why it fits" })).toBeVisible();
+  await expect(first.getByRole("link", { name: /'s profile$/ })).toHaveAttribute(
+    "href",
+    /^\/pets\/.+/,
+  );
   await expect(page.getByRole("link", { name: /^Meet / })).toHaveAttribute(
     "href",
     /^\/pets\/.+/,
   );
   await expect(first).not.toContainText("·");
 
-  // Contrast is only meaningful once the hover reveal has finished fading in.
+  // Contrast is only meaningful once the details have finished fading in.
   await page.waitForFunction(() =>
     document.getAnimations().every((a) => a.playState !== "running"),
   );
@@ -235,7 +242,7 @@ async function matchCount(page: import("@playwright/test").Page) {
   return Number(text.match(/^\d+/)?.[0]);
 }
 
-test("a guest passes on pets by button, keyboard and swipe, and they stay hidden", async ({
+test("a guest passes on pets by mouse and keyboard, and they stay hidden", async ({
   page,
 }) => {
   await page.goto("/");
@@ -259,24 +266,10 @@ test("a guest passes on pets by button, keyboard and swipe, and they stay hidden
   const second = await topCard(page)
     .getByRole("heading", { level: 2 })
     .innerText();
-  await page.getByRole("group", { name: "Pets that fit" }).focus();
-  await page.keyboard.press("ArrowLeft");
+  await page.getByRole("button", { name: "Not for me" }).focus();
+  await page.keyboard.press("Enter");
   await expect(topCard(page).getByRole("heading", { level: 2 })).not.toHaveText(
     second,
-  );
-
-  const third = await topCard(page)
-    .getByRole("heading", { level: 2 })
-    .innerText();
-  const box = (await topCard(page).boundingBox())!;
-  const y = box.y + box.height / 3;
-  await page.mouse.move(box.x + box.width * 0.8, y);
-  await page.mouse.down();
-  await page.mouse.move(box.x + box.width * 0.5, y, { steps: 5 });
-  await page.mouse.move(box.x + box.width * 0.1, y, { steps: 5 });
-  await page.mouse.up();
-  await expect(topCard(page).getByRole("heading", { level: 2 })).not.toHaveText(
-    third,
   );
 
   await page.waitForLoadState("networkidle");
@@ -285,27 +278,8 @@ test("a guest passes on pets by button, keyboard and swipe, and they stay hidden
     .getByRole("group", { name: "Pets that fit" })
     .getByRole("heading", { level: 2 })
     .allInnerTexts();
-  for (const gone of [first, second, third]) expect(names).not.toContain(gone);
-  await expect.poll(() => matchCount(page)).toBe(before - 3);
-});
-
-test("a short drag springs back and keeps the pet", async ({ page }) => {
-  await page.goto("/");
-  const name = await topCard(page)
-    .getByRole("heading", { level: 2 })
-    .innerText();
-  const box = (await topCard(page).boundingBox())!;
-  const y = box.y + box.height / 3;
-
-  await page.mouse.move(box.x + box.width * 0.6, y);
-  await page.mouse.down();
-  await page.mouse.move(box.x + box.width * 0.5, y, { steps: 10 });
-  await page.waitForTimeout(300);
-  await page.mouse.up();
-
-  await expect(topCard(page).getByRole("heading", { level: 2 })).toHaveText(
-    name,
-  );
+  for (const gone of [first, second]) expect(names).not.toContain(gone);
+  await expect.poll(() => matchCount(page)).toBe(before - 2);
 });
 
 test("passing on everyone shows the exhausted state with a way to browse", async ({

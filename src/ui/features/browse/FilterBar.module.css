@@ -1,28 +1,24 @@
 .bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-3);
+}
+
+.facets {
   display: none;
 }
 
 @media (width >= 64rem) {
   .bar {
-    display: flex;
-    align-items: center;
     justify-content: space-between;
-    gap: var(--space-4);
+  }
+
+  .facets {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
   }
 }
-
-@media (64rem <= width < 80rem) {
-  .bar > [role="radiogroup"] svg {
-    display: none;
-  }
-}
-
-.pills {
-  position: relative;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 0.375rem;
-}
-

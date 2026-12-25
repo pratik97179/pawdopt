@@ -1,33 +1,67 @@
 .intro {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: clamp(0.75rem, 2.5dvh, 1.25rem);
+  display: grid;
+  gap: 1.1rem;
   align-self: center;
+  justify-self: center;
+  width: 100%;
+  max-width: 36rem;
 }
 
-@media (width >= 64rem) {
-  .intro {
-    padding-bottom: var(--size-deck-foot);
-  }
+/* Torn note paper, a little larger than what is written on it. */
+.note {
+  position: relative;
+  isolation: isolate;
+  padding: 1.75rem 0.5rem 0 1.25rem;
+}
+
+.note::before {
+  content: "";
+  position: absolute;
+  inset: -0.25rem -0.5rem -0.6rem;
+  z-index: -1;
+  background: var(--material-note);
+}
+
+.place {
+  position: absolute;
+  top: -0.55rem;
+  left: 0.75rem;
+  rotate: -1.6deg;
 }
 
 .lines {
   display: grid;
-  gap: var(--space-3);
-  width: min(100%, 22rem);
+  gap: var(--space-5);
+  padding-block: var(--space-5);
 }
 
 .result {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
   gap: var(--space-2) var(--space-4);
 }
 
-.all {
-  color: var(--color-accent-ink);
-  font-size: var(--text-note-size);
-  font-weight: 600;
-  text-underline-offset: 0.2em;
+@media (width >= 64rem) {
+  .intro {
+    gap: 1.35rem;
+    justify-self: start;
+    padding-bottom: 4rem;
+  }
+
+  .note {
+    padding: 3rem 2.6rem 1.8rem;
+  }
+
+  .place {
+    top: -0.6rem;
+    left: 2.2rem;
+  }
+
+  .result {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    column-gap: var(--space-3);
+    padding-left: 0.5rem;
+  }
 }

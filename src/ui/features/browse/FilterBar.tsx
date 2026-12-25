@@ -4,23 +4,18 @@ import { FacetChoice } from "@/ui/system/compositions/FacetChoice/FacetChoice";
 import { Segments } from "@/ui/system/compositions/Segments/Segments";
 import { Flow } from "@/ui/system/foundations/motion/Flow";
 import { Action } from "@/ui/system/primitives/Action/Action";
-import {
-  choiceId,
-  FACETS,
-  type Facet,
-  type FilterPreviews,
-} from "./filterFacets";
+import { FACETS, type FilterPreviews } from "./filterFacets";
 import { DistanceDial } from "./DistanceDial";
+import { FilterSheet } from "./FilterSheet";
 import { ANY, SPECIES } from "./filterOptions";
 import styles from "./FilterBar.module.css";
+import { petCount, useFacets } from "./useFacets";
 import { useFilterParams } from "./useFilterParams";
 
-const pets = (n: number) => `${n} ${n === 1 ? "pet" : "pets"}`;
-
 /**
- * One filter row: species as segments on the left; on the right, a sticker
- * facet per filter, distance as a slider facet and the reserved toggle.
- * Hidden below bp-medium, where the sheet holds every filter.
+ * One filter row, all stickers: species on the left; on the right, one per
+ * filter, distance as a slider facet and the reserved toggle. Below bp-medium
+ * a single button takes their place and opens them in a sheet.
  * @param previews pet count per filter choice
  * @param total pets the current filters show
  */
@@ -28,44 +23,12 @@ export function FilterBar({
   previews,
   total,
 }: Readonly<{ previews: FilterPreviews; total: number }>) {
-  const { query, setFilter, setFilters } = useFilterParams();
-  const on = (facet: Facet) =>
-    facet.choices
-      .filter((c) =>
-        c.value === "1"
-          ? query[c.param] === true
-          : String(query[c.param]) === c.value,
-      )
-      .map(choiceId);
-
-  const options = (facet: Facet) =>
-    facet.choices.map((c) => ({
-      value: choiceId(c),
-      label: c.label,
-      hint: pets(previews[choiceId(c)] ?? 0),
-      sticker: c.sticker,
-    }));
-
-  /** Sets every choice of the facet on or off to match the chosen ids. */
-  const apply = (facet: Facet, ids: readonly string[]) => {
-    const chosen = facet.choices.find((c) => ids.includes(choiceId(c)));
-    if (!facet.multi) {
-      setFilter(facet.choices[0]!.param, chosen?.value);
-      return;
-    }
-    setFilters(
-      Object.fromEntries(
-        facet.choices.map((c) => [
-          c.param,
-          ids.includes(choiceId(c)) ? c.value : undefined,
-        ]),
-      ),
-    );
-  };
+  const { query, setFilter } = useFilterParams();
+  const { options, on, apply } = useFacets(previews);
 
   const status = (
     <>
-      Showing <b>{pets(total)}</b>
+      Showing <b>{petCount(total)}</b>
     </>
   );
 
@@ -73,13 +36,13 @@ export function FilterBar({
     <div className={styles.bar} role="group" aria-label="Filters">
       <Segments
         label="Species"
-        size="compact"
         choices={SPECIES}
         value={query.species ?? ANY}
         onValueChange={(v) => setFilter("species", v === ANY ? undefined : v)}
       />
+      <FilterSheet previews={previews} total={total} />
       <Flow>
-        <div className={styles.pills}>
+        <div className={styles.facets}>
           {FACETS.map((facet) =>
             facet.multi ? (
               <FacetChoice

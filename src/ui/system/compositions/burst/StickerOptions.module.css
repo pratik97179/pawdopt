@@ -69,3 +69,19 @@
     font-size: 0.875rem;
   }
 }
+
+.options[data-compact] {
+  flex-wrap: nowrap;
+  gap: var(--space-3);
+  width: 100%;
+}
+
+.options[data-compact] .option {
+  flex: 0 1 6.6rem;
+  min-width: 0;
+}
+
+.options[data-compact] .name {
+  font-size: 0.9375rem;
+  white-space: nowrap;
+}

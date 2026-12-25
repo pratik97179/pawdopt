@@ -8,9 +8,9 @@ import {
   useTransition,
 } from "react";
 import type { BrowseSort } from "@/domain/pet/browseSort";
-import { statusPhotos } from "@/ui/features/status/statusPhotos";
 import { EmptyState } from "@/ui/system/compositions/EmptyState/EmptyState";
 import { PetTile } from "@/ui/pets/PetTile/PetTile";
+import { Tape } from "@/ui/system/primitives/Tape/Tape";
 import { Count } from "@/ui/system/primitives/Count/Count";
 import { Dropdown } from "@/ui/system/compositions/Dropdown/Dropdown";
 import type { Choice } from "@/ui/system/compositions/choice";
@@ -80,7 +80,7 @@ export function BrowseResults({
         as="h2"
         message="Not a whisker matches those filters."
         detail="Loosen one, or start again with everyone."
-        photo={statusPhotos.noMatch}
+        sticker="curious"
       >
         <Action onClick={clear}>
           Clear filters
@@ -114,8 +114,10 @@ export function BrowseResults({
     <div className={styles.results} aria-busy={pending}>
       <div className={styles.toolbar}>
         <div className={styles.count}>
-          <p role="status" className="text-body">
-            <Count value={page.total} /> {page.total === 1 ? "pet" : "pets"}
+          <p role="status">
+            <Tape turn={0.8}>
+              <Count value={page.total} /> {page.total === 1 ? "pet" : "pets"}
+            </Tape>
           </p>
           {count > 0 && (
             <Action emphasis="quiet" size="small" onClick={clear}>
@@ -135,7 +137,7 @@ export function BrowseResults({
         {pets.map((pet, i) => (
           <ItemTransition key={pet.id}>
             <li>
-              <PetTile pet={pet} spot="list" priority={i < EAGER_TILES} />
+              <PetTile pet={pet} index={i} spot="list" priority={i < EAGER_TILES} />
             </li>
           </ItemTransition>
         ))}

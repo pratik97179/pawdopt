@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { ageLabel, cardDetail, reasonIcon } from "./deckCard.utils";
+import { ageLabel, cardDetail, reasonSticker } from "./deckCard.utils";
 
 it("joins breed, age and distance with commas", () => {
   expect(cardDetail("Beagle", 24, 3.2)).toBe("Beagle, 2 years, 3 km away");
@@ -29,8 +29,9 @@ it.each([
   ["Good with cats", "cat"],
   ["Good with other dogs", "dog"],
   ["Settles in flats", "flat"],
-  ["Fine alone for 7 hours", "clock"],
+  ["Fine alone for 7 hours", "few"],
+  ["Fine alone for 8 hours", "most"],
   ["3 km away", null],
-])("gives %s the %s icon", (reason, icon) => {
-  expect(reasonIcon(reason)).toBe(icon);
+])("gives %s the %s sticker", (reason, sticker) => {
+  expect(reasonSticker(reason)).toBe(sticker);
 });

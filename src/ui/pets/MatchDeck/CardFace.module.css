@@ -1,0 +1,155 @@
+.title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-bottom: 0.35rem;
+}
+
+.title[data-blank] {
+  visibility: hidden;
+}
+
+.title h2 {
+  overflow: hidden;
+  min-width: 0;
+  font-family: var(--face-play);
+  font-size: 1.625rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.title span {
+  flex: none;
+  color: var(--color-ink-soft);
+  font-size: var(--text-note-size);
+}
+
+/* The whole print is the button; only the profile link lies above it. */
+.flip {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 0;
+  border: 0;
+  border-radius: var(--round-paper);
+  background: none;
+  cursor: pointer;
+}
+
+.more {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--motion-duration-quick) ease-out;
+}
+
+.more[data-open] {
+  grid-template-rows: 1fr;
+}
+
+.details {
+  display: grid;
+  gap: var(--space-2);
+  min-height: 0;
+  overflow: hidden;
+}
+
+.about {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 0.25rem 0.5rem 0.35rem 0;
+  font-size: var(--text-note-size);
+}
+
+.about p {
+  min-width: 0;
+}
+
+.profile {
+  position: relative;
+  z-index: 2;
+  flex: none;
+}
+
+.reasons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2) var(--space-3);
+  padding-bottom: 0.35rem;
+  font-size: var(--text-caption-size);
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.reasons li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.wait {
+  justify-self: start;
+  padding: 0.25rem 0.7rem;
+  border-radius: var(--round-photo);
+  background: var(--material-label);
+  box-shadow: var(--shadow-paper);
+  font-size: var(--text-caption-size);
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  rotate: -1.5deg;
+  transition: opacity var(--motion-duration-quick);
+}
+
+.more[data-open] .wait {
+  opacity: 1;
+}
+
+/* No room under the picture, so the note hangs off the top corner. */
+@media (width < 64rem) {
+  .wait {
+    position: absolute;
+    top: 1.1rem;
+    right: -0.4rem;
+    rotate: 2deg;
+  }
+
+  .home {
+    display: none;
+  }
+}
+
+@media (width >= 64rem) {
+  .title h2 {
+    font-size: 2rem;
+  }
+
+  .more[data-open] .wait {
+    margin-block: 0.25rem 0.4rem;
+  }
+
+  .wait {
+    height: 0;
+    padding-block: 0;
+  }
+
+  .more[data-open] .wait {
+    height: auto;
+    padding-block: 0.25rem;
+  }
+
+  .reasons {
+    font-size: var(--text-note-size);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .more,
+  .wait {
+    transition: none;
+  }
+}

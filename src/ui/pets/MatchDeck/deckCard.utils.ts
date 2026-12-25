@@ -1,8 +1,8 @@
 import { REASON_COPY } from "@/domain/matching/reasons";
-import type { IconName } from "@/ui/system/primitives/Icon/names";
+import type { PrintedPet } from "@/ui/pets/PetPrint/PetPrint";
+import type { StickerName } from "@/ui/system/primitives/Sticker/names";
 
-export type DeckCardData = Readonly<{
-  id: string;
+export type DeckCardData = PrintedPet & Readonly<{
   name: string;
   announce: string;
   about: string;
@@ -10,7 +10,6 @@ export type DeckCardData = Readonly<{
   distance: string;
   reasons: readonly string[];
   waitingDays: number;
-  photo: Readonly<{ pathBase: string; alt: string }> | null;
 }>;
 
 export const WAITING_PILL_DAYS = 30;
@@ -89,7 +88,8 @@ export function cardAnnouncement(
   return parts.join(", ");
 }
 
-const FIXED_REASON_ICONS: Record<string, IconName> = {
+const LONG_ALONE_HOURS = 8;
+const FIXED_REASON_STICKERS: Record<string, StickerName> = {
   [REASON_COPY.kids]: "kids",
   [REASON_COPY.cat]: "cat",
   [REASON_COPY.dog]: "dog",
@@ -99,25 +99,28 @@ const ALONE_PREFIX = REASON_COPY.alone(0).replace(/\d.*$/, "");
 const NEARBY_SUFFIX = REASON_COPY.nearby(0).replace(/^\d+/, "");
 
 /**
- * Picks the icon for a fit reason, or null for the distance reason, which the
+ * Picks the sticker for a fit reason, or null for the distance reason, which the
  * card already shows beside the name.
  * @param reason one reason from the matching copy table
- * @returns icon name, or null when the reason should not be shown on the card
+ * @returns sticker name, or null when the reason should not be shown on the card
  */
-export function reasonIcon(reason: string): IconName | null {
+export function reasonSticker(reason: string): StickerName | null {
   if (reason.endsWith(NEARBY_SUFFIX)) return null;
-  if (reason.startsWith(ALONE_PREFIX)) return "clock";
-  return FIXED_REASON_ICONS[reason] ?? "check";
+  if (reason.startsWith(ALONE_PREFIX)) {
+    const hours = parseInt(reason.slice(ALONE_PREFIX.length), 10);
+    return hours >= LONG_ALONE_HOURS ? "most" : "few";
+  }
+  return FIXED_REASON_STICKERS[reason] ?? "heart";
 }
 
 /**
- * Pairs a pet's top fit reasons with their icons.
+ * Pairs a pet's top fit reasons with their stickers.
  * @param pet card content
- * @returns up to {@link MAX_FIT_REASONS} reasons, leaving out any without an icon
+ * @returns up to {@link MAX_FIT_REASONS} reasons, leaving out any without a sticker
  */
-export function fitTiles(pet: DeckCardData) {
+export function fitReasons(pet: DeckCardData) {
   return pet.reasons.slice(0, MAX_FIT_REASONS).flatMap((reason) => {
-    const icon = reasonIcon(reason);
-    return icon ? [{ reason, icon }] : [];
+    const sticker = reasonSticker(reason);
+    return sticker ? [{ reason, sticker }] : [];
   });
 }

@@ -5,34 +5,21 @@
   isolation: isolate;
 }
 
-/* Holds still above the pages while they change. Named only then: a lasting
-   name would cut the frosted layer off from what it blurs. */
+/* Holds still above the pages while they change. */
 :root:active-view-transition .nav {
   view-transition-name: top-nav;
 }
 
-/* The frosted layer runs past the bar and fades out, so content dissolves under it with no edge. */
+/* A strip of the board that fades out below, so what scrolls under it has no edge. */
 .nav::before {
   content: "";
   position: absolute;
-  inset: 0 0 -2rem;
+  inset: 0 0 -0.75rem;
   z-index: -1;
-  background: linear-gradient(
-    to bottom,
-    var(--color-canvas) 40%,
-    color-mix(in srgb, var(--color-canvas) 0%, transparent)
-  );
+  background: var(--material-board) var(--color-canvas);
+  -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent);
+  mask-image: linear-gradient(to bottom, #000 70%, transparent);
   pointer-events: none;
-}
-
-@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-  .nav::before {
-    background: color-mix(in srgb, var(--color-canvas) 80%, transparent);
-    -webkit-backdrop-filter: saturate(180%) blur(20px);
-    backdrop-filter: saturate(180%) blur(20px);
-    -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent);
-    mask-image: linear-gradient(to bottom, #000 55%, transparent);
-  }
 }
 
 .inner {
@@ -66,19 +53,18 @@
   gap: var(--space-8);
 }
 
-.link,
-.signIn {
+.link {
+  --cutout-width: 0.42em;
+
   display: flex;
   align-items: center;
   min-height: var(--space-11);
+  color: var(--color-ink-soft);
   font-weight: 500;
   text-decoration: none;
   transition: color var(--motion-spring-snappy-duration) var(--motion-spring-snappy);
 }
 
-.link {
-  color: var(--color-ink-quiet);
-}
 
 .link[aria-current="page"],
 .link:has([data-pending]) {
@@ -86,23 +72,14 @@
   font-weight: 700;
 }
 
-.signIn:has([data-pending]) {
-  color: var(--color-accent-ink);
-}
-
 /* The page being left gives up its mark as soon as another is on the way. */
 .links:has([data-pending]) .link:not(:has([data-pending])) {
-  color: var(--color-ink-quiet);
+  color: var(--color-ink-soft);
   font-weight: 500;
 }
 
-.signIn {
-  color: var(--color-ink);
-}
-
 @media (hover: hover) {
-  .link:hover,
-  .signIn:hover {
+  .link:hover {
     color: var(--color-ink);
   }
 
