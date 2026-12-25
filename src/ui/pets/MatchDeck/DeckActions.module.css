@@ -2,51 +2,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-3);
-}
-
-.pass button,
-.like button {
-  --action-fill-hover: var(--color-card);
-  transition:
-    transform var(--motion-base) var(--ease-spring),
-    box-shadow var(--motion-base) var(--ease-out),
-    color var(--motion-fast) var(--ease-out);
-}
-
-.pass button:disabled,
-.like button:disabled {
-  opacity: 1;
-}
-
-.pass svg,
-.like svg {
-  transition:
-    transform var(--motion-base) var(--ease-spring),
-    fill var(--motion-fast) var(--ease-out),
-    color var(--motion-fast) var(--ease-out);
-}
-
-@media (hover: hover) {
-  .pass button:hover,
-  .like button:hover {
-    box-shadow: var(--shadow-pop);
-    transform: translateY(-0.1875rem);
-  }
-
-  .pass button:hover svg,
-  .like button:hover svg {
-    transform: scale(1.08);
-  }
-
-  .pass button:not(:disabled):hover svg {
-    color: var(--deck-pass-hover);
-  }
-
-  .like button:hover svg {
-    color: var(--deck-like-hover);
-    fill: var(--deck-like-hover);
-  }
+  gap: var(--space-4);
 }
 
 .tip {
@@ -61,18 +17,20 @@
   left: 50%;
   z-index: 5;
   padding: var(--space-1) var(--space-3);
-  border-radius: var(--radius-sm);
-  background: var(--color-text-primary);
-  color: var(--color-bg-raised);
-  font-size: var(--type-footnote-size);
+  border-radius: var(--round-photo);
+  background: var(--material-label);
+  box-shadow: var(--shadow-paper);
+  color: var(--color-ink);
+  font-size: var(--text-caption-size);
   font-weight: 500;
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;
   translate: -50% -0.25rem;
+  rotate: -1.5deg;
   transition:
-    opacity var(--motion-fast) var(--ease-out),
-    translate var(--motion-base) var(--ease-out);
+    opacity var(--motion-spring-snappy-duration) var(--motion-spring-snappy),
+    translate var(--motion-spring-liquid-duration) var(--motion-spring-snappy);
 }
 
 .tip:hover::after,
@@ -81,11 +39,15 @@
   translate: -50% 0;
 }
 
+/* The tabs lie right below on a phone, so the label goes above the button. */
+@media (width < 47.5rem) {
+  .tip::after {
+    top: auto;
+    bottom: calc(100% + var(--space-1));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .pass button,
-  .like button,
-  .pass svg,
-  .like svg,
   .tip::after {
     transition: none;
   }

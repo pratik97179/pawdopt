@@ -1,0 +1,24 @@
+.pin {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  left: calc(50% + var(--pin-shift));
+  translate: -40% -37%;
+  pointer-events: none;
+  transition:
+    scale var(--motion-duration-quick) ease-in,
+    translate var(--motion-duration-quick) ease-in,
+    opacity var(--motion-duration-tap);
+}
+
+.pin[data-out] {
+  opacity: 0;
+  scale: 1.7;
+  translate: -65% -110%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pin {
+    transition: none;
+  }
+}

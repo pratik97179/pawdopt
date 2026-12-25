@@ -6,14 +6,14 @@ import { Range } from "../../primitives/Range/Range";
 import { FacetChoice } from "./FacetChoice";
 
 const sizes = [
-  { value: "small", label: "Nugget", hint: "4 pets" },
-  { value: "medium", label: "Medium", hint: "7 pets" },
-  { value: "large", label: "Big floof", hint: "2 pets" },
+  { value: "small", label: "Nugget", hint: "4 pets", sticker: "small" },
+  { value: "medium", label: "Medium", hint: "7 pets", sticker: "medium" },
+  { value: "large", label: "Big floof", hint: "2 pets", sticker: "large" },
 ] as const;
 
 const traits = [
-  { value: "kids", label: "Kids", hint: "6 pets" },
-  { value: "cats", label: "Cats", hint: "3 pets" },
+  { value: "kids", label: "Kids", hint: "6 pets", sticker: "kids" },
+  { value: "cats", label: "Cats", hint: "3 pets", sticker: "cat" },
 ] as const;
 
 type Size = (typeof sizes)[number]["value"];
@@ -27,16 +27,16 @@ export function FacetChoiceShowcase() {
   return (
     <Showcase
       name="FacetChoice"
-      purpose="A filter pill whose options burst out as round photos with a hint line, or as custom content; clearable."
+      purpose="A filter sticker whose options burst out as photo cards with a doodle and a hint line, or as custom content; clearable."
       tokens={[
-        "color-line-firm, ink, card, accent",
-        "round-pill",
+        "sticker-*, mat-*",
+        "material-print, material-print-picked",
         "motion-spring-liquid (scatter, gather)",
       ]}
       keyboard={[
         ["Enter / Space", "open; on an option: pick (single closes)"],
         ["← → ↑ ↓", "move between options"],
-        ["Escape", "close, focus back on the pill"],
+        ["Escape", "close, focus back on the sticker"],
         ["Tab", "close and move on"],
       ]}
       aria="Button with aria-expanded; options are a listbox (aria-multiselectable when multiple); custom content is a dialog."
@@ -45,6 +45,8 @@ export function FacetChoiceShowcase() {
         <div>
           <FacetChoice
             label="Size"
+            sticker="large"
+            tint="sky"
             question="How big?"
             clearLabel="Any size"
             choices={sizes}
@@ -58,6 +60,8 @@ export function FacetChoiceShowcase() {
           <FacetChoice
             multiple
             label="Good with"
+            sticker="kids"
+            tint="butter"
             question="Good with…"
             clearLabel="Clear"
             choices={traits}
@@ -70,6 +74,8 @@ export function FacetChoiceShowcase() {
         <div>
           <FacetChoice
             label="Distance"
+            sticker="place"
+            tint="sand"
             question="How far?"
             clearLabel="Any distance"
             summary={km === null ? null : `${km} km`}

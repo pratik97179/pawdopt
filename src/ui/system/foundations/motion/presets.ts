@@ -81,17 +81,6 @@ export const presets = {
           channels: ["transform", "opacity", "filter"],
           fill: "forwards",
         },
-  pop: (_, calm) =>
-    calm
-      ? appear
-      : {
-          keyframes: [
-            { opacity: 0, transform: `scale(${scales.pop})` },
-            { opacity: 1, transform: "none" },
-          ],
-          tempo: { spring: "elastic" },
-          channels: ["transform", "opacity"],
-        },
   bump: (_, calm) =>
     calm
       ? null
@@ -198,47 +187,6 @@ export const gather =
           ],
           tempo: { spring: "gentle" },
           channels: ["transform", "opacity"],
-          fill: "forwards",
-        };
-
-/** Clip that cuts an element down to another box, as a pill. */
-function clipTo(el: Element, origin: DOMRect): string {
-  const box = el.getBoundingClientRect();
-  return `inset(${origin.top - box.top}px ${box.right - origin.right}px ${box.bottom - origin.bottom}px ${origin.left - box.left}px round ${origin.height / 2}px)`;
-}
-
-/** The element's own shape as a clip, so the end state matches its corners. */
-const ownClip = (el: Element) => `inset(0 round ${getComputedStyle(el).borderRadius})`;
-
-/**
- * Grows an element out of a smaller box (a card out of its pill).
- * Clip repaints on the main thread: keep it to one element.
- * @param origin the box it grows from
- */
-export const growFrom =
-  (origin: DOMRect): Preset =>
-  (el, calm) =>
-    calm
-      ? appear
-      : {
-          keyframes: [{ clipPath: clipTo(el, origin) }, { clipPath: ownClip(el) }],
-          tempo: { spring: "liquid" },
-          channels: ["clip"],
-        };
-
-/**
- * Shrinks an element back into a smaller box. The user follows it there.
- * @param origin the box it shrinks into
- */
-export const shrinkInto =
-  (origin: DOMRect): Preset =>
-  (el, calm) =>
-    calm
-      ? vanish
-      : {
-          keyframes: [{ clipPath: ownClip(el) }, { clipPath: clipTo(el, origin) }],
-          tempo: { spring: "gentle" },
-          channels: ["clip"],
           fill: "forwards",
         };
 

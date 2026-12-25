@@ -32,7 +32,7 @@ export default async function SettingsPage() {
     <PageTransition>
       <PageGrid>
         <div className={styles.page}>
-          <h1 className="type-title-1">Settings</h1>
+          <h1 className="text-title">Settings</h1>
           <SettingsCard
             details={{
               name,

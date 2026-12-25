@@ -9,7 +9,7 @@ import type { PetStatus } from "@/domain/pet/Pet";
 import { photoVariantPath } from "@/domain/pet/PhotoVariants";
 import { toast } from "@/ui/system/compositions/Toaster/toast";
 import { Icon } from "@/ui/system/primitives/Icon/Icon";
-import ask from "./ask.module.css";
+import { Action } from "@/ui/system/primitives/Action/Action";
 import styles from "./MyPets.module.css";
 
 export type StatusChange = (
@@ -85,15 +85,15 @@ function OwnPet({
       <p className={styles.status}>{STATUS[status]}</p>
       <div className={styles.choices}>
         {choicesFor(status).map((choice) => (
-          <button
+          <Action
             key={choice.status}
-            type="button"
-            className={ask.link}
+            emphasis="secondary"
+            size="small"
             aria-label={`${choice.label}: ${pet.name}`}
             onClick={() => moveTo(choice.status)}
           >
             {choice.label}
-          </button>
+          </Action>
         ))}
       </div>
     </li>

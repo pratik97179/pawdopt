@@ -1,27 +1,9 @@
-.result {
-  margin: 0;
-  color: var(--color-text-muted);
-  font-size: var(--type-callout-size);
-}
-
 .count {
-  display: inline-block;
-  color: var(--color-text-primary);
-  font-weight: 700;
-}
-
-.count[data-bump] {
-  animation: bump var(--motion-base) var(--ease-spring);
-}
-
-@keyframes bump {
-  50% {
-    transform: scale(1.06);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .count[data-bump] {
-    animation: none;
-  }
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

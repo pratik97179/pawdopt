@@ -34,12 +34,21 @@ test("a visitor browses every pet and filters are kept in the URL", async ({
   await expect(countText(page)).toBeVisible();
   const all = await total(page);
   expect(all).toBeGreaterThan(0);
-  const tile = page.getByRole("link", { name: / \d+ days/ }).first();
-  await expect(tile).toHaveAttribute("href", /^\/pets\/.+/);
+  const tile = page.getByRole("button", { name: / \d+ days$/ }).first();
+  const card = page.getByRole("dialog");
+  await clickUntil(
+    () => tile.click(),
+    () => expect(card).toBeVisible({ timeout: 2000 }),
+  );
+  await expect(card.getByRole("link", { name: /'s profile$/ })).toHaveAttribute(
+    "href",
+    /^\/pets\/.+/,
+  );
+  await page.keyboard.press("Escape");
+  await expect(card).toHaveCount(0);
+  await expect(tile).toBeFocused();
 
-  const cats = page
-    .getByRole("group", { name: "Filters" })
-    .getByRole("radio", { name: "Cats" });
+  const cats = page.getByRole("radio", { name: "Cats" });
   await clickUntil(
     () => cats.click(),
     () => expect(page).toHaveURL(/species=cat/, { timeout: 2000 }),
@@ -49,9 +58,7 @@ test("a visitor browses every pet and filters are kept in the URL", async ({
   await page.reload();
   await expect(page).toHaveURL(/species=cat/);
   await expect(
-    page
-      .getByRole("group", { name: "Filters" })
-      .getByRole("radio", { name: "Cats" }),
+    page.getByRole("radio", { name: "Cats" }),
   ).toBeChecked();
 
   const { violations } = await new AxeBuilder({ page }).analyze();
@@ -79,24 +86,24 @@ test("filters that match nothing offer to clear them", async ({ page }) => {
   await expect(countText(page)).toBeVisible();
 });
 
-test("on a phone, the Filters sheet applies and closes", async ({ page }) => {
+test("on a phone, the filters unfold below the strip and fold away", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await open(page, "/pets");
   const all = await total(page);
 
-  await page.getByRole("button", { name: /^Filters/ }).click();
-  const sheet = page.getByRole("dialog", { name: "Filters" });
-  await expect(sheet).toBeVisible();
-  const dogs = sheet.getByRole("radio", { name: "Dogs" });
+  const filters = page.getByRole("button", { name: /^Filters/ });
+  await expect(filters).toHaveAttribute("aria-expanded", "false");
   await clickUntil(
-    () => dogs.click(),
-    () => expect(page).toHaveURL(/species=dog/, { timeout: 2000 }),
+    () => filters.click(),
+    () => expect(filters).toHaveAttribute("aria-expanded", "true", { timeout: 2000 }),
   );
+  const paper = page.getByRole("group", { name: "Filters", exact: true });
+  await paper.getByRole("button", { name: /^Age/ }).click();
+  await page.getByRole("option", { name: /^1–3 yrs/ }).click();
+  await expect(page).toHaveURL(/age=young/);
 
-  const apply = sheet.getByRole("button", { name: /^Show \d+ pets?$/ });
-  await expect(apply).toBeEnabled();
-  await apply.click();
-  await expect(sheet).toBeHidden();
+  await filters.click();
+  await expect(paper).toBeHidden();
   await expect.poll(() => total(page)).toBeLessThan(all);
   await expect(page.getByRole("button", { name: /^Filters.*1/ })).toBeVisible();
 
@@ -107,9 +114,11 @@ test("on a phone, the Filters sheet applies and closes", async ({ page }) => {
 });
 
 const distances = async (page: Page) =>
-  (await page.getByRole("link", { name: / \d+ days/ }).allInnerTexts()).map(
-    (text) => Number(text.match(/(\d+) km away/)?.[1] ?? 0),
-  );
+  (
+    await page
+      .getByRole("button", { name: / \d+ days$/ })
+      .evaluateAll((cards) => cards.map((card) => card.getAttribute("aria-label") ?? ""))
+  ).map((text) => Number(text.match(/, (\d+) km away/)?.[1] ?? 0));
 
 test("a visitor sorts pets and best fit leads when answers are known", async ({
   page,
@@ -120,20 +129,25 @@ test("a visitor sorts pets and best fit leads when answers are known", async ({
 
   await page.setViewportSize({ width: 1280, height: 900 });
   await open(page, "/pets");
-  const sort = page.getByLabel("Sort by");
-  await expect(sort).toHaveValue("newest");
-  await expect(sort.locator("option[value=best]")).toHaveCount(0);
+  const sort = page.getByRole("button", { name: /^Sort by/ });
+  await expect(sort).toHaveAccessibleName("Sort by: Newest");
+  await clickUntil(
+    () => sort.click(),
+    () => expect(page.getByRole("option", { name: "Newest" })).toBeVisible({ timeout: 2000 }),
+  );
+  await expect(page.getByRole("option", { name: "Best fit" })).toHaveCount(0);
 
   await open(page, "/pets?home=flat&household=adults&away=few_hours");
-  await expect(sort).toHaveValue("best");
+  await expect(sort).toHaveAccessibleName("Sort by: Best fit");
 
   await clickUntil(
     async () => {
-      await sort.selectOption("nearest");
+      await sort.click();
+      await page.getByRole("option", { name: "Nearest" }).click({ timeout: 2000 });
     },
     () => expect(page).toHaveURL(/sort=nearest/, { timeout: 2000 }),
   );
-  await expect(sort).toHaveValue("nearest");
+  await expect(sort).toHaveAccessibleName("Sort by: Nearest");
   await expect
     .poll(async () => {
       const km = await distances(page);

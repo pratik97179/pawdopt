@@ -14,6 +14,7 @@ import {
 } from "@/domain/matching/criteria";
 import { photoVariantPath } from "@/domain/pet/PhotoVariants";
 import { LocationPicker } from "@/ui/features/location/LocationPicker";
+import { useLocateOnArrival } from "@/ui/features/location/useLocateOnArrival";
 import { toast } from "@/ui/system/compositions/Toaster/toast";
 import { Icon } from "@/ui/system/primitives/Icon/Icon";
 import { MapPin } from "./MapPin";
@@ -145,7 +146,7 @@ export function PetMap({
       map = made;
       made.addControl(new lib.NavigationControl({ showCompass: false }), "top-right");
       made.addControl(new lib.AttributionControl({ compact: true }), "bottom-right");
-      made.on("style.load", () => warm(made));
+      made.on("style.load", () => warm(made, "board"));
       made.on("load", () => setMapbox({ lib, map: made }));
       made.on("click", ({ originalEvent }) => {
         const target = originalEvent.target as Element | null;
@@ -238,7 +239,7 @@ export function PetMap({
       id: "reach-fill",
       type: "fill",
       source: "reach",
-      paint: { "fill-color": accent, "fill-opacity": 0.05 },
+      paint: { "fill-color": accent, "fill-opacity": 0.02 },
     });
     map.addLayer({
       id: "reach-line",
@@ -265,6 +266,10 @@ export function PetMap({
     });
   };
 
+  const locating = useLocateOnArrival(place !== null, (found) =>
+    change({ place: found }),
+  );
+
   const openPlace = (one: MapPlace) => {
     setOpenId(one.id);
     mapbox?.map.easeTo({
@@ -276,14 +281,19 @@ export function PetMap({
   };
 
   return (
-    <div className={styles.page} data-fill>
+    <div className={styles.page} data-one-screen>
       <div
         ref={box}
         className={styles.map}
         data-loading={mapbox ? undefined : true}
         aria-label="Map of pet places near you" />
       <div className={styles.locate}>
-        <LocationPicker place={place} radiusKm={radiusKm} onChange={change} />
+        <LocationPicker
+          place={place}
+          radiusKm={radiusKm}
+          locating={locating}
+          onChange={change}
+        />
       </div>
       {mapbox ? (
         <MapPin mapbox={mapbox.lib} map={mapbox.map} at={{ lat, lng }}>

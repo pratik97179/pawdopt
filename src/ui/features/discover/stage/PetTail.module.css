@@ -1,0 +1,38 @@
+.tail {
+  position: absolute;
+  width: 0;
+  height: 0;
+  scale: -1 1;
+  animation: wag 0.7s ease-in-out 3;
+}
+
+.fur {
+  stroke: currentColor;
+  transition: stroke 0.3s;
+}
+
+.tip {
+  stroke: #fffaf0;
+  stroke-dasharray: 0 82 18;
+}
+
+.coat {
+  fill: currentColor;
+  transition: fill 0.3s;
+}
+
+*:hover > .tail {
+  animation-iteration-count: infinite;
+}
+
+@keyframes wag {
+  50% {
+    rotate: 9deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tail {
+    animation: none;
+  }
+}

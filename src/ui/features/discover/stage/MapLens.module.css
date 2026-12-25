@@ -1,0 +1,170 @@
+/* Closed, the glass sits beside the place's name. Open, it covers the answers' column. */
+.lens {
+  position: absolute;
+  top: var(--lens);
+  left: calc(309 * var(--u));
+  z-index: 3;
+  width: calc(76 * var(--u));
+  height: calc(76 * var(--u));
+  border-radius: 50%;
+  transition-property: top, left, width, height;
+  transition-duration: 0.5s;
+  transition-timing-function: cubic-bezier(0.3, 1.15, 0.5, 1);
+}
+
+.lens[data-lens="open"] {
+  top: 0;
+  left: calc(22 * var(--u));
+  width: calc(410 * var(--u));
+  height: calc(410 * var(--u));
+}
+
+/* The paper the glass and its handle are cut from, under both. */
+.lens::before {
+  content: "";
+  position: absolute;
+  inset: calc(-14.5 * var(--u));
+  z-index: -2;
+  border-radius: 50%;
+  background: var(--sticker-edge);
+  box-shadow: 0 calc(6 * var(--u)) calc(9 * var(--u)) var(--ref-color-umber-a25);
+}
+
+.glass {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border: calc(3.5 * var(--u)) solid var(--color-ink);
+  border-radius: 50%;
+  background: var(--color-canvas);
+  box-shadow:
+    0 0 0 calc(6 * var(--u)) #5f97b8,
+    0 0 0 calc(9.5 * var(--u)) var(--color-ink);
+}
+
+.glass::after {
+  content: "";
+  position: absolute;
+  top: 9%;
+  left: 13%;
+  width: 34%;
+  height: 18%;
+  border-radius: 50%;
+  background: linear-gradient(#ffffffd0, #ffffff20);
+  rotate: -32deg;
+  pointer-events: none;
+}
+
+.lens[data-lens="open"] .glass::after {
+  display: none;
+}
+
+/* Named with its parent to outrank the map's own stylesheet. */
+.glass > .map {
+  position: absolute;
+  inset: 0;
+}
+
+/* The credits stand where the round glass does not cut them off. */
+.map :global(.mapboxgl-ctrl-bottom-left) {
+  bottom: 7%;
+  left: 31%;
+}
+
+.map :global(.mapboxgl-ctrl-bottom-right) {
+  right: 29%;
+  bottom: 7%;
+}
+
+.lens[data-lens="closed"] .map :global(.mapboxgl-control-container) {
+  visibility: hidden;
+}
+
+/* Runs from the middle of the glass to its rim, wherever the rim is, and carries the grip there. */
+.handle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: -1;
+  width: 50%;
+  height: 0;
+  rotate: 45deg;
+  transform-origin: 0 0;
+}
+
+.grip {
+  position: absolute;
+  left: calc(100% + 8 * var(--u));
+  width: 0;
+  height: 0;
+  transition: scale 0.5s;
+}
+
+.lens[data-lens="open"] .grip {
+  scale: 1.35;
+}
+
+/* Turned back by the handle's angle, so that it falls straight down. */
+.grip > svg {
+  filter: drop-shadow(calc(2 * var(--u)) calc(2 * var(--u)) calc(2 * var(--u)) var(--ref-color-umber-a25));
+}
+
+.neck {
+  fill: #5f97b8;
+}
+
+.wood {
+  fill: #e2725b;
+}
+
+.gleam {
+  stroke: #ffb7a2;
+}
+
+.here {
+  position: absolute;
+  bottom: 48%;
+  left: 50%;
+  width: 40%;
+  height: 40%;
+  translate: -50% 0;
+  pointer-events: none;
+}
+
+.look {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: zoom-in;
+}
+
+.look:focus-visible {
+  outline-offset: calc(18 * var(--u));
+}
+
+.shut {
+  position: absolute;
+  top: calc(-6 * var(--u));
+  right: calc(-2 * var(--u));
+  z-index: 2;
+  width: max(2.75rem, calc(60 * var(--u)));
+  height: max(2.75rem, calc(60 * var(--u)));
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transition: transform var(--motion-spring-snappy-duration) var(--motion-spring-snappy);
+}
+
+.shut:hover {
+  transform: rotate(8deg) scale(1.08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lens {
+    transition-duration: 0.01s;
+  }
+}

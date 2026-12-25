@@ -2,7 +2,8 @@
 
 import { useRef } from "react";
 import { ItemTransition } from "@/ui/system/foundations/motion/ViewTransition";
-import { Icon } from "@/ui/system/primitives/Icon/Icon";
+import { IconAction } from "@/ui/system/primitives/IconAction/IconAction";
+import { Tape } from "@/ui/system/primitives/Tape/Tape";
 import { PetTile, type PetTileData } from "@/ui/pets/PetTile/PetTile";
 import styles from "./NearbyShelf.module.css";
 
@@ -25,30 +26,30 @@ export function NearbyShelf({
     <section className={styles.shelf} aria-labelledby="nearby-title">
       <header className={styles.head}>
         <h2 id="nearby-title" className={styles.title}>
-          Closest to you
+          <Tape tint="sand" turn={-1}>
+            Closest to you
+          </Tape>
         </h2>
         <div className={styles.arrows}>
-          <button
-            type="button"
-            aria-label="Scroll closest pets back"
+          <IconAction
+            icon="chevron-left"
+            label="Scroll closest pets back"
+            size="small"
             onClick={() => scroll(-1)}
-          >
-            <Icon name="chevron-left" size={16} />
-          </button>
-          <button
-            type="button"
-            aria-label="Scroll closest pets forward"
+          />
+          <IconAction
+            icon="chevron-right"
+            label="Scroll closest pets forward"
+            size="small"
             onClick={() => scroll(1)}
-          >
-            <Icon name="chevron-right" size={16} />
-          </button>
+          />
         </div>
       </header>
       <ul ref={row} className={styles.row}>
-        {pets.map((pet) => (
+        {pets.map((pet, i) => (
           <ItemTransition key={pet.id}>
             <li>
-              <PetTile pet={pet} spot="shelf" sizes="15rem" />
+              <PetTile pet={pet} index={i} spot="shelf" sizes="12rem" />
             </li>
           </ItemTransition>
         ))}

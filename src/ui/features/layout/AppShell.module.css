@@ -4,9 +4,9 @@
   left: var(--space-2);
   z-index: 100;
   padding: var(--space-3) var(--space-5);
-  border-radius: var(--radius-pill);
-  background: var(--color-text-primary);
-  color: var(--color-bg-raised);
+  border-radius: var(--round-pill);
+  background: var(--color-ink);
+  color: var(--color-card);
   transform: translateY(-200%);
 }
 
@@ -20,7 +20,7 @@
   min-height: 100dvh;
 }
 
-.shell:has([data-fill]) {
+.shell:has([data-one-screen]) {
   height: 100dvh;
 }
 
@@ -32,8 +32,19 @@
   padding-block: clamp(1rem, 3dvh, 2rem) var(--space-section);
 }
 
-.shell:has([data-fill]) .main {
+.shell:has([data-one-screen]) .main {
   padding-block: clamp(1rem, 4dvh, 3rem);
+}
+
+/* Discover's stage fills the page to its edges, and scrolls once the window is too short for it. */
+@media (width >= 64rem) {
+  .shell:has([data-stage]) {
+    height: auto;
+  }
+
+  .shell:has([data-stage]) .main {
+    padding-block: 0;
+  }
 }
 
 @media (width < 47.5rem) {
@@ -44,15 +55,16 @@
   }
 
   /* A short phone scrolls rather than crush the page into one screen. */
-  .shell:has(:is(section, form)[data-fill]) {
+  .shell:has(:is(section, form)[data-one-screen]) {
     height: auto;
   }
 
-  .shell:has(:is(section, form)[data-fill]) .main {
+  .shell:has(:is(section, form)[data-one-screen]) .main {
     min-height: auto;
   }
 
-  .shell:has([data-fill]) .main {
+  .shell:has([data-one-screen]) .main {
+    padding-top: var(--space-3);
     padding-bottom: calc(
       var(--size-tabbar) + var(--space-4) + env(safe-area-inset-bottom)
     );

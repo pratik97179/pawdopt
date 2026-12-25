@@ -1,0 +1,116 @@
+.loved {
+  position: relative;
+  height: calc(174 * var(--u));
+}
+
+.pile {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: calc(104 * var(--u));
+  height: calc(124 * var(--u));
+  margin-left: calc(-52 * var(--u));
+}
+
+.pile[data-none] {
+  box-sizing: border-box;
+  border: calc(3 * var(--u)) dashed #bfae92;
+  border-radius: 5px;
+  rotate: -4deg;
+}
+
+/* A small soft spring that turns around wherever it is when pressed again halfway. */
+.stamp {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transform: translate(calc(var(--from) * 17 * var(--u)), calc(var(--drop) * var(--u)))
+    rotate(calc(var(--tilt) * 1deg));
+  transition: transform 0.62s calc(var(--far) * 22ms)
+    linear(0, 0.09 5%, 0.3 11%, 0.63 20%, 0.88 29%, 1.02 38%, 1.05 46%, 1.035 56%, 1.01 68%, 1);
+}
+
+.loved[data-open] .stamp {
+  transform: translate(
+      calc(var(--from) * 96 * var(--u)),
+      calc(var(--from) * var(--from) * 2 * var(--u))
+    )
+    rotate(calc(var(--from) * 2.2deg));
+}
+
+.stamp > * {
+  transition: translate 0.22s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.stamp > :first-child {
+  animation: press 0.34s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.stamp:is(:hover, :focus-visible) > * {
+  translate: 0 calc(-6 * var(--u));
+}
+
+@keyframes press {
+  from {
+    scale: 1.28;
+    rotate: 7deg;
+  }
+}
+
+.name {
+  position: absolute;
+  top: calc(128 * var(--u));
+  right: -2px;
+  left: -2px;
+  overflow: hidden;
+  color: #4a3728;
+  font: 600 max(0.875rem, calc(17 * var(--u))) / 1.2 var(--face-voice);
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.16s;
+}
+
+.loved[data-open] .name {
+  opacity: 1;
+  transition: opacity 0.25s 0.2s;
+}
+
+.count {
+  position: absolute;
+  inset: calc(146 * var(--u)) 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(7 * var(--u));
+  margin: 0;
+  color: #3a291d;
+  font: 650 max(0.875rem, calc(20 * var(--u))) / 1.3 var(--face-play);
+  white-space: nowrap;
+  pointer-events: none;
+  transition: opacity 0.2s 0.2s;
+}
+
+.loved[data-open] .count {
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+
+.heart {
+  width: 1.2em;
+  height: 1.2em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stamp,
+  .stamp > *,
+  .name {
+    transition-duration: 0.01s;
+    transition-delay: 0s;
+    animation: none;
+  }
+}

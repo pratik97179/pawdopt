@@ -1,30 +1,15 @@
 import styles from "./MatchCount.module.css";
 
 /**
- * Live count of pets that fit, with where it looks.
+ * Tells screen readers how many pets fit, and where the count looks, each time
+ * it changes. On screen the number stands on the button that opens those pets.
  * @param count total matching pets
  * @param scope where the count looks, such as "within 10 km"
- * @param bump plays the count bump when the number changes
  */
-export function MatchCount({
-  count,
-  scope,
-  bump = false,
-}: Readonly<{
-  count: number;
-  scope: string;
-  bump?: boolean;
-}>) {
+export function MatchCount({ count, scope }: Readonly<{ count: number; scope: string }>) {
   return (
-    <p className={styles.result} role="status" aria-live="polite">
-      <strong
-        key={count}
-        className={styles.count}
-        data-bump={bump || undefined}
-      >
-        {count} {count === 1 ? "pet fits" : "pets fit"} your home
-      </strong>{" "}
-      {scope}
+    <p className={styles.count} role="status" aria-live="polite">
+      {`${count} ${count === 1 ? "pet fits" : "pets fit"} your home ${scope}`}
     </p>
   );
 }

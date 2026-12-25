@@ -1,0 +1,49 @@
+.meet {
+  --thick: calc(6 * var(--u));
+
+  position: relative;
+  display: block;
+  color: #3a1c10;
+  text-decoration: none;
+  transition: transform var(--motion-spring-snappy-duration) var(--motion-spring-snappy);
+}
+
+.meet > svg {
+  filter: drop-shadow(0 var(--thick) 0 #c4a98a) drop-shadow(0 calc(4 * var(--u)) calc(4 * var(--u)) var(--ref-color-umber-a35));
+}
+
+.meet:hover {
+  --thick: calc(8 * var(--u));
+
+  transform: translateY(calc(-2 * var(--u)));
+}
+
+.meet:active {
+  --thick: calc(1 * var(--u));
+
+  transform: translateY(calc(5 * var(--u)));
+}
+
+.room {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* The padding keeps the cut edge inside what the ellipsis clips; the margin takes it back. */
+.words {
+  --cutout-width: 0.28em;
+
+  max-width: calc(100% + 0.4em);
+  margin: -0.2em;
+  padding: 0.2em;
+  overflow: hidden;
+  font-family: var(--face-play);
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

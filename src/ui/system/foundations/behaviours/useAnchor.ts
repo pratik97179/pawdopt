@@ -6,10 +6,13 @@ import { useLayoutEffect, type RefObject } from "react";
  * Where a floating element sits against its trigger.
  * `over` lays it exactly on the trigger, as a stand-in drawn above a halo.
  * `below` puts it under the trigger, start- or centre-aligned, flipped above
- * when it would leave the viewport, and kept `edge` rem inside both sides.
+ * when only that side has room, and kept `edge` rem inside the viewport, over
+ * the trigger if neither side has.
+ * `middle` ignores the trigger and centres it in the viewport.
  */
 export type Placement = Readonly<
   | { side: "over" }
+  | { side: "middle" }
   | { side: "below"; align: "start" | "center"; gap: number; edge: number }
 >;
 
@@ -19,14 +22,18 @@ function locate(anchor: DOMRect, floating: HTMLElement, placement: Placement, re
   if (placement.side === "over") return { x: anchor.left, y: anchor.top };
   const width = floating.offsetWidth;
   const height = floating.offsetHeight;
+  if (placement.side === "middle")
+    return { x: (innerWidth - width) / 2, y: Math.max(0, (innerHeight - height) / 2) };
   const edge = placement.edge * rem;
   const gap = placement.gap * rem;
   const start =
     placement.align === "center" ? anchor.left + anchor.width / 2 - width / 2 : anchor.left;
   const below = anchor.bottom + gap;
+  const above = anchor.top - gap - height;
+  const lowest = innerHeight - edge - height;
   return {
     x: Math.max(edge, Math.min(start, innerWidth - edge - width)),
-    y: below + height <= innerHeight - edge ? below : anchor.top - gap - height,
+    y: below > lowest && above >= edge ? above : Math.max(edge, Math.min(below, lowest)),
   };
 }
 

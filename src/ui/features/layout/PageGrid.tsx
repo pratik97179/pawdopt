@@ -24,7 +24,7 @@ export function PageGrid({
     <Tag
       className={styles.grid}
       data-layout={layout}
-      data-fill={fill || undefined}
+      data-one-screen={fill || undefined}
     >
       {children}
     </Tag>

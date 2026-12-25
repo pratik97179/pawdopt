@@ -1,5 +1,5 @@
-const TIERS = ["primitive", "semantic", "legacy"];
-const PREFIX = { primitive: "ref", semantic: "", legacy: "" };
+const TIERS = ["primitive", "semantic"];
+const PREFIX = { primitive: "ref", semantic: "" };
 const ALIAS = /\{([\w.-]+)\}/g;
 
 /**

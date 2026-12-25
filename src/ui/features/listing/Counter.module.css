@@ -4,22 +4,8 @@
 }
 
 .counter button {
-  flex: none;
-  width: 2.75rem;
-  height: 2.75rem;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--color-accent-ink);
-  font: 400 2rem/1 var(--face-play);
-  cursor: pointer;
+  font-size: 1.5rem;
   touch-action: manipulation;
-  transition: scale var(--motion-spring-snappy-duration)
-    var(--motion-spring-snappy);
-}
-
-.counter button:active {
-  scale: 0.8;
 }
 
 .input {

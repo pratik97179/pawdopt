@@ -6,10 +6,12 @@
 }
 
 .action {
-  --action-fill: transparent;
-  --action-fill-hover: var(--color-well);
+  --action-fill: var(--sticker-plain);
+  --action-fill-hover: var(--sticker-plain-deep);
   --action-ink: var(--color-ink);
-  --action-shadow: none;
+  --action-sheen: var(--material-sheen);
+  --action-shadow: var(--shadow-sticker);
+  --action-round: 1.125rem;
   --action-height: var(--size-control);
   --action-inset: var(--space-5);
   --action-disabled-opacity: 0.5;
@@ -25,25 +27,24 @@
   min-height: var(--action-height);
   padding: 0 var(--action-inset);
   border: 0;
-  border-radius: var(--round-pill);
+  border-radius: var(--action-round);
   background: none;
-  box-shadow: var(--action-shadow);
   color: var(--action-ink);
   font: inherit;
-  font-weight: 500;
+  font-family: var(--face-play);
+  font-weight: 600;
   white-space: nowrap;
   text-decoration: none;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition:
     --gather var(--motion-spring-liquid-duration) var(--motion-spring-liquid),
-    transform var(--motion-spring-snappy-duration) var(--motion-spring-snappy),
-    box-shadow var(--motion-spring-snappy-duration) var(--motion-spring-snappy);
+    transform var(--motion-spring-snappy-duration) var(--motion-spring-snappy);
 }
 
 /* The fill is its own layer, so it can draw in to the loader's circle and
    spill back out while the button keeps its size and nothing around it moves.
-   One number runs it: --gather goes from 0 (pill) to 1 (circle) on a spring,
+   One number runs it: --gather goes from 0 (sticker) to 1 (circle) on a spring,
    and shape, label and loader all follow it. As the ends rush in the fill
    swells upwards, and when the spring runs past either end it pinches or
    bulges, so it reads as one drop of liquid. */
@@ -55,17 +56,45 @@
   position: absolute;
   inset: 0 clamp(-0.375rem, var(--drawn), 50% - var(--action-height) * 0.43);
   z-index: -1;
-  border-radius: var(--round-pill);
+  border: 3px solid var(--sticker-edge);
+  border-radius: calc(
+    var(--action-round) + var(--gather) * (var(--action-height) / 2 - var(--action-round))
+  );
   background-color: var(--action-fill);
+  background-image: var(--action-sheen);
+  background-clip: padding-box;
+  box-shadow: var(--action-shadow);
   scale: 1 calc(1 + var(--swell));
   transition: background-color var(--motion-spring-snappy-duration)
     var(--motion-spring-snappy);
+}
+
+.action:where([data-size="small"]) {
+  --action-height: var(--size-control-compact);
+  --action-inset: var(--space-4);
+  --action-round: 0.9375rem;
+  font-size: 0.9375rem;
+}
+
+/* Brings the press area of a small sticker up to a full finger. */
+.action[data-size="small"]::after {
+  content: "";
+  position: absolute;
+  inset: -0.25rem;
 }
 
 .action:where([data-size="large"]) {
   --action-height: var(--size-control-large);
   --action-inset: var(--space-7);
   font-size: var(--text-body-size);
+}
+
+.action:where([data-fit="content"]) {
+  rotate: -0.8deg;
+}
+
+.action:where([data-fit="content"]:nth-child(even)) {
+  rotate: 0.8deg;
 }
 
 .action:where([data-fit="fill"]) {
@@ -75,29 +104,54 @@
 
 .action:where([data-shape="icon"]) {
   --action-height: var(--size-target-min);
+  --action-round: calc(var(--action-height) / 2);
   width: var(--action-height);
   padding: 0;
+}
+
+.action:where([data-shape="icon"][data-size="small"]) {
+  --action-height: var(--size-control-compact);
 }
 
 .action:where([data-shape="icon"][data-size="large"]) {
   --action-height: var(--size-control);
 }
 
+.action:where([data-shape="icon"][data-size="large"]):has(img) {
+  --action-height: clamp(3rem, 8dvh, 4rem);
+}
+
+.action:where([data-emphasis="hero"]) {
+  --action-fill: var(--sticker-coral);
+  --action-fill-hover: var(--sticker-coral-deep);
+  --action-ink: var(--lettering-coral);
+}
+
 .action:where([data-emphasis="primary"]) {
-  --action-fill: var(--color-ink);
-  --action-fill-hover: var(--color-ink-deep);
-  --action-ink: var(--color-ink-inverse);
+  --action-fill: var(--sticker-sun);
+  --action-fill-hover: var(--sticker-sun-deep);
+  --action-ink: var(--lettering-sun);
 }
 
 .action:where([data-emphasis="secondary"]) {
-  --action-fill: var(--color-well);
-  --action-fill-hover: var(--color-well-deep);
+  --action-fill: var(--sticker-cream);
+  --action-fill-hover: var(--sticker-cream-deep);
 }
 
 .action:where([data-emphasis="raised"]) {
-  --action-fill: var(--color-card);
-  --action-fill-hover: var(--color-well);
-  --action-shadow: var(--shadow-float);
+  --action-shadow: var(--shadow-sticker), var(--shadow-float);
+}
+
+.action:where([data-tint]) {
+  --action-fill: var(--action-tint);
+  --action-fill-hover: color-mix(in srgb, var(--action-tint), var(--color-ink) 6%);
+  --action-ink: var(--action-lettering);
+}
+
+.action:where([aria-pressed="true"], [data-set]) {
+  --action-fill: var(--sticker-coral);
+  --action-fill-hover: var(--sticker-coral-deep);
+  --action-ink: var(--lettering-coral);
 }
 
 .action:where([data-intent="critical"]) {
@@ -109,6 +163,7 @@
   --action-fill: var(--color-critical);
   --action-fill-hover: color-mix(in oklab, var(--color-critical), var(--color-ink-deep) 14%);
   --action-ink: var(--color-ink-inverse);
+  --action-sheen: none;
 }
 
 .action:where([data-intent="critical"][data-emphasis="secondary"]) {
@@ -117,7 +172,8 @@
 }
 
 .action:active:not(:disabled, [aria-disabled="true"], [aria-busy="true"]) {
-  transform: scale(var(--motion-scale-press));
+  --action-shadow: var(--shadow-sticker-pressed);
+  transform: translateY(1px) scale(var(--motion-scale-press));
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -134,12 +190,13 @@
 
 .action[aria-busy="true"] {
   --gather: 1;
-  box-shadow: none;
   cursor: progress;
 }
 
-.action:where([data-emphasis="quiet"])[aria-busy="true"] {
-  --action-fill: var(--color-well);
+/* Taller than the button, so it hangs over the edge like a sticker. */
+.doodle {
+  flex: none;
+  margin: -0.75rem 0 -0.5rem -0.75rem;
 }
 
 /* The words are carried in with the ends and gone before the circle closes. */

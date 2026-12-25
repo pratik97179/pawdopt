@@ -1,0 +1,30 @@
+.animal {
+  position: absolute;
+  top: calc(116 * var(--u));
+  left: calc(89 * var(--u));
+  width: calc(310 * var(--u));
+  height: calc(310 * var(--u));
+}
+
+.words {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: calc(16 * var(--u));
+  min-height: calc(320 * var(--u));
+}
+
+.words h2 {
+  margin: 0;
+  color: #3a291d;
+  font: 700 calc(44 * var(--u)) / 1.05 var(--face-play);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.words p {
+  margin: 0;
+  color: #5b4735;
+  font: 550 max(0.9375rem, calc(20 * var(--u))) / 1.4 var(--face-voice);
+}

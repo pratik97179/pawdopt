@@ -12,7 +12,7 @@
   position: absolute;
   inset: 0 auto 0 50%;
   width: 1px;
-  background: var(--color-border-hairline);
+  background: var(--color-line);
 }
 
 .thumb {
@@ -20,20 +20,20 @@
   left: 50%;
   width: 0.375rem;
   min-height: 2.5rem;
-  border-radius: var(--radius-pill);
-  background: var(--color-text-muted);
+  border-radius: var(--round-pill);
+  background: var(--color-ink-quiet);
   cursor: grab;
   touch-action: none;
   translate: -50% 0;
   transition:
-    width var(--motion-fast) var(--ease-out),
-    background var(--motion-fast) var(--ease-out);
+    width var(--motion-spring-snappy-duration) var(--motion-spring-snappy),
+    background var(--motion-spring-snappy-duration) var(--motion-spring-snappy);
 }
 
 .thumb:hover,
 .thumb:active {
   width: 0.5rem;
-  background: var(--color-text-primary);
+  background: var(--color-ink);
 }
 
 .thumb:active {

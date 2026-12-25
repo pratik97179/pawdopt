@@ -11,7 +11,6 @@ import { compileSpring } from "../src/ui/system/foundations/tokens/springs.mjs";
 
 const TOKENS_DIR = "src/ui/system/foundations/tokens";
 const HEADER = `Generated from ${TOKENS_DIR}/tokens.json by npm run tokens. Do not edit.`;
-const TEXT_CATEGORIES = ["text", "type"];
 const TYPE_PROPERTIES = {
   family: "font-family",
   size: "font-size",
@@ -34,7 +33,7 @@ const rule = (selector, declarations) =>
 const indent = (text) => text.replace(/^(?=.)/gm, "  ");
 
 /**
- * Builds one class per text role: `.text-{role}`, plus legacy `.type-{style}`.
+ * Builds one class per text role: `.text-{role}`.
  * @param {string[]} names text token names
  * @returns {string[]} one rule per text style
  */
@@ -91,7 +90,7 @@ export function buildCss(source) {
     `@media (width < ${source.semantic.bp.compact}) {\n${indent(rule(":root", compact))}}\n`,
     ...textClasses(
       tokens
-        .filter((t) => TEXT_CATEGORIES.includes(t.category))
+        .filter((t) => t.category === "text")
         .map((t) => t.name),
     ),
   ].join("\n");
@@ -141,10 +140,7 @@ export function buildTs(source) {
     tones: Object.keys(semantic.color),
     rounds: Object.keys(semantic.round),
     shadows: Object.keys(semantic.shadow),
-    sizes: Object.keys(semantic.size),
-    containers: source.containers,
-    depth: Object.fromEntries(Object.entries(semantic.depth).map(([k, v]) => [k, Number(v)])),
-    breakpoints: semantic.bp,
+    mats: Object.keys(semantic.mat),
     durations: motionGroup(semantic.motion, "duration", ms),
     distances: motionGroup(semantic.motion, "distance", String),
     scales: motionGroup(semantic.motion, "scale", Number),
@@ -160,13 +156,7 @@ export function buildTs(source) {
     Tone: "(typeof tones)[number]",
     Round: "(typeof rounds)[number]",
     Shadow: "(typeof shadows)[number]",
-    Size: "(typeof sizes)[number]",
-    Container: "(typeof containers)[number]",
-    Depth: "keyof typeof depth",
-    Breakpoint: "keyof typeof breakpoints",
-    Duration: "keyof typeof durations",
-    Distance: "keyof typeof distances",
-    Scale: "keyof typeof scales",
+    Mat: "(typeof mats)[number]",
     Spring: "keyof typeof springs",
   };
   return [

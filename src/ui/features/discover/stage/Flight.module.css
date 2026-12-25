@@ -1,0 +1,7 @@
+.flight {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 5;
+  transform-origin: 50% 100%;
+  pointer-events: none;
+}

@@ -17,6 +17,7 @@ const candidate = (
     name: id,
     species: "dog",
     breed: "Indie",
+    sex: "female",
     ageMonths: 24,
     maxAloneHours: 8,
     photo: null,

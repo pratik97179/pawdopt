@@ -16,6 +16,8 @@ export type CriteriaResult =
       hidden: number;
       loosen: LoosenSuggestion | null;
       cards: readonly DeckCardData[];
+      /** Pets the viewer hearted, first hearted first. */
+      hearted: readonly DeckCardData[];
     }
   | { ok: false; message: string };
 

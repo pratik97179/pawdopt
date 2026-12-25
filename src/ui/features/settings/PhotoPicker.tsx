@@ -5,6 +5,7 @@ import { toast } from "@/ui/system/compositions/Toaster/toast";
 import { Avatar } from "@/ui/system/primitives/Avatar/Avatar";
 import { Icon } from "@/ui/system/primitives/Icon/Icon";
 import { Spinner } from "@/ui/system/primitives/Spinner/Spinner";
+import { Action } from "@/ui/system/primitives/Action/Action";
 import type { PhotoResult } from "./settingsState";
 import { squarePhoto } from "./squarePhoto";
 import styles from "./PhotoPicker.module.css";
@@ -68,14 +69,14 @@ export function PhotoPicker({
         </span>
       </button>
       {shown && (
-        <button
-          type="button"
-          className={styles.remove}
+        <Action
+          emphasis="quiet"
+          size="small"
           disabled={pending}
           onClick={() => send(null)}
         >
           Remove
-        </button>
+        </Action>
       )}
       <input
         ref={input}

@@ -33,3 +33,14 @@ textarea.control {
   padding: var(--space-3) var(--space-4);
   resize: vertical;
 }
+
+.control[data-blank] {
+  display: flex;
+  align-items: center;
+}
+
+.control[data-blank="tall"] {
+  align-items: flex-start;
+  min-height: calc(var(--size-control) * 2.5);
+  padding-block: var(--space-4);
+}

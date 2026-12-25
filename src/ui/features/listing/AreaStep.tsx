@@ -50,9 +50,9 @@ export function AreaStep({
       {!inline && (
         <>
           {area && <p className={styles.name}>{area.name}</p>}
-          <button type="button" className={ask.link} onClick={open}>
+          <Action emphasis="secondary" size="small" onClick={open}>
             {area ? "Change area" : "Choose your area"}
-          </button>
+          </Action>
         </>
       )}
       <p className={styles.hint}>People see the area, never your address.</p>
@@ -70,9 +70,9 @@ export function AreaStep({
           <>
             <div className={styles.head}>
               <span className={ask.question}>Type your area, or move the map</span>
-              <button type="button" className={ask.link} onClick={close}>
+              <Action emphasis="quiet" size="small" onClick={close}>
                 Cancel
-              </button>
+              </Action>
             </div>
             <AreaPicker area={picked} onAreaChange={setPicked} />
             <Action size="large" fit="fill" disabled={!picked} onClick={use}>

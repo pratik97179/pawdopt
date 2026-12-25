@@ -2,41 +2,8 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--space-5);
+  gap: var(--space-6);
   min-width: 0;
-}
-
-.toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  width: 100%;
-}
-
-.count {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-4);
-}
-
-.clear {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--color-accent-ink);
-  font: inherit;
-  font-size: var(--type-footnote-size);
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-  cursor: pointer;
-}
-
-.clear:focus-visible {
-  outline: 2px solid var(--color-text-primary);
-  outline-offset: 2px;
 }
 
 .results[aria-busy="true"] .grid {
@@ -46,14 +13,14 @@
 .grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-auto-rows: clamp(14rem, 36vw, 17rem);
+  grid-auto-rows: 15rem;
   grid-auto-flow: row dense;
-  gap: var(--space-3);
+  gap: 1.5rem 1rem;
   width: 100%;
   margin: 0;
   padding: 0;
   list-style: none;
-  transition: opacity var(--motion-base) var(--ease-out);
+  transition: opacity var(--motion-spring-liquid-duration) var(--motion-spring-snappy);
 }
 
 .grid > li:first-child {
@@ -63,8 +30,9 @@
 
 @media (width >= 48rem) {
   .grid {
-    grid-template-columns: repeat(auto-fill, minmax(min(13rem, 100%), 1fr));
-    grid-auto-rows: clamp(15rem, 22vw, 19rem);
+    grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr));
+    grid-auto-rows: clamp(15rem, 20vw, 18rem);
+    gap: 2.1rem 1.7rem;
   }
 
   .grid > li:nth-child(9n + 5) {

@@ -1,0 +1,23 @@
+.mark {
+  display: block;
+  width: auto;
+  height: 1em;
+  overflow: visible;
+  filter: drop-shadow(0 0.03em 0.02em var(--ref-color-umber-a45))
+    drop-shadow(0 0.1em 0.1em var(--ref-color-umber-a20));
+}
+
+.paper {
+  fill: var(--sticker-edge);
+}
+
+.letters {
+  fill: var(--color-ink);
+  stroke: var(--sticker-edge);
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+
+.dot {
+  fill: var(--color-accent);
+}

@@ -4,39 +4,37 @@ import { pet as traits } from "@/domain/matching/fixtures";
 import type { MatchCandidate } from "../../ports/PetRepository";
 import { previewBrowseOptions } from "./PreviewBrowseOptions";
 
-const candidate = (id: string, ageMonths: number, photo: string | null): MatchCandidate => ({
+const candidate = (id: string, ageMonths: number): MatchCandidate => ({
   pet: {
     id,
     name: id,
     species: "dog",
     breed: "Indie",
+    sex: "female",
     ageMonths,
     maxAloneHours: 8,
-    photo: photo ? { pathBase: photo, alt: id } : null,
+    photo: null,
   },
   traits: traits({ waitingDays: ageMonths }),
 });
 
 const deps = {
   pets: new InMemoryPets([
-    candidate("pup", 6, "/seed/pup"),
-    candidate("young", 20, "/seed/young"),
-    candidate("young2", 30, null),
+    candidate("pup", 6),
+    candidate("young", 20),
+    candidate("young2", 30),
   ]),
 };
 
 describe("previewBrowseOptions", () => {
-  it("counts each choice and offers its pets' photos in order", async () => {
+  it("counts each choice in order", async () => {
     const previews = await previewBrowseOptions(deps, {}, [
       { age: "baby" },
       { age: "young" },
       { age: "senior" },
     ]);
 
-    expect(previews.map((p) => p.total)).toEqual([1, 2, 0]);
-    expect(previews[0]?.photos.map((p) => p.pathBase)).toEqual(["/seed/pup"]);
-    expect(previews[1]?.photos.map((p) => p.pathBase)).toEqual(["/seed/young"]);
-    expect(previews[2]?.photos).toEqual([]);
+    expect(previews).toEqual([1, 2, 0]);
   });
 
   it("keeps the other filters in the query and ignores its cursor", async () => {
@@ -46,6 +44,6 @@ describe("previewBrowseOptions", () => {
       [{ species: "dog" }],
     );
 
-    expect(preview?.total).toBe(2);
+    expect(preview).toBe(2);
   });
 });

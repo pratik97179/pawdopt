@@ -1,74 +1,65 @@
 "use client";
 
-import { useLayoutEffect, useRef } from "react";
-import type { Choice } from "../choice";
+import { useLayoutEffect, useRef, type CSSProperties } from "react";
 import {
   useAnchor,
   type Placement,
 } from "../../foundations/behaviours/useAnchor";
-import { useRovingFocus } from "../../foundations/behaviours/useRovingFocus";
 import { Morph } from "../../foundations/motion/Morph";
 import { useControllable } from "../../foundations/useControllable";
-import { BurstLayer } from "../burst/BurstLayer";
-import { useBurst } from "../burst/useBurst";
+import type { Mat } from "../../foundations/tokens/tokens";
+import { tintOf } from "../../primitives/Action/Action";
+import action from "../../primitives/Action/Action.module.css";
+import { Sticker } from "../../primitives/Sticker/Sticker";
+import type { StickerChoice } from "../burst/StickerOptions";
+import { useStickerBurst } from "../burst/useStickerBurst";
 import burst from "../burst/Burst.module.css";
 import styles from "./SentenceChoice.module.css";
 
 const OVER_WORD: Placement = { side: "over" };
-const UNDER_WORD: Placement = {
-  side: "below",
-  align: "start",
-  gap: 0.75,
-  edge: 1,
-};
 
 /**
- * A word slot inside a sentence. Pressing the word blurs the page behind a
- * halo, keeps the word sharp and bursts its choices out as word bubbles
- * below it. The bubbles are a listbox: arrows move, Enter or Space picks and
- * closes.
+ * A word slot inside a sentence, stuck on as a sticker with its doodle.
+ * Pressing it blurs the page behind a halo, keeps the word sharp and bursts its
+ * choices out as photo cards below it. The cards are a listbox: arrows move,
+ * Enter or Space pins one and closes.
  * @param label what the slot is, for assistive tech
  * @param choices the words; the first is chosen when nothing else is
+ * @param tint colour of the sticker
  * @param onValueChange the newly chosen value
  */
 export function SentenceChoice<V extends string>({
   label,
   choices,
+  tint = "butter",
   value,
   defaultValue,
   onValueChange,
 }: Readonly<{
   label: string;
-  choices: readonly Choice<V>[];
+  choices: readonly StickerChoice<V>[];
+  tint?: Mat;
   value?: NoInfer<V>;
   defaultValue?: NoInfer<V>;
   onValueChange?: (value: NoInfer<V>) => void;
 }>) {
   const word = useRef<HTMLButtonElement>(null);
-  const list = useRef<HTMLDivElement>(null);
   const ghost = useRef<HTMLSpanElement>(null);
   const [current, set] = useControllable<V>({
     value,
     defaultValue: defaultValue ?? choices[0]!.value,
     onChange: onValueChange,
   });
-  const {
-    open,
-    mounted,
-    leaving,
-    show,
-    close,
-    burst: scatter,
-    layer,
-  } = useBurst({
+  const { open, mounted, leaving, toggle, render } = useStickerBurst({
     trigger: word,
-    panel: list,
-    options: list,
+    label,
+    choices,
+    value: current,
+    onPick: set,
   });
-  const shown = choices.find((c) => c.value === current)?.label ?? "";
+  const chosen = choices.find((c) => c.value === current) ?? choices[0]!;
+  const shown = chosen.label;
   useAnchor(word, ghost, OVER_WORD, mounted);
-  useAnchor(word, list, UNDER_WORD, mounted);
-  useRovingFocus(list, open);
 
   useLayoutEffect(() => {
     if (!open) return;
@@ -77,13 +68,24 @@ export function SentenceChoice<V extends string>({
       font: type.font,
       letterSpacing: type.letterSpacing,
     });
-    scatter(word.current!.getBoundingClientRect());
   }, [open]);
 
-  const pick = (next: V) => {
-    set(next);
-    close();
+  const look = {
+    className: `${action.action} ${styles.word}`,
+    "data-tint": tint,
+    style: {
+      ...tintOf(tint),
+      "--action-fill-hover": `var(--mat-${tint})`,
+    } as CSSProperties,
   };
+  const face = (
+    <>
+      <span className={styles.doodle}>
+        <Sticker name={chosen.sticker} size={56} />
+      </span>
+      <span className={styles.text}>{shown}</span>
+    </>
+  );
 
   return (
     <span className={styles.slot}>
@@ -91,50 +93,28 @@ export function SentenceChoice<V extends string>({
         <button
           ref={word}
           type="button"
-          className={styles.word}
+          {...look}
           aria-haspopup="listbox"
           aria-expanded={open}
           aria-label={`${label}: ${shown}`}
           data-open={open || undefined}
-          onClick={() => (open ? close() : show())}
+          onClick={toggle}
         >
-          {shown}
+          {face}
         </button>
       </Morph>
-      {mounted ? (
-        <BurstLayer layer={layer}>
-          <Morph on={shown}>
-            <span
-              ref={ghost}
-              className={`${burst.ghost} ${styles.ghost}`}
-              data-closing={leaving || undefined}
-              aria-hidden="true"
-            >
-              {shown}
-            </span>
-          </Morph>
-          <div
-            ref={list}
-            role="listbox"
-            aria-label={label}
-            className={`${burst.panel} ${styles.bubbles}`}
+      {render(
+        <Morph on={shown}>
+          <span
+            ref={ghost}
+            className={`${burst.ghost} ${styles.ghost}`}
+            data-closing={leaving || undefined}
+            aria-hidden="true"
           >
-            {choices.map((c) => (
-              <button
-                key={c.value}
-                type="button"
-                role="option"
-                aria-selected={c.value === current}
-                disabled={c.disabled}
-                className={styles.bubble}
-                onClick={() => pick(c.value)}
-              >
-                {c.label}
-              </button>
-            ))}
-          </div>
-        </BurstLayer>
-      ) : null}
+            <span {...look}>{face}</span>
+          </span>
+        </Morph>,
+      )}
     </span>
   );
 }

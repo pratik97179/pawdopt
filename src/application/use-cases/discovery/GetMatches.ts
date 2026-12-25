@@ -3,6 +3,7 @@ import {
   type MatchCriteria,
   type Place,
 } from "@/domain/matching/criteria";
+import type { MatchablePet } from "@/domain/matching/MatchablePet";
 import { reasons } from "@/domain/matching/reasons";
 import { score } from "@/domain/matching/score";
 import { domainError } from "@/domain/shared/DomainError";
@@ -19,6 +20,7 @@ import {
 
 export type MatchItem = Readonly<{
   pet: PetSummary;
+  traits: MatchablePet;
   score: number;
   reasons: readonly string[];
   distanceKm: number;
@@ -40,9 +42,10 @@ type Deps = Readonly<{
   dismissals?: DismissalRepository;
 }>;
 
-/** Who is looking: an adopter's stored dismissals and a guest's remembered ones. */
+/** Who is looking: their stored dismissals, a guest's remembered ones, and the pets they hearted. */
 export type Viewer = Readonly<{
   userId?: string;
+  heartedPetIds?: readonly string[];
   dismissedPetIds?: readonly string[];
   now?: Date;
 }>;
@@ -52,7 +55,7 @@ export type Viewer = Readonly<{
  * Scoring lives in the domain; the repository only filters.
  * @param deps pet and dismissal stores
  * @param input criteria, optional cursor and page size
- * @param viewer pets to leave out because they were dismissed
+ * @param viewer pets to leave out because they were dismissed or already hearted
  * @returns the page with the total match count and how many matches were
  * hidden by dismissals, or VALIDATION
  */
@@ -90,11 +93,15 @@ export async function getMatches(
     stored.forEach((id) => hiddenIds.add(id));
   }
 
-  const candidates = await pets.findMatches(criteria);
+  const hearted = new Set(viewer.heartedPetIds);
+  const candidates = (await pets.findMatches(criteria)).filter(
+    ({ pet }) => !hearted.has(pet.id),
+  );
   const visible = candidates.filter(({ pet }) => !hiddenIds.has(pet.id));
   const ranked = visible
     .map(({ pet, traits }) => ({
       pet,
+      traits,
       score: score(traits, criteria),
       reasons: reasons(traits, criteria),
       distanceKm: traits.distanceKm,

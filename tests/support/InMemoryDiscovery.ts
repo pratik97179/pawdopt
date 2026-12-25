@@ -27,6 +27,10 @@ export class InMemoryPets implements PetRepository {
       .sort((a, b) => b.traits.waitingDays - a.traits.waitingDays);
   }
 
+  async findListed(ids: readonly string[]) {
+    return this.rows.filter(({ pet }) => ids.includes(pet.id));
+  }
+
   async browse(filters: BrowseFilters): Promise<readonly BrowseCandidate[]> {
     const { species, goodWithKids, goodWithCats, goodWithDogs } = filters;
     return this.rows

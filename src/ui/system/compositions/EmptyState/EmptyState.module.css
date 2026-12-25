@@ -15,7 +15,7 @@
 
 .message {
   margin: 0;
-  font-family: var(--font-print);
+  font-family: var(--face-play);
   font-size: clamp(1.5rem, 4dvh, 2rem);
   font-weight: 600;
   line-height: 1.15;

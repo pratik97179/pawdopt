@@ -3,14 +3,17 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AccountMenu } from "@/ui/features/auth/AccountMenu";
+import { Action } from "@/ui/system/primitives/Action/Action";
 import { LinkPending } from "./LinkPending";
 import type { NavAccount } from "./navAccount";
 import { isActivePath, topNavItems } from "./navItems";
+import { Wordmark } from "./Wordmark";
 import styles from "./TopNav.module.css";
 
 /**
- * Sticky frosted header: wordmark, centred section links and the sign-in link or account menu.
- * The TabBar takes over the section links below bp-compact.
+ * Sticky header of cut-out stickers: wordmark, centred section links and the sign-in button or account menu.
+ * On a phone the TabBar takes over the section links and the account, and Discover puts its
+ * location where the sign-in button is.
  */
 export function TopNav({ account }: Readonly<{ account?: NavAccount }>) {
   const pathname = usePathname();
@@ -18,17 +21,14 @@ export function TopNav({ account }: Readonly<{ account?: NavAccount }>) {
     <header className={styles.nav}>
       <div className={styles.inner}>
         <Link href="/" className={styles.brand} data-brand>
-          pawdopt
-          <span className={styles.dot} aria-hidden="true" data-dot>
-            .
-          </span>
+          <Wordmark />
         </Link>
         <nav aria-label="Main" className={styles.links}>
           {topNavItems.map(({ label, href }) => (
             <Link
               key={href}
               href={href}
-              className={styles.link}
+              className={`${styles.link} cutout`}
               aria-current={isActivePath(pathname, href) ? "page" : undefined}
             >
               {label}
@@ -36,14 +36,14 @@ export function TopNav({ account }: Readonly<{ account?: NavAccount }>) {
             </Link>
           ))}
         </nav>
-        <div className={styles.end}>
+        <div className={styles.end} data-on-phones={(!account && pathname !== "/") || undefined}>
           {account ? (
             <AccountMenu account={account} />
           ) : (
-            <Link href="/sign-in" className={styles.signIn}>
+            <Action href="/sign-in" size="small" tint="sky">
               Sign in
               <LinkPending />
-            </Link>
+            </Action>
           )}
         </div>
       </div>

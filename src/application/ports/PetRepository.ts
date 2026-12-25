@@ -15,9 +15,11 @@ export type PetSummary = Readonly<{
   name: string;
   species: Species;
   breed: string;
+  sex: PetSex;
   ageMonths: number | null;
   maxAloneHours: number;
-  photo: Readonly<{ pathBase: string; alt: string }> | null;
+  /** `ratio` is width over height, when known. */
+  photo: Readonly<{ pathBase: string; alt: string; ratio?: number }> | null;
 }>;
 
 export type MatchCandidate = Readonly<{
@@ -107,6 +109,17 @@ export interface PetRepository {
    * @returns candidates, longest waiting first
    */
   findMatches(criteria: MatchCriteria): Promise<readonly MatchCandidate[]>;
+
+  /**
+   * Loads pets by id, leaving out any no longer listed.
+   * @param ids the pet ids
+   * @param origin the point distances are measured from
+   * @returns the pets that are available or reserved, in no set order
+   */
+  findListed(
+    ids: readonly string[],
+    origin: GeoPoint,
+  ): Promise<readonly MatchCandidate[]>;
 
   /**
    * Lists listed pets that satisfy the column filters.

@@ -1,14 +1,20 @@
 .sentence {
   position: relative;
-  color: var(--color-ink);
-  max-width: 12em;
+  color: var(--lettering-pencil);
+  font-family: var(--text-sentence-family);
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 2.5;
+  letter-spacing: var(--text-sentence-tracking);
 }
 
-.word,
-.keep {
+.word {
   display: inline-block;
 }
 
-.keep {
-  white-space: nowrap;
+@media (width < 64rem) {
+  .sentence {
+    font-size: 1.25rem;
+    line-height: 2.75;
+  }
 }

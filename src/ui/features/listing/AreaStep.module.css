@@ -35,7 +35,7 @@
   padding: 0.6rem var(--space-edge)
     calc(0.8rem + env(safe-area-inset-bottom));
   border: 0;
-  background: var(--color-canvas);
+  background: var(--material-board) var(--color-canvas);
   color: inherit;
 }
 

@@ -28,15 +28,15 @@ export function ListingDock({
         <span className={styles.spread}>{spreadStep} of 2</span>
       </p>
       <div className={styles.dock}>
-        <button
-          type="button"
+        <span
           className={styles.back}
           data-first={step === 0 || undefined}
           data-first-spread={spreadStep === 1 || undefined}
-          onClick={onBack}
         >
-          Back
-        </button>
+          <Action emphasis="secondary" size="large" onClick={onBack}>
+            Back
+          </Action>
+        </span>
         <Action type="submit" size="large" fit="fill" pending={saving}>
           <span className={styles.single}>
             {step < NEXT.length ? `Next: ${NEXT[step]}` : list}

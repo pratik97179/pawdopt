@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import { PageGrid } from "@/ui/features/layout/PageGrid";
 import { BrowseResults } from "@/ui/features/browse/BrowseResults";
-import { FilterBar } from "@/ui/features/browse/FilterBar";
-import { FilterSheet } from "@/ui/features/browse/FilterSheet";
+import { ListStrip } from "@/ui/features/browse/ListStrip";
 import { NearbyShelf } from "@/ui/features/browse/NearbyShelf";
+import { ToTop } from "@/ui/features/browse/ToTop";
 import { FilterParamsProvider } from "@/ui/features/browse/useFilterParams";
-import { Action } from "@/ui/system/primitives/Action/Action";
 import { PageTransition } from "@/ui/system/foundations/motion/ViewTransition";
 import { loadMorePets } from "../actions";
 import {
@@ -13,6 +12,7 @@ import {
   loadFilterPreviews,
   type BrowseParams,
 } from "../loadBrowse";
+import { PetsHead } from "./PetsHead";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = { title: "Browse pets" };
@@ -45,32 +45,20 @@ export default async function PetsPage({ searchParams }: Props) {
       <PageGrid>
         <FilterParamsProvider>
           <section aria-labelledby="browse-title" className={styles.main}>
-            <header className={styles.head}>
-              <div className={styles.title}>
-                <h1 id="browse-title" className="type-title-1">
-                  Every pet looking for a home
-                </h1>
-                <Action href="/pets/new" emphasis="secondary" icon="plus">
-                  List a pet
-                </Action>
-              </div>
-              <FilterBar
-                previews={previews}
-                total={result.ok ? result.page.total : 0}
-              />
-            </header>
+            <PetsHead />
             {result.ok ? (
               <>
-                <FilterSheet total={result.page.total} />
+                <ListStrip page={result.page} previews={previews} />
                 {shelf.length > 0 && <NearbyShelf pets={shelf} />}
                 <BrowseResults
                   page={result.page}
                   params={params}
                   loadMore={loadMorePets}
                 />
+                <ToTop focusId="browse-title" />
               </>
             ) : (
-              <p className="type-body" role="alert">
+              <p className="text-body" role="alert">
                 {result.message}
               </p>
             )}

@@ -7,24 +7,45 @@
   --mustard: #e7b84a;
 }
 
+/* The board carries on under the map, its weave in line with the page's, and
+   the map is inked on it: no edge where one ends and the other begins. */
 .map {
+  --fade: linear-gradient(to bottom, transparent, #000 5rem);
+
   position: absolute;
   inset: 0;
-  background: var(--color-canvas);
 }
 
-/* The drawn map eases in over the blank canvas instead of popping in tile by tile. */
+/* The ink blends with what lies in Mapbox's own holder, so the weave is there too. */
+.map,
 .map :global(.mapboxgl-canvas-container) {
-  transition: opacity var(--motion-slow) var(--ease-out);
+  background: var(--material-board) var(--color-canvas);
+  background-position: 0 calc(-1 * var(--size-nav));
+}
+
+.map :global(.mapboxgl-canvas-container) {
+  height: 100%;
+  isolation: isolate;
+}
+
+.map :global(.mapboxgl-canvas) {
+  mix-blend-mode: multiply;
+  -webkit-mask-image: var(--fade);
+  mask-image: var(--fade);
+}
+
+/* The drawn map eases in over the blank board instead of popping in tile by tile. */
+.map :global(.mapboxgl-canvas-container) {
+  transition: opacity var(--motion-spring-gentle-duration) var(--motion-spring-snappy);
 }
 
 .map[data-loading] :global(.mapboxgl-canvas-container) {
   opacity: 0;
 }
 
-/* Streets sketched in the map's paper colours, so it draws over a map and not a void. */
+/* Streets sketched in the map's ink, so it draws over a map and not a void. */
 .map::before {
-  --street: color-mix(in srgb, var(--color-card) 85%, var(--color-well-deep));
+  --street: var(--ref-color-kraft-200);
 
   content: "";
   position: absolute;
@@ -33,10 +54,11 @@
     linear-gradient(24deg, transparent 49.2%, var(--street) 49.2% 50.8%, transparent 50.8%) 0 0 / 34rem 26rem,
     linear-gradient(-58deg, transparent 49.4%, var(--street) 49.4% 50.6%, transparent 50.6%) 6rem 3rem / 27rem 31rem,
     linear-gradient(82deg, transparent 49.6%, var(--street) 49.6% 50.4%, transparent 50.4%) 2rem 9rem / 13rem 22rem,
-    linear-gradient(-8deg, transparent 49.4%, var(--street) 49.4% 50.6%, transparent 50.6%) 0 5rem / 24rem 11rem,
-    color-mix(in srgb, var(--color-well-deep) 45%, var(--color-canvas));
+    linear-gradient(-8deg, transparent 49.4%, var(--street) 49.4% 50.6%, transparent 50.6%) 0 5rem / 24rem 11rem;
+  -webkit-mask-image: var(--fade);
+  mask-image: var(--fade);
   opacity: 0;
-  transition: opacity var(--motion-slow) var(--ease-out);
+  transition: opacity var(--motion-spring-gentle-duration) var(--motion-spring-snappy);
 }
 
 .map[data-loading]::before {
@@ -200,7 +222,7 @@
   border-radius: var(--round-pill);
   background: var(--color-accent);
   box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-accent) 45%, transparent);
-  animation: ping 2.4s var(--ease-out) infinite;
+  animation: ping 2.4s var(--motion-spring-snappy) infinite;
 }
 
 @keyframes ping {
@@ -265,7 +287,7 @@
   align-items: baseline;
   margin: 0;
   color: var(--color-ink-soft);
-  font-size: var(--type-footnote-size);
+  font-size: var(--text-caption-size);
 }
 
 .meta b {
@@ -341,7 +363,7 @@
     scale var(--motion-spring-liquid-duration) var(--motion-spring-liquid),
     rotate var(--motion-spring-liquid-duration) var(--motion-spring-liquid),
     translate var(--motion-spring-liquid-duration) var(--motion-spring-liquid),
-    filter var(--motion-base);
+    filter var(--motion-spring-liquid-duration);
 }
 
 .stamp:nth-child(1) {
@@ -356,9 +378,16 @@
   --r: -2deg;
 }
 
-.blankStamp {
-  position: relative;
-  height: 100%;
+/* Shimmers in the stamp's own ink. */
+.blank {
+  --color-well-deep: color-mix(in srgb, var(--c) 24%, var(--color-card));
+
+  display: inline-block;
+  width: 2rem;
+}
+
+[aria-checked="true"] .blank {
+  --color-well-deep: color-mix(in srgb, var(--c) 45%, var(--color-card));
 }
 
 .paper {
@@ -391,7 +420,7 @@
     inset 0 0 0 4px var(--color-card),
     inset 0 0 0 5px color-mix(in srgb, var(--c) 22%, transparent);
   text-align: left;
-  transition: color var(--motion-base);
+  transition: color var(--motion-spring-liquid-duration);
 }
 
 .face::before {
@@ -401,7 +430,7 @@
   background: var(--c);
   opacity: 0;
   mask: radial-gradient(120% 90% at 50% 110%, #000 40%, #0008 100%);
-  transition: opacity var(--motion-base);
+  transition: opacity var(--motion-spring-liquid-duration);
 }
 
 .value {
@@ -409,7 +438,7 @@
   color: var(--c);
   font: 600 2.25rem/1 var(--face-play);
   letter-spacing: -0.02em;
-  transition: color var(--motion-base);
+  transition: color var(--motion-spring-liquid-duration);
 }
 
 .value small {
@@ -426,8 +455,8 @@
   color: var(--c);
   opacity: 0.4;
   transition:
-    color var(--motion-base),
-    opacity var(--motion-base),
+    color var(--motion-spring-liquid-duration),
+    opacity var(--motion-spring-liquid-duration),
     scale var(--motion-spring-liquid-duration) var(--motion-spring-liquid);
 }
 
@@ -448,8 +477,8 @@
   translate: -1rem 0;
   pointer-events: none;
   transition:
-    opacity var(--motion-fast),
-    translate var(--motion-spring-liquid-duration) var(--ease-out);
+    opacity var(--motion-spring-snappy-duration),
+    translate var(--motion-spring-liquid-duration) var(--motion-spring-snappy);
 }
 
 .stamp[aria-checked="true"] {
@@ -494,6 +523,10 @@
 @media (width < 47.5rem) {
   .page {
     bottom: calc(var(--size-tabbar) + env(safe-area-inset-bottom));
+  }
+
+  .map {
+    --fade: linear-gradient(to bottom, transparent, #000 5rem calc(100% - 3rem), transparent);
   }
 
   .locate {

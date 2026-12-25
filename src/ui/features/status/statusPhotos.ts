@@ -16,7 +16,6 @@ export const statusPhotos = {
     "A golden retriever holding a flower in its mouth",
   ),
   messages: seed("1537151608828-ea2b11777ee8", "A corgi puppy, all ears"),
-  noMatch: seed("1574158622682-e40e69881006", "A tabby cat looking away"),
 } as const;
 
 export type StatusPhoto = keyof typeof statusPhotos;

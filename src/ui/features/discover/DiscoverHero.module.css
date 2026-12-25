@@ -1,33 +1,63 @@
-.intro {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: clamp(0.75rem, 2.5dvh, 1.25rem);
-  align-self: center;
+.large {
+  display: none;
 }
 
-@media (width >= 64rem) {
-  .intro {
-    padding-bottom: var(--deck-foot);
-  }
+.small {
+  display: contents;
+}
+
+.intro {
+  position: relative;
+  display: grid;
+  gap: 1.1rem;
+  align-self: center;
+  justify-self: center;
+  width: 100%;
+  max-width: 31rem;
+}
+
+/* The location is stuck over the note's top edge. */
+.place {
+  position: absolute;
+  top: -1.1rem;
+  left: 1.5rem;
+  z-index: 1;
+  rotate: -1.6deg;
 }
 
 .lines {
   display: grid;
-  gap: var(--space-3);
-  width: min(100%, 22rem);
+  gap: 1.6rem;
+  padding-block: 1rem;
 }
 
-.result {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2) var(--space-4);
+@media (width >= 64rem) {
+  .large {
+    display: flex;
+    flex: 1;
+  }
+
+  .small {
+    display: none;
+  }
 }
 
-.all {
-  color: var(--color-accent-ink);
-  font-size: var(--type-callout-size);
-  font-weight: 600;
-  text-underline-offset: 0.2em;
+/* A phone has no room for it there, so it sits in the header, across from the name. */
+@media (width < 47.5rem) {
+  .intro {
+    padding-block: 0.35rem 0.75rem;
+  }
+
+  .place {
+    position: fixed;
+    top: calc((var(--size-nav) - var(--size-control-compact)) / 2);
+    right: calc(var(--space-edge) - 0.25rem);
+    left: auto;
+    z-index: 61;
+  }
+
+  .lines {
+    gap: 0.8rem;
+    padding: 1.4rem 1.2rem;
+  }
 }

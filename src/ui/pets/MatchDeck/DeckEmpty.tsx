@@ -1,5 +1,8 @@
-import { Photo } from "@/ui/system/primitives/Photo/Photo";
+import { useEffect, useRef } from "react";
 import { Action } from "@/ui/system/primitives/Action/Action";
+import { Print } from "@/ui/system/primitives/Print/Print";
+import { Sticker } from "@/ui/system/primitives/Sticker/Sticker";
+import type { StickerName } from "@/ui/system/primitives/Sticker/names";
 import own from "./DeckEmpty.module.css";
 import styles from "./MatchDeck.module.css";
 
@@ -11,44 +14,43 @@ type Action = Readonly<
 >;
 
 /**
- * Empty deck drawn as a print on the stack, so the page keeps its shape when no card is
- * left: a photo, a title, one line and one action on the front print.
- * @param photo file shown on the print, decorative
+ * The card left on the pin when no pet is: a sticker, what happened, one line
+ * and one action. Takes the focus if the button that emptied the deck had it.
+ * @param sticker doodle on the card
  * @param title what happened, in a few words
  * @param message the next step in one sentence
  * @param action the single way forward
  */
 export function DeckEmpty({
-  photo,
+  sticker,
   title,
   message,
   action,
 }: Readonly<{
-  photo: string;
+  sticker: StickerName;
   title: string;
   message: string;
   action: Action;
 }>) {
+  const next = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (document.activeElement !== document.body) return;
+    next.current?.querySelector<HTMLElement>("a, button")?.focus({ preventScroll: true });
+  }, []);
+
   return (
-    <div className={`${styles.column} ${own.column}`}>
-      <div className={`${styles.deck} ${own.deck}`} data-deck>
-        <div className={styles.card} data-pos="2" aria-hidden="true" />
-        <div className={styles.card} data-pos="1" aria-hidden="true" />
-        <div className={`${styles.card} ${own.front}`} data-pos="0">
-          <div className={own.photo}>
-            <Photo src={photo} alt="" sizes="26rem" />
-          </div>
-          <div className={own.caption}>
-            <h2>{title}</h2>
-            <p>{message}</p>
-            {action.href !== undefined ? (
-              <Action href={action.href}>{action.label}</Action>
-            ) : (
-              <Action onClick={action.onClick}>{action.label}</Action>
-            )}
-          </div>
+    <div className={styles.card} data-pos="0">
+      <Print turn={-1} mat="sage" media={<Sticker name={sticker} sizes="27rem" />}>
+        <div ref={next} className={own.caption}>
+          <h2>{title}</h2>
+          <p>{message}</p>
+          {action.href !== undefined ? (
+            <Action href={action.href}>{action.label}</Action>
+          ) : (
+            <Action onClick={action.onClick}>{action.label}</Action>
+          )}
         </div>
-      </div>
+      </Print>
     </div>
   );
 }

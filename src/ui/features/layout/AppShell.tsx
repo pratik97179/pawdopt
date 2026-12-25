@@ -23,7 +23,7 @@ export function AppShell({
       <main id="content" className={styles.main}>
         {children}
       </main>
-      <TabBar />
+      <TabBar account={account} />
       <ScrollBar />
     </div>
   );

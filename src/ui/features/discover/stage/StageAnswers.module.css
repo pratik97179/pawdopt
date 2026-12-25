@@ -1,0 +1,84 @@
+/* Every row has a fixed height, and the first two a taller one when their words need two lines, so
+   the map beside the second always knows where to stand. */
+.answers {
+  --home: calc(72 * var(--u));
+  --where: calc(72 * var(--u));
+  --lens: calc(var(--home) + 9 * var(--u));
+
+  position: relative;
+  display: grid;
+  grid-template-rows: var(--home) var(--where) repeat(2, calc(72 * var(--u)));
+  gap: calc(10 * var(--u));
+  justify-items: start;
+  width: calc(466 * var(--u));
+}
+
+.answers:has([data-spot="home"] [data-lines="2"]) {
+  --home: calc(112 * var(--u));
+  --lens: calc(var(--home) + 20 * var(--u));
+}
+
+.answers:has(.where [data-lines="2"]) {
+  --where: calc(112 * var(--u));
+}
+
+.answer,
+.where {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: transform var(--motion-spring-snappy-duration) var(--motion-spring-snappy);
+}
+
+.answer:hover,
+.where:hover {
+  transform: rotate(-1.2deg) scale(1.02);
+}
+
+.answer:active,
+.where:active {
+  transform: scale(0.97);
+}
+
+.answer {
+  gap: calc(14 * var(--u));
+}
+
+.answer[data-spot="away"] {
+  flex-direction: row-reverse;
+}
+
+.doodle {
+  flex: none;
+  width: calc(78 * var(--u));
+  height: calc(78 * var(--u));
+}
+
+.said,
+.where {
+  display: grid;
+  align-content: center;
+  gap: 0;
+}
+
+.lead {
+  color: #5b4735;
+  font: 550 max(0.875rem, calc(20 * var(--u))) / 1.2 var(--face-voice);
+}
+
+.place {
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+/* The open map stands where the other answers were. */
+.answers:has([data-lens="open"]) :is(.answer, .where) {
+  visibility: hidden;
+}

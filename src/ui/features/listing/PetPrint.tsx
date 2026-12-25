@@ -9,6 +9,7 @@ import {
 } from "@/domain/pet/listingLimits";
 import { toast } from "@/ui/system/compositions/Toaster/toast";
 import { Icon } from "@/ui/system/primitives/Icon/Icon";
+import { Action } from "@/ui/system/primitives/Action/Action";
 import ask from "./ask.module.css";
 import { suggestBreeds } from "./breeds";
 import type { Draft, DraftErrors } from "./listingDraft";
@@ -82,9 +83,11 @@ export function PetPrint({
           <>
             <div className={styles.cover}>
               <Image src={cover.url} alt="Cover photo" fill unoptimized />
-              <button type="button" className={styles.remove} onClick={removeCover}>
-                Remove
-              </button>
+              <span className={styles.remove}>
+                <Action emphasis="quiet" size="small" onClick={removeCover}>
+                  Remove
+                </Action>
+              </span>
             </div>
             <div className={styles.roll}>
               {others.map((photo, index) => (
@@ -100,14 +103,14 @@ export function PetPrint({
                 </button>
               ))}
               {photos.length < MAX_LISTING_PHOTOS && (
-                <button
-                  type="button"
-                  className={ask.link}
-                  aria-busy={reading || undefined}
+                <Action
+                  emphasis="secondary"
+                  size="small"
+                  pending={reading}
                   onClick={() => files.current?.click()}
                 >
-                  {reading ? "Adding…" : "Add more"}
-                </button>
+                  Add more
+                </Action>
               )}
             </div>
           </>
@@ -158,14 +161,14 @@ export function PetPrint({
           <label htmlFor={`${id}-breed`} className={ask.question}>
             Their breed
           </label>
-          <button
-            type="button"
-            className={ask.link}
+          <Action
+            emphasis="secondary"
+            size="small"
             aria-pressed={breed === MIXED_BREED}
             onClick={() => onEdit({ breed: MIXED_BREED })}
           >
             Mixed, or I’m not sure
-          </button>
+          </Action>
         </div>
         <SuggestInput
           id={`${id}-breed`}

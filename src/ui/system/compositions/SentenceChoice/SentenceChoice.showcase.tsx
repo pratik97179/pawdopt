@@ -5,8 +5,8 @@ import { Text } from "../../primitives/Text/Text";
 import { SentenceChoice } from "./SentenceChoice";
 
 const homes = [
-  { value: "flat", label: "a flat" },
-  { value: "house", label: "a house with a garden" },
+  { value: "flat", label: "a flat", sticker: "flat" },
+  { value: "house", label: "a house with a garden", sticker: "garden" },
 ] as const;
 
 /** Gallery entry for SentenceChoice. */
@@ -14,20 +14,19 @@ export function SentenceChoiceShowcase() {
   return (
     <Showcase
       name="SentenceChoice"
-      purpose="A word slot inside a sentence: a halo blurs the page and the choices burst out as word bubbles."
+      purpose="A word slot inside a sentence: a halo blurs the page and the choices burst out as photo cards."
       tokens={[
-        "face-story",
-        "color-accent, accent-soft, accent-ink",
-        "shadow-pop",
+        "sticker-*, mat-*",
+        "material-print, material-print-picked",
         "motion-spring-liquid (scatter, gather)",
       ]}
       keyboard={[
-        ["Enter / Space", "open; on a bubble: pick and close"],
-        ["← → ↑ ↓", "move between bubbles"],
+        ["Enter / Space", "open; on a card: pick and close"],
+        ["← → ↑ ↓", "move between cards"],
         ["Escape", "close, focus back on the word"],
         ["Tab", "close and move on"],
       ]}
-      aria="Button with aria-haspopup=listbox and aria-expanded; bubbles are options with aria-selected."
+      aria="Button with aria-haspopup=listbox and aria-expanded; cards are options with aria-selected."
     >
       <Showcase.Example label="in a sentence">
         <Text role="sentence">

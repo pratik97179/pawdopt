@@ -3,6 +3,7 @@ export const navigationNames = [
   "search",
   "grid",
   "arrow-right",
+  "arrow-up",
   "chevron-left",
   "chevron-right",
   "chevron-down",

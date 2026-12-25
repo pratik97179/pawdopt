@@ -29,7 +29,7 @@ export function WelcomeForm({ defaultName, next, action }: Props) {
 
   return (
     <section className={styles.card} aria-labelledby="welcome-title">
-      <h1 id="welcome-title" className="type-title-1">
+      <h1 id="welcome-title" className="text-title">
         Welcome to Pawdopt
       </h1>
       <p className={styles.lead}>

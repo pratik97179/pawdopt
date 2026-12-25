@@ -1,140 +1,106 @@
 "use client";
 
-import {
-  useOptimistic,
-  useRef,
-  useState,
-  useTransition,
-  type ReactNode,
-} from "react";
+import type { ReactNode } from "react";
+import type { PetArea } from "@/application/ports/PetAreaRepository";
 import {
   DEFAULT_RADIUS_KM,
   type MatchSelection,
 } from "@/domain/matching/criteria";
-import { PageGrid } from "@/ui/features/layout/PageGrid";
-import { MatchDeck } from "@/ui/pets/MatchDeck/MatchDeck";
-import { MatchCount } from "@/ui/pets/MatchCount/MatchCount";
-import { CriteriaSentence } from "./CriteriaSentence";
-import Link from "next/link";
-import { browseHref } from "./browseHref";
 import { LocationPicker } from "@/ui/features/location/LocationPicker";
 import { countScope } from "@/ui/features/location/rangeText";
-import type { CriteriaResult, Summary } from "./criteriaResult";
+import { useLocateOnArrival } from "@/ui/features/location/useLocateOnArrival";
+import { PageGrid } from "@/ui/features/layout/PageGrid";
+import { MatchCount } from "@/ui/pets/MatchCount/MatchCount";
+import { MatchDeck } from "@/ui/pets/MatchDeck/MatchDeck";
+import { browseHref } from "./browseHref";
+import type { Summary } from "./criteriaResult";
 import styles from "./DiscoverHero.module.css";
+import { HomeNote } from "./HomeNote";
+import { DiscoverStage } from "./stage/DiscoverStage";
+import { useDeck, type DeckMoves } from "./useDeck";
 
 /**
- * Discover hero, one viewport tall: location pill, sentence filter, match count and a
- * link to every fitting pet beside the deck.
- * @param greeting heading shown above the sentence
+ * Discover, one viewport tall. On a large screen it is the stage. On a smaller one it is the note
+ * about the adopter's home with the location stuck to its edge, beside the deck; on a phone the
+ * location moves up into the header. The stylesheet decides which shows, so neither flashes.
+ * @param greeting the page's heading
  * @param initial answers to start from
- * @param summary count and place for those answers
- * @param update server action that saves answers and returns the new count
- * @param dismiss server action that hides a pet and returns the refreshed deck
+ * @param summary count, place and pets for those answers
+ * @param areas neighbourhoods with pets waiting, for the stage's map
+ * @param moves server actions that save answers, pass on a pet and heart one
  */
 export function DiscoverHero({
   greeting,
   initial,
   summary,
-  update,
-  dismiss,
+  areas,
+  ...moves
 }: Readonly<{
   greeting: ReactNode;
   initial: MatchSelection;
   summary: Summary;
-  update: (selection: MatchSelection) => Promise<CriteriaResult>;
-  dismiss: (
-    petId: string,
-    selection: MatchSelection,
-  ) => Promise<CriteriaResult>;
-}>) {
-  const [answers, setAnswers] = useState<MatchSelection>(initial);
-  const [shown, setShown] = useState(summary);
-  const [error, setError] = useState<string | null>(null);
-  const [bump, setBump] = useState(false);
-  const [pending, startTransition] = useTransition();
-  const [optimistic, setOptimistic] = useOptimistic(answers);
-
-  const latest = useRef(answers);
-  const request = useRef(0);
-  const dismissed = useRef(new Set<string>());
-
-  const withoutDismissed = (result: Summary): Summary => ({
-    ...result,
-    cards: result.cards.filter((card) => !dismissed.current.has(card.id)),
-  });
-
-  const change = (patch: Partial<MatchSelection>) => {
-    const next = { ...latest.current, ...patch };
-    latest.current = next;
-    const mine = ++request.current;
-    startTransition(async () => {
-      setOptimistic(next);
-      const result = await update(next);
-      if (mine !== request.current) return;
-      if (result.ok) {
-        setAnswers(next);
-        setError(null);
-        setBump(result.count !== shown.count);
-        setShown(withoutDismissed(result));
-      } else {
-        setError(result.message);
-      }
-    });
-  };
-
-  const pass = (petId: string) => {
-    dismissed.current.add(petId);
-    setShown((current) => ({
-      ...current,
-      count: Math.max(0, current.count - 1),
-      hidden: current.hidden + 1,
-      cards: current.cards.filter((card) => card.id !== petId),
-    }));
-    const mine = request.current;
-    void dismiss(petId, latest.current).then((result) => {
-      if (mine !== request.current) return;
-      if (result.ok) setShown(withoutDismissed(result));
-      else setError(result.message);
-    });
-  };
+  areas: readonly PetArea[];
+}> &
+  DeckMoves) {
+  const deck = useDeck(initial, summary, moves);
+  const { answers, saved, shown, error, busy, change, pass } = deck;
+  const locating = useLocateOnArrival(Boolean(answers.place), (place) =>
+    change({ place }),
+  );
+  const status = (
+    <MatchCount
+      count={shown.count}
+      scope={countScope(shown.place, shown.radiusKm)}
+    />
+  );
 
   return (
-    <PageGrid layout="5/7" as="section" fill>
-      <div className={styles.intro}>
-        {greeting}
-        <LocationPicker
-          place={optimistic.place ?? null}
-          radiusKm={optimistic.radiusKm ?? DEFAULT_RADIUS_KM}
-          onChange={change}
+    <>
+      <div className={styles.large}>
+        <DiscoverStage
+          deck={deck}
+          heading={greeting}
+          status={status}
+          locating={locating}
+          areas={areas}
         />
-        <CriteriaSentence value={optimistic} onValueChange={change} />
-        <div className={styles.result}>
-          <MatchCount
-            count={shown.count}
-            scope={countScope(shown.place, shown.radiusKm)}
-            bump={bump}
-          />
-          {shown.count > 0 && (
-            <Link href={browseHref(answers)} className={styles.all}>
-              See them all
-            </Link>
-          )}
-        </div>
-        {error ? (
-          <p className="type-body" role="alert">
-            {error}
-          </p>
-        ) : null}
       </div>
-      <MatchDeck
-        cards={shown.cards}
-        count={shown.count}
-        hidden={shown.hidden}
-        loosen={shown.loosen}
-        busy={pending}
-        onDismiss={pass}
-        onLoosen={change}
-      />
-    </PageGrid>
+      <div className={styles.small}>
+        <PageGrid layout="5/7" as="section" fill>
+          <div className={styles.intro}>
+            {greeting}
+            <div className={styles.place}>
+              <LocationPicker
+                place={answers.place ?? null}
+                radiusKm={answers.radiusKm ?? DEFAULT_RADIUS_KM}
+                locating={locating}
+                onChange={change}
+              />
+            </div>
+            <HomeNote
+              value={answers}
+              onValueChange={change}
+              count={shown.count}
+              href={browseHref(saved)}
+              status={status}
+            />
+            {error ? (
+              <p className="text-body" role="alert">
+                {error}
+              </p>
+            ) : null}
+          </div>
+          <MatchDeck
+            cards={shown.cards}
+            count={shown.count}
+            hidden={shown.hidden}
+            loosen={shown.loosen}
+            busy={busy}
+            onDismiss={pass}
+            onLoosen={change}
+          />
+        </PageGrid>
+      </div>
+    </>
   );
 }

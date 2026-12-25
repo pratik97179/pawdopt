@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type RefObject } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { tabbableAfter } from "@/ui/system/foundations/behaviours/tabbable";
 import {
   useDismiss,
@@ -27,6 +27,9 @@ type Parts = Readonly<{
   fades?: readonly RefObject<HTMLElement | null>[];
 }>;
 
+/** Long enough to see the pin land on the chosen card. */
+const PIN_MS = 260;
+
 const DISMISS: readonly DismissReason[] = [
   "escape",
   "tab",
@@ -47,7 +50,8 @@ const DISMISS: readonly DismissReason[] = [
  * @param parts the trigger, panel, options container and extra fading parts
  * @returns whether it is open, whether the layer is mounted, whether it is
  *   leaving (the trigger's stand-in settles back into its resting look
- *   meanwhile), show, close, `burst` to spring the options out once placed,
+ *   meanwhile), show, close, `closePinned` to close once the pin has landed on
+ *   the chosen card, `burst` to spring the options out once placed,
  *   the motion scope for extra entrances, and `layer` for `BurstLayer`
  *   (its props, inert while leaving, and the halo it fades)
  */
@@ -82,7 +86,18 @@ export function useBurst({ trigger, panel, options, fades = [] }: Parts) {
     });
   };
 
-  const close = () => setOpen(false);
+  const landing = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(landing.current), []);
+
+  const close = () => {
+    clearTimeout(landing.current);
+    setOpen(false);
+  };
+
+  const closePinned = () => {
+    clearTimeout(landing.current);
+    landing.current = setTimeout(close, PIN_MS);
+  };
 
   useDismiss(open, {
     on: DISMISS,
@@ -111,5 +126,5 @@ export function useBurst({ trigger, panel, options, fades = [] }: Parts) {
     setOpen(true);
   };
 
-  return { open, mounted, leaving, show, close, burst, motion, layer };
+  return { open, mounted, leaving, show, close, closePinned, burst, motion, layer };
 }

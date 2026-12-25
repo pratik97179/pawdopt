@@ -1,7 +1,6 @@
 .shelf {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
   width: 100%;
   min-width: 0;
 }
@@ -13,10 +12,7 @@
 }
 
 .title {
-  margin: 0;
-  font-size: var(--type-title-3-size, 1.25rem);
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-size: inherit;
 }
 
 .arrows {
@@ -24,70 +20,40 @@
   gap: var(--space-2);
 }
 
-.arrows button {
-  display: grid;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
-  padding: 0;
-  border: 1px solid var(--color-border-strong);
-  border-radius: 50%;
-  background: transparent;
-  color: var(--color-text-primary);
-  cursor: pointer;
-  transition:
-    border-color var(--motion-fast) var(--ease-out),
-    scale var(--motion-fast) var(--ease-out);
-}
-
-.arrows button:active {
-  scale: 0.9;
-}
-
-.arrows svg {
-  transition: translate var(--motion-fast) var(--ease-out);
-}
-
-.arrows button:focus-visible {
-  outline: 2px solid var(--color-text-primary);
-  outline-offset: 2px;
-}
-
 .row {
   display: grid;
-  grid-auto-columns: clamp(11rem, 16vw, 14rem);
+  grid-auto-columns: 9.5rem;
   grid-auto-flow: column;
-  gap: var(--space-3);
-  margin: 0;
-  padding: 0;
+  gap: 1.1rem;
+  /* Room for the pins, the tilt and the shadows the row would clip. */
+  margin: 0 -0.5rem;
+  padding: 1.4rem 0.75rem 1.6rem;
   overflow-x: auto;
   overscroll-behavior-x: contain;
+  scroll-padding-inline: 0.75rem;
   scroll-snap-type: x mandatory;
   list-style: none;
   mask-image: linear-gradient(90deg, #000 92%, transparent);
 }
 
 .row > li {
-  height: clamp(14rem, 19vw, 17rem);
+  height: 12.5rem;
   scroll-snap-align: start;
-}
-
-@media (hover: hover) {
-  .arrows button:hover {
-    border-color: var(--color-text-primary);
-  }
-
-  .arrows button:first-child:hover svg {
-    translate: -2px 0;
-  }
-
-  .arrows button:last-child:hover svg {
-    translate: 2px 0;
-  }
 }
 
 @media (hover: none) {
   .arrows {
     display: none;
+  }
+}
+
+@media (width >= 64rem) {
+  .row {
+    grid-auto-columns: 11.5rem;
+    gap: 1.6rem;
+  }
+
+  .row > li {
+    height: 15rem;
   }
 }

@@ -1,0 +1,138 @@
+/* Pinned to the corner. Two poses, tucked and up, and one slide between them. It is drawn a little
+   smaller than the page, so that even when up it stays below the pet's buttons. */
+.corner {
+  --c: calc(0.78 * var(--u));
+  --slide: calc(250 * var(--c));
+
+  position: absolute;
+  z-index: 2;
+  right: calc(20 * var(--c));
+  bottom: calc(-20 * var(--c));
+  width: calc(304 * var(--c));
+  height: calc(388 * var(--c));
+  pointer-events: none;
+}
+
+.corner:has([data-raises]:hover, [data-raises]:focus-visible) {
+  --slide: 0px;
+}
+
+/* Backgrounds, unlike lazy images, are fetched while the shelves are still tucked away, and never
+   where the stage does not show. */
+.art {
+  display: block;
+  background: center / 100% 100% no-repeat;
+}
+
+.cabinet {
+  position: absolute;
+  inset: 0;
+  translate: 0 var(--slide);
+  transition: translate 0.5s cubic-bezier(0.3, 1.25, 0.5, 1);
+}
+
+.shelves {
+  position: absolute;
+  top: calc(102 * var(--c));
+  left: 0;
+  width: calc(252 * var(--c));
+  height: calc(290 * var(--c));
+  pointer-events: auto;
+}
+
+.shelves > .art {
+  position: absolute;
+  top: calc(-14 * var(--c));
+  left: calc(-14 * var(--c));
+  width: calc(280 * var(--c));
+  height: calc(318 * var(--c));
+  filter: drop-shadow(0 4px 3px var(--ref-color-umber-a25));
+}
+
+.drawer {
+  position: absolute;
+  top: calc(310 * var(--c));
+  left: calc(16 * var(--c));
+  z-index: 1;
+  width: calc(220 * var(--c));
+  height: calc(60 * var(--c));
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #40240f;
+  font: 700 max(0.875rem, calc(19 * var(--c))) / 1.2 var(--face-play);
+  cursor: pointer;
+  pointer-events: auto;
+  transition: transform var(--motion-spring-snappy-duration) var(--motion-spring-snappy);
+}
+
+.drawer:hover {
+  transform: translateY(calc(4 * var(--c)));
+}
+
+.drawer:active {
+  transform: translateY(calc(8 * var(--c)));
+}
+
+.drawer > .art {
+  position: absolute;
+  top: calc(-14 * var(--c));
+  left: calc(-14 * var(--c));
+  width: calc(248 * var(--c));
+  height: calc(88 * var(--c));
+}
+
+.words {
+  --cutout-width: 0.34em;
+
+  position: absolute;
+  inset: calc(9 * var(--c)) 0 auto;
+}
+
+.toy {
+  position: absolute;
+  z-index: 1;
+  width: calc(62 * var(--c));
+  height: calc(62 * var(--c));
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: grab;
+  pointer-events: auto;
+  touch-action: none;
+  translate: 0 var(--slide);
+  transition: translate 0.5s cubic-bezier(0.3, 1.25, 0.5, 1);
+}
+
+.toy > .art {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 1px 1px var(--ref-color-umber-a35));
+  transition: transform var(--motion-spring-snappy-duration) var(--motion-spring-snappy);
+}
+
+.toy:hover > .art {
+  transform: scale(1.1) rotate(-4deg);
+}
+
+.toy[data-out] {
+  translate: var(--x) var(--y);
+}
+
+.toy[data-held] {
+  z-index: 4;
+  cursor: grabbing;
+  transition: none;
+}
+
+.toy[data-held] > .art {
+  filter: drop-shadow(0 2px 1px var(--ref-color-umber-a35)) drop-shadow(8px 20px 10px var(--ref-color-umber-a25));
+  transform: perspective(300px) rotateX(16deg) rotateY(-14deg) scale(1.3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cabinet,
+  .toy {
+    transition-duration: 0.01s;
+  }
+}

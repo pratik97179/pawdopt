@@ -1,0 +1,94 @@
+/* Only the fur answers to the pointer, not the empty corners around it. */
+.cat {
+  position: absolute;
+  top: calc(-31 * var(--c));
+  left: calc(14 * var(--c));
+  z-index: 2;
+  width: calc(290 * var(--c));
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: grab;
+  pointer-events: none;
+}
+
+.art {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 3px 3px var(--ref-color-umber-a25));
+}
+
+.art path,
+.art ellipse {
+  pointer-events: visiblePainted;
+}
+
+.art :is([data-part="shut"], [data-part="glad"]) {
+  display: none;
+}
+
+.art:is([data-mood="sleep"], [data-blink]) [data-part="shut"],
+.art[data-mood="glad"] [data-part="glad"] {
+  display: block;
+}
+
+.art:is([data-mood="sleep"], [data-mood="glad"], [data-blink]) [data-part="open"],
+.art[data-mood="glad"] [data-part="shut"] {
+  display: none;
+}
+
+.dreams > * {
+  position: absolute;
+  top: 8%;
+  left: 8%;
+  color: #6f8fa6;
+  font: 700 calc(21 * var(--c)) var(--face-play);
+  opacity: 0;
+}
+
+.art[data-mood="sleep"] + .dreams > * {
+  animation: dream 3.6s infinite;
+}
+
+.dreams > :nth-child(2) {
+  animation-delay: 1.2s !important;
+}
+
+.dreams > :nth-child(3) {
+  animation-delay: 2.4s !important;
+}
+
+@keyframes dream {
+  0% {
+    opacity: 0;
+    transform: translate(0, 10px) rotate(-8deg);
+  }
+
+  25% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(-40px, -30px) rotate(12deg);
+  }
+}
+
+.heart {
+  position: absolute;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin: -1.2rem 0 0 -0.875rem;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .art[data-mood="sleep"] + .dreams > * {
+    animation: none;
+  }
+
+  .dreams > :first-child {
+    opacity: 1;
+  }
+}

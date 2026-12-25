@@ -12,6 +12,7 @@ export const navigationPaths: Record<NavigationIconName, readonly string[]> = {
     "M14.5 13h4a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1-1.5 1.5h-4a1.5 1.5 0 0 1-1.5-1.5v-4a1.5 1.5 0 0 1 1.5-1.5z",
   ],
   "arrow-right": ["M5 12h14m-5-5 5 5-5 5"],
+  "arrow-up": ["M12 19V5m-6 6 6-6 6 6"],
   "chevron-left": ["m14.5 6-6 6 6 6"],
   "chevron-right": ["m9.5 6 6 6-6 6"],
   "chevron-down": ["m6 9.5 6 6 6-6"],

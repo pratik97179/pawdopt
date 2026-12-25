@@ -5,7 +5,7 @@ import { useState } from "react";
 import type { AreaPoint } from "@/application/ports/AreaRepository";
 import { usePlaceSearch } from "@/ui/features/location/usePlaceSearch";
 import { Icon } from "@/ui/system/primitives/Icon/Icon";
-import ask from "./ask.module.css";
+import { Action } from "@/ui/system/primitives/Action/Action";
 import { SuggestInput } from "./SuggestInput";
 import { useAreaMap, type AreaLookup } from "./useAreaMap";
 import styles from "./AreaPicker.module.css";
@@ -91,9 +91,9 @@ export function AreaPicker({
         />
       </div>
       <div className={styles.notes}>
-        <button type="button" className={ask.link} onClick={locate}>
+        <Action emphasis="secondary" size="small" onClick={locate}>
           Use my location
-        </button>
+        </Action>
         <p role="status">{note()}</p>
       </div>
       <div className={styles.frame}>

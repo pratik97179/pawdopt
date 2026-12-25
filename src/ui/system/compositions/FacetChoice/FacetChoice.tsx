@@ -1,8 +1,6 @@
 "use client";
 
-import Image from "next/image";
 import { useLayoutEffect, useRef, type ReactNode } from "react";
-import type { Choice } from "../choice";
 import {
   useAnchor,
   type Placement,
@@ -11,8 +9,12 @@ import { useRovingFocus } from "../../foundations/behaviours/useRovingFocus";
 import { Morph } from "../../foundations/motion/Morph";
 import { presets } from "../../foundations/motion/presets";
 import { durations } from "../../foundations/tokens/tokens";
-import { Icon } from "../../primitives/Icon/Icon";
+import type { Mat } from "../../foundations/tokens/tokens";
+import { Action } from "../../primitives/Action/Action";
+import { DoodleWord, press } from "../../primitives/DoodleWord/DoodleWord";
+import type { StickerName } from "../../primitives/Sticker/names";
 import { BurstLayer } from "../burst/BurstLayer";
+import { StickerOptions, type StickerChoice } from "../burst/StickerOptions";
 import { useBurst } from "../burst/useBurst";
 import burst from "../burst/Burst.module.css";
 import styles from "./FacetChoice.module.css";
@@ -25,23 +27,28 @@ const UNDER_PILL: Placement = {
   edge: 1,
 };
 
-/** A facet option: a choice with an optional round photo (an image URL). */
-export type FacetOption<V extends string> = Choice<V> &
-  Readonly<{ photo?: string }>;
+const MIDDLE: Placement = { side: "middle" };
 
 type Common = Readonly<{
   label: string;
   question: string;
-  clearLabel: string;
+  /** text of the clear button; leave out when there is always an answer */
+  clearLabel?: string;
+  /** doodle on the trigger, until a single option lends its own */
+  sticker: StickerName;
+  /** paper colour whose lettering the word is printed in */
+  tint: Mat;
+  /** for small screens: the word stands under the doodle, and the choices open mid-screen */
+  stacked?: boolean;
   /** live line beside the clear button, such as how many results show */
   status?: ReactNode;
 }>;
 
 type Options<V extends string> = Common &
   Readonly<{
-    choices: readonly FacetOption<V>[];
+    choices: readonly StickerChoice<V>[];
     /** trigger text for the picked options; defaults to their labels */
-    summarize?: (picked: readonly FacetOption<V>[]) => string;
+    summarize?: (picked: readonly StickerChoice<V>[]) => string;
   }> &
   (
     | Readonly<{
@@ -68,13 +75,13 @@ const defaultSummary = (label: string, picked: readonly { label: string }[]) =>
   picked.length === 1 ? picked[0]!.label : `${label} ${picked.length}`;
 
 /**
- * A filter pill. Pressing it blurs the page behind a halo, keeps the pill
- * sharp and bursts the facet's options out of it as round photos with their
- * hint line, or bursts out custom content given as children. Options are a
- * listbox: arrows move, Enter or Space picks; a single facet closes on pick,
+ * A filter as a doodle and its word, underlined in crayon while it is set.
+ * Pressing it blurs the page behind a halo, keeps the doodle and word sharp and bursts the facet's options out of it as photo cards with a doodle
+ * and a hint line, or bursts out custom content given as children. Options are a
+ * listbox: arrows move, Enter or Space picks; a single facet closes once pinned,
  * a `multiple` one stays open. Clear is offered only while the facet is set,
  * and closes the burst.
- * @param label the facet's name, shown on the pill while nothing is set
+ * @param label the facet's name, shown as the word while nothing is set
  * @param question heading above the options
  * @param clearLabel text of the clear button
  * @param status live line beside the clear button
@@ -89,9 +96,9 @@ export function FacetChoice<V extends string>(props: Options<V> | Panel) {
   const {
     open,
     mounted,
-    leaving,
     show,
     close,
+    closePinned,
     burst: scatter,
     motion,
     layer,
@@ -116,7 +123,7 @@ export function FacetChoice<V extends string>(props: Options<V> | Panel) {
     : (props as Panel).summary;
   const text = summary ?? props.label;
   useAnchor(pill, ghost, OVER_PILL, mounted);
-  useAnchor(pill, panel, UNDER_PILL, mounted);
+  useAnchor(pill, panel, props.stacked ? MIDDLE : UNDER_PILL, mounted);
   useRovingFocus(row, open && options !== null);
 
   useLayoutEffect(() => {
@@ -138,7 +145,7 @@ export function FacetChoice<V extends string>(props: Options<V> | Panel) {
       return;
     }
     options.onValueChange(v);
-    close();
+    closePinned();
   };
 
   const clear = () => {
@@ -149,10 +156,14 @@ export function FacetChoice<V extends string>(props: Options<V> | Panel) {
   };
 
   const face = (
-    <>
-      <span className={styles.label}>{text}</span>
-      <Icon name="chevron-down" size={14} />
-    </>
+    <DoodleWord
+      sticker={picked.length === 1 ? picked[0]!.sticker : props.sticker}
+      tint={props.tint}
+      stacked={props.stacked}
+      chosen={summary !== null && props.clearLabel !== undefined}
+    >
+      {text}
+    </DoodleWord>
   );
 
   return (
@@ -161,8 +172,7 @@ export function FacetChoice<V extends string>(props: Options<V> | Panel) {
         <button
           ref={pill}
           type="button"
-          className={styles.pill}
-          data-set={summary !== null || undefined}
+          className={`${press} ${styles.trigger}`}
           data-open={open || undefined}
           aria-haspopup={options ? "listbox" : "dialog"}
           aria-expanded={open}
@@ -174,76 +184,41 @@ export function FacetChoice<V extends string>(props: Options<V> | Panel) {
       </Morph>
       {mounted ? (
         <BurstLayer layer={layer}>
-          <Morph on={text}>
-            <span
-              ref={ghost}
-              className={`${burst.ghost} ${styles.pill} ${styles.ghost}`}
-              data-closing={leaving || undefined}
-              data-set={summary !== null || undefined}
-              aria-hidden="true"
-            >
-              {face}
-            </span>
-          </Morph>
+          {!props.stacked && (
+            <Morph on={text}>
+              <span ref={ghost} className={burst.ghost} aria-hidden="true">
+                {face}
+              </span>
+            </Morph>
+          )}
           <div
             ref={panel}
             role={options ? undefined : "dialog"}
             aria-label={options ? undefined : props.label}
             className={`${burst.panel} ${styles.panel}`}
-            data-picked={picked.length > 0 || undefined}
           >
-            <p ref={ask} className={styles.ask}>
+            <p ref={ask} className={`${styles.ask} cutout`}>
               {props.question}
             </p>
             {options ? (
-              <div
+              <StickerOptions
                 ref={row}
-                role="listbox"
-                aria-label={props.label}
-                aria-multiselectable={options.multiple || undefined}
-                className={styles.row}
-              >
-                {options.choices.map((c) => (
-                  <button
-                    key={c.value}
-                    type="button"
-                    role="option"
-                    aria-selected={picked.includes(c)}
-                    disabled={c.disabled}
-                    className={styles.bubble}
-                    onClick={() => pick(c.value)}
-                  >
-                    <span className={styles.photo}>
-                      {c.photo ? (
-                        <Image
-                          src={c.photo}
-                          alt=""
-                          fill
-                          sizes="8rem"
-                          className={styles.img}
-                        />
-                      ) : null}
-                      <span className={styles.tick} aria-hidden="true">
-                        <Icon name="check" size={16} />
-                      </span>
-                    </span>
-                    <span className={styles.name}>
-                      {c.label}
-                      {c.hint ? <small>{c.hint}</small> : null}
-                    </span>
-                  </button>
-                ))}
-              </div>
+                label={props.label}
+                choices={options.choices}
+                multiple={options.multiple}
+                isPicked={(v) => picked.some((c) => c.value === v)}
+                onPick={pick}
+              />
             ) : (
               <div ref={row} className={styles.custom}>
                 {(props as Panel).children}
               </div>
             )}
             <div ref={tail} className={styles.tail}>
-              {summary !== null ? (
-                <button type="button" className={styles.clear} onClick={clear}>
+              {summary !== null && props.clearLabel ? (
+                <Action emphasis="quiet" size="small" onClick={clear}>
                   {props.clearLabel}
-                </button>
+                </Action>
               ) : null}
               {props.status ? (
                 <span aria-live="polite">{props.status}</span>

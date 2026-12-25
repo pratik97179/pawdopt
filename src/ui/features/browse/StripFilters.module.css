@@ -1,0 +1,18 @@
+.wide {
+  display: none;
+}
+
+.cell {
+  display: grid;
+  justify-items: center;
+}
+
+@media (width >= 64rem) {
+  .wide {
+    display: block;
+  }
+
+  .narrow {
+    display: none;
+  }
+}

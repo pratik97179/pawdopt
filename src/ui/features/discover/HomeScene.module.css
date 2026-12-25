@@ -1,0 +1,155 @@
+.scene {
+  position: relative;
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  height: 100%;
+  padding: 0.55rem 0 0 11.4rem;
+}
+
+.doodle {
+  position: absolute;
+  z-index: 1;
+  width: var(--size);
+  height: var(--size);
+  cursor: pointer;
+  rotate: var(--turn);
+  transition: scale var(--motion-spring-snappy-duration) var(--motion-spring-snappy);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.doodle:active {
+  scale: 0.95;
+}
+
+.doodle[data-spot="home"] {
+  --size: 9.4rem;
+  --turn: -2deg;
+
+  bottom: 0.1rem;
+  left: -0.4rem;
+}
+
+.doodle[data-spot="household"] {
+  --size: 6.5rem;
+  --turn: 3deg;
+
+  bottom: -0.9rem;
+  left: 5rem;
+  z-index: 2;
+}
+
+.doodle[data-spot="away"] {
+  --size: 4.25rem;
+  --turn: 9deg;
+
+  top: -0.4rem;
+  left: 6.8rem;
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  color: var(--lettering-pencil);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* Cut out of paper like the app's name, and as tall as a finger needs. */
+.word {
+  --cutout-width: 0.34em;
+
+  display: inline-flex;
+  align-items: center;
+  height: 2.6rem;
+  padding: 0 0.15rem;
+  border: 0;
+  background: none;
+  font-family: var(--face-play);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: scale var(--motion-spring-snappy-duration) var(--motion-spring-snappy);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.word:active {
+  scale: 0.96;
+}
+
+.word[data-spot="home"] {
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.word[data-spot="home"][data-long] {
+  font-size: 1.375rem;
+}
+
+.word[data-spot="household"] {
+  font-size: 1.4375rem;
+}
+
+.doodle[data-open],
+.word[data-open] {
+  visibility: hidden;
+}
+
+.copy {
+  display: grid;
+  place-items: center;
+}
+
+.copy .doodle {
+  position: static;
+}
+
+@media (width < 23.75rem) {
+  .scene {
+    padding-left: 8.9rem;
+  }
+
+  .doodle[data-spot="home"] {
+    --size: 7.9rem;
+
+    bottom: 0.7rem;
+  }
+
+  .doodle[data-spot="household"] {
+    --size: 5.6rem;
+
+    bottom: -0.4rem;
+    left: 3.9rem;
+  }
+
+  .doodle[data-spot="away"] {
+    --size: 3.6rem;
+
+    left: 5.4rem;
+  }
+
+  .word {
+    font-size: 0.9375rem;
+  }
+
+  .word[data-spot="household"] {
+    font-size: 1.25rem;
+  }
+
+  .word[data-spot="home"][data-long] {
+    font-size: 1.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .doodle,
+  .word {
+    transition: none;
+  }
+}
