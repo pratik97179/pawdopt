@@ -3,10 +3,11 @@
 import { useRef } from "react";
 import { StickerOptions } from "@/ui/system/compositions/burst/StickerOptions";
 import { useRovingFocus } from "@/ui/system/foundations/behaviours/useRovingFocus";
-import { Action } from "@/ui/system/primitives/Action/Action";
+import { ClearFilters } from "./ClearFilters";
 import { DistanceTape } from "./DistanceTape";
 import { FACETS, type Facet, type FilterPreviews } from "./filterFacets";
 import styles from "./FilterPanel.module.css";
+import { ReservedToggle } from "./ReservedToggle";
 import { useFacets } from "./useFacets";
 import { useFilterParams } from "./useFilterParams";
 
@@ -46,7 +47,7 @@ function FacetCards({
  * @param previews pet count per filter choice
  */
 export function FilterPanel({ previews }: Readonly<{ previews: FilterPreviews }>) {
-  const { query, count, setFilter, clear } = useFilterParams();
+  const { query, setFilter } = useFilterParams();
   return (
     <div className={styles.panel}>
       {FACETS.map((facet) => (
@@ -60,19 +61,8 @@ export function FilterPanel({ previews }: Readonly<{ previews: FilterPreviews }>
         />
       </section>
       <div className={styles.footer}>
-        <Action
-          emphasis="secondary"
-          size="small"
-          aria-pressed={query.reserved === true}
-          onClick={() => setFilter("reserved", query.reserved ? undefined : "1")}
-        >
-          Include reserved
-        </Action>
-        {count > 0 && (
-          <Action emphasis="quiet" size="small" onClick={clear}>
-            Clear filters
-          </Action>
-        )}
+        <ReservedToggle />
+        <ClearFilters />
       </div>
     </div>
   );

@@ -22,14 +22,16 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-group);
-  padding: var(--space-cluster) var(--space-cluster) var(--space-near) var(--space-block);
+  padding: var(--space-cluster) var(--space-cluster) 0 var(--space-block);
 }
 
 .body {
   flex: 1;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: var(--space-near) var(--space-block) var(--space-block);
+  padding: var(--space-block);
+  /* What scrolls under the header fades away in the empty room above the content. */
+  mask-image: linear-gradient(transparent, #000 var(--space-block));
 }
 
 @media (width < 47.5rem) {

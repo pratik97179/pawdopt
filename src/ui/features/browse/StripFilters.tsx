@@ -1,9 +1,9 @@
 "use client";
 
 import { FacetChoice } from "@/ui/system/compositions/FacetChoice/FacetChoice";
-import { DoodleWord, press } from "@/ui/system/primitives/DoodleWord/DoodleWord";
 import { DistanceTape } from "./DistanceTape";
 import { FACETS, type FilterPreviews } from "./filterFacets";
+import { ReservedToggle } from "./ReservedToggle";
 import styles from "./StripFilters.module.css";
 import { petCount, useFacets } from "./useFacets";
 import { useFilterParams } from "./useFilterParams";
@@ -83,21 +83,7 @@ export function StripFilters({
         </FacetChoice>
       </div>
       <div className={styles.wide}>
-        <button
-          type="button"
-          className={press}
-          aria-pressed={query.reserved === true}
-          aria-label="Include reserved"
-          onClick={() => setFilter("reserved", query.reserved ? undefined : "1")}
-        >
-          <DoodleWord
-            sticker="applications"
-            tint="lilac"
-            chosen={query.reserved === true}
-          >
-            Reserved
-          </DoodleWord>
-        </button>
+        <ReservedToggle />
       </div>
     </>
   );

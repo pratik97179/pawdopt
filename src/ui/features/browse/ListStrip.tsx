@@ -5,8 +5,8 @@ import type { StickerChoice } from "@/ui/system/compositions/burst/StickerOption
 import { FacetChoice } from "@/ui/system/compositions/FacetChoice/FacetChoice";
 import { Flow } from "@/ui/system/foundations/motion/Flow";
 import { Count } from "@/ui/system/primitives/Count/Count";
-import { DoodleWord, press } from "@/ui/system/primitives/DoodleWord/DoodleWord";
 import type { BrowsePageData } from "./browsePageData";
+import { ClearFilters } from "./ClearFilters";
 import type { FilterPreviews } from "./filterFacets";
 import { FilterSheet } from "./FilterSheet";
 import styles from "./ListStrip.module.css";
@@ -31,7 +31,7 @@ export function ListStrip({
   page,
   previews,
 }: Readonly<{ page: BrowsePageData; previews: FilterPreviews }>) {
-  const { query, count, clear, setSort } = useFilterParams();
+  const { query, setSort } = useFilterParams();
 
   return (
     <div className={styles.strip} role="group" aria-label="Filter and sort">
@@ -42,18 +42,9 @@ export function ListStrip({
           </b>{" "}
           {page.total === 1 ? "pet" : "pets"}
         </p>
-        {count > 0 && (
-          <button
-            type="button"
-            className={`${press} ${styles.clear}`}
-            aria-label="Clear filters"
-            onClick={clear}
-          >
-            <DoodleWord sticker="no" tint="pencil">
-              Clear
-            </DoodleWord>
-          </button>
-        )}
+        <div className={styles.clear}>
+          <ClearFilters />
+        </div>
       </div>
       <Flow>
         <div className={styles.sets}>
