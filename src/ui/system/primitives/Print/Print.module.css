@@ -39,7 +39,7 @@
   inset: 0;
   border-radius: var(--round-paper);
   background: var(--material-print);
-  box-shadow: var(--shadow-paper);
+  box-shadow: var(--shadow-print);
 }
 
 .frame {

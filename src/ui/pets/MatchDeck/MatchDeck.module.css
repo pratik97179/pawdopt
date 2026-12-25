@@ -1,4 +1,5 @@
 .column {
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -12,7 +13,7 @@
 .deck {
   position: relative;
   flex: 1 1 0;
-  width: min(76vw, 21rem);
+  width: min(100%, 21rem);
   min-height: 15rem;
   max-height: 38rem;
   transition: opacity var(--motion-duration-quick);
@@ -32,12 +33,20 @@
   z-index: 3;
 }
 
+/* Hung from the same pin, but never quite square with the one above. */
+.card[data-pos="1"],
+.card[data-pos="2"] {
+  --material-print: var(--material-print-under);
+}
+
 .card[data-pos="1"] {
   z-index: 2;
+  translate: 3px -3px;
 }
 
 .card[data-pos="2"] {
   z-index: 1;
+  translate: -3px -5px;
 }
 
 .card[data-pos="hide"] {

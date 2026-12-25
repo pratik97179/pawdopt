@@ -84,6 +84,7 @@
 }
 
 @media (width < 47.5rem) {
+  .end:not([data-on-phones]),
   .links {
     display: none;
   }

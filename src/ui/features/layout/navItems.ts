@@ -18,11 +18,18 @@ export const tabItems: readonly TabItem[] = [
   { label: "Shortlist", href: "/shortlist", sticker: "heart", tint: "peach" },
 ];
 
+/** What belongs to the viewer's account: on the name badge, and behind the "You" tab. */
+export const accountItems: readonly StickerNavItem[] = [
+  { label: "List a pet", href: "/pets/new", sticker: "list" },
+  { label: "My pets", href: "/my-pets", sticker: "dog" },
+  { label: "Settings", href: "/settings", sticker: "settings" },
+];
+
 /** The viewer's own places, kept in the drawer behind the "You" tab. */
 export const yourItems: readonly StickerNavItem[] = [
   { label: "Messages", href: "/messages", sticker: "messages" },
   { label: "Applications", href: "/applications", sticker: "applications" },
-  { label: "Profile", href: "/settings", sticker: "profile" },
+  ...accountItems,
 ];
 
 /**

@@ -25,6 +25,16 @@
   }
 }
 
+@media (width >= 47.5rem) {
+  .grid[data-layout="5/7"][data-fill] {
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .grid[data-layout="5/7"][data-fill] > * {
+    grid-column: span calc(var(--grid-columns) / 2);
+  }
+}
+
 @media (width >= 64rem) {
   .grid[data-fill] {
     grid-template-rows: minmax(0, 1fr);

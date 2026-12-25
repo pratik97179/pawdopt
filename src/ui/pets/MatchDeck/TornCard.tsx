@@ -1,6 +1,6 @@
 import { CardBack } from "@/ui/pets/FlipCard/CardBack";
 import { CardFace } from "./CardFace";
-import type { DeckCardData } from "./deckCard.utils";
+import { PILE_TURNS, type DeckCardData } from "./deckCard.utils";
 import styles from "./TornCard.module.css";
 
 /**
@@ -20,7 +20,7 @@ export function TornCard({
       <CardBack pet={pet} />
     </div>
   ) : (
-    <CardFace pet={pet} turn={-1} />
+    <CardFace pet={pet} turn={PILE_TURNS[0]} />
   );
   return (
     <div className={styles.torn} aria-hidden="true" inert>

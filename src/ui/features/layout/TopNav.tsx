@@ -12,7 +12,8 @@ import styles from "./TopNav.module.css";
 
 /**
  * Sticky header of cut-out stickers: wordmark, centred section links and the sign-in button or account menu.
- * The TabBar takes over the section links below bp-compact.
+ * On a phone the TabBar takes over the section links and the account, and Discover puts its
+ * location where the sign-in button is.
  */
 export function TopNav({ account }: Readonly<{ account?: NavAccount }>) {
   const pathname = usePathname();
@@ -35,7 +36,7 @@ export function TopNav({ account }: Readonly<{ account?: NavAccount }>) {
             </Link>
           ))}
         </nav>
-        <div className={styles.end}>
+        <div className={styles.end} data-on-phones={(!account && pathname !== "/") || undefined}>
           {account ? (
             <AccountMenu account={account} />
           ) : (

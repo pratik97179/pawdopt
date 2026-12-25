@@ -1,11 +1,10 @@
 import type { Ref } from "react";
 import { FlipCard } from "@/ui/pets/FlipCard/FlipCard";
 import { CardFace } from "./CardFace";
-import type { DeckCardData } from "./deckCard.utils";
+import { PILE_TURNS, type DeckCardData } from "./deckCard.utils";
 import styles from "./MatchDeck.module.css";
 
 /** Tilt of the card in each place, front first. */
-const TURNS = [-1, 3.5, -4] as const;
 
 /**
  * One pet in the deck: the front card, one of the two showing behind it, or
@@ -33,7 +32,7 @@ export function DeckCard({
   onTurn?: (turned: boolean) => void;
 }>) {
   const front = position === 0;
-  const tilt = position === "hide" ? 0 : TURNS[position];
+  const tilt = position === "hide" ? 0 : PILE_TURNS[position];
   return (
     <article
       ref={innerRef}

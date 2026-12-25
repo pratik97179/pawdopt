@@ -2,6 +2,9 @@ import type { PetCardData } from "@/ui/pets/petCard";
 
 export type DeckCardData = PetCardData & Readonly<{ announce: string }>;
 
+/** Degrees each card of the pile hangs at, the top one first. */
+export const PILE_TURNS = [-0.6, 1.1, -1.9] as const;
+
 /**
  * Compact distance for tight spaces.
  * @param distanceKm distance in kilometres

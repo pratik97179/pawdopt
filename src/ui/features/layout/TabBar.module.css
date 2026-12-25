@@ -65,6 +65,8 @@
 }
 
 .doodle {
+  --avatar-size: 2rem;
+
   width: 2rem;
   height: 2rem;
   transform-origin: 50% 100%;
@@ -96,8 +98,7 @@
   --tab-lift: 0.6rem;
 }
 
-.tab:focus-visible,
-.place:focus-visible {
+.tab:focus-visible {
   outline: 3px solid var(--color-ink);
   outline-offset: -5px;
 }
@@ -105,9 +106,10 @@
 .drawer {
   position: absolute;
   inset: auto 0 0;
-  display: flex;
-  justify-content: space-around;
-  padding: 1.4rem 1rem calc(var(--size-tabbar) + 1.6rem + env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.35rem;
+  padding: 1.25rem 1rem calc(var(--size-tabbar) + 1.6rem + env(safe-area-inset-bottom));
   border-radius: 1.1rem 1.1rem 0 0;
   background: var(--mat-lilac);
   box-shadow:
@@ -127,29 +129,17 @@
   translate: 0 0;
 }
 
-.place {
-  display: grid;
-  justify-items: center;
-  gap: 0.35rem;
-  width: 6rem;
-  padding-block: 0.25rem;
-  border-radius: var(--round-paper);
-  color: var(--color-ink);
+.who {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 0.7rem;
+  min-width: 0;
+  margin: 0 0 0.25rem 0.35rem;
   font-family: var(--face-play);
-  font-size: 0.875rem;
+  font-size: 1.25rem;
   font-weight: 600;
-  text-decoration: none;
-}
-
-.art {
-  width: 3.9rem;
-  height: 3.9rem;
-}
-
-.place[aria-current="page"] {
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.25rem;
+  overflow-wrap: anywhere;
 }
 
 @media (prefers-reduced-motion: reduce) {

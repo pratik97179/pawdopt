@@ -85,8 +85,21 @@ describe("TabBar", () => {
       "Shortlist",
       "Messages",
       "Applications",
-      "Profile",
+      "List a pet",
+      "My pets",
+      "Settings",
+      "Sign in",
     ]);
+  });
+
+  it("offers to sign out instead of in when signed in", () => {
+    render(
+      <TabBar account={{ name: "Asha Rao", signOutAction: async () => {} }} />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "You" }));
+    expect(screen.getByText("Asha Rao")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Sign out" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Sign in" })).toBeNull();
   });
 
   it("marks the active tab", () => {

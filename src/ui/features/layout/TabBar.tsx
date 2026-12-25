@@ -6,9 +6,13 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useDismiss } from "@/ui/system/foundations/behaviours/useDismiss";
 import { pullNextPage } from "@/ui/system/foundations/motion/pull";
 import type { Mat } from "@/ui/system/foundations/tokens/tokens";
+import { SignOutPlace } from "@/ui/features/auth/SignOutPlace";
+import { Avatar } from "@/ui/system/primitives/Avatar/Avatar";
 import { Sticker } from "@/ui/system/primitives/Sticker/Sticker";
 import { LinkPending } from "./LinkPending";
+import type { NavAccount } from "./navAccount";
 import { isActivePath, tabItems, yourItems } from "./navItems";
+import places from "./Places.module.css";
 import styles from "./TabBar.module.css";
 import { useTabSlide } from "./useTabSlide";
 
@@ -21,8 +25,9 @@ const look = (tint: Mat, index: number) =>
  * Bottom navigation on phones: loose divider tabs, as in a file. The tab of the page in view
  * stands taller, and opening another pulls its page up from below. A thumb can also slide along
  * the tabs and let go on one. "You" opens a drawer with the viewer's own places.
+ * @param account the signed-in user; the drawer offers to sign in without one
  */
-export function TabBar() {
+export function TabBar({ account }: Readonly<{ account?: NavAccount }>) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const bar = useRef<HTMLElement>(null);
@@ -49,7 +54,7 @@ export function TabBar() {
     <nav ref={bar} aria-label="Main" className={styles.bar}>
       <div className={styles.tabs} {...slide}>
         {tabItems.map(({ label, href, sticker, tint }, index) => {
-          const active = isActivePath(pathname, href);
+          const active = !yours && isActivePath(pathname, href);
           return (
             <Link
               key={href}
@@ -82,7 +87,11 @@ export function TabBar() {
           onClick={() => setOpen(!open)}
         >
           <span className={styles.doodle}>
-            <Sticker name="profile" sizes="3rem" />
+            {account ? (
+              <Avatar name={account.name} src={account.photo} aria-hidden />
+            ) : (
+              <Sticker name="profile" sizes="3rem" />
+            )}
           </span>
           You
         </button>
@@ -93,20 +102,36 @@ export function TabBar() {
         data-open={open || undefined}
         inert={!open}
       >
+        {account ? (
+          <p className={styles.who}>
+            <Avatar name={account.name} src={account.photo} aria-hidden />
+            {account.name}
+          </p>
+        ) : null}
         {yourItems.map(({ label, href, sticker }) => (
           <Link
             key={href}
             href={href}
-            className={styles.place}
+            className={places.place}
             aria-current={isActivePath(pathname, href) ? "page" : undefined}
             onClick={() => follow(href)}
           >
-            <span className={styles.art}>
+            <span className={places.art}>
               <Sticker name={sticker} sizes="4rem" />
             </span>
             {label}
           </Link>
         ))}
+        {account ? (
+          <SignOutPlace signOut={account.signOutAction} />
+        ) : (
+          <Link href="/sign-in" className={places.place} onClick={() => follow("/sign-in")}>
+            <span className={places.art}>
+              <Sticker name="door" sizes="4rem" />
+            </span>
+            Sign in
+          </Link>
+        )}
       </div>
     </nav>
   );

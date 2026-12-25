@@ -14,17 +14,16 @@ import {
 import { PageGrid } from "@/ui/features/layout/PageGrid";
 import { MatchDeck } from "@/ui/pets/MatchDeck/MatchDeck";
 import { MatchCount } from "@/ui/pets/MatchCount/MatchCount";
-import { CriteriaSentence } from "./CriteriaSentence";
 import { browseHref } from "./browseHref";
-import { Action } from "@/ui/system/primitives/Action/Action";
+import { HomeNote } from "./HomeNote";
 import { LocationPicker } from "@/ui/features/location/LocationPicker";
 import { countScope } from "@/ui/features/location/rangeText";
 import type { CriteriaResult, Summary } from "./criteriaResult";
 import styles from "./DiscoverHero.module.css";
 
 /**
- * Discover hero, one viewport tall: the home sentence on a note with the location stuck to its
- * corner, the match count and a link to every fitting pet, beside the deck.
+ * Discover hero, one viewport tall: the note about the adopter's home with the location stuck to
+ * its edge, beside the deck. On a phone the location moves up into the header.
  * @param greeting heading shown above the sentence
  * @param initial answers to start from
  * @param summary count and place for those answers
@@ -105,28 +104,26 @@ export function DiscoverHero({
     <PageGrid layout="5/7" as="section" fill>
       <div className={styles.intro}>
         {greeting}
-        <div className={styles.note}>
-          <div className={styles.place}>
-            <LocationPicker
-              place={optimistic.place ?? null}
-              radiusKm={optimistic.radiusKm ?? DEFAULT_RADIUS_KM}
-              onChange={change}
-            />
-          </div>
-          <CriteriaSentence value={optimistic} onValueChange={change} />
-        </div>
-        <div className={styles.result}>
-          <MatchCount
-            count={shown.count}
-            scope={countScope(shown.place, shown.radiusKm)}
-            bump={bump}
+        <div className={styles.place}>
+          <LocationPicker
+            place={optimistic.place ?? null}
+            radiusKm={optimistic.radiusKm ?? DEFAULT_RADIUS_KM}
+            onChange={change}
           />
-          {shown.count > 0 && (
-            <Action href={browseHref(answers)} size="small">
-              See them all
-            </Action>
-          )}
         </div>
+        <HomeNote
+          value={optimistic}
+          onValueChange={change}
+          count={shown.count}
+          href={browseHref(answers)}
+          status={
+            <MatchCount
+              count={shown.count}
+              scope={countScope(shown.place, shown.radiusKm)}
+              bump={bump}
+            />
+          }
+        />
         {error ? (
           <p className="text-body" role="alert">
             {error}

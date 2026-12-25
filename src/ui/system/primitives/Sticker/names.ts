@@ -25,7 +25,19 @@ export const homeStickers = [
 
 export const actionStickers = ["heart", "no"] as const;
 
-export const placeStickers = ["applications", "messages", "profile"] as const;
+export const placeStickers = [
+  "applications",
+  "messages",
+  "profile",
+  "list",
+  "settings",
+  "door",
+] as const;
+
+/** Blank name tags, one for each colour a person can get. */
+export const tagStickers = ["tag-ember", "tag-moss", "tag-sky", "tag-plum"] as const;
+
+export const toolStickers = ["tape-case"] as const;
 
 /** One drawing for each sample pet, in `public/stickers/pets`. */
 export const portraitStickers = [
@@ -58,4 +70,6 @@ export type StickerName =
   | (typeof homeStickers)[number]
   | (typeof actionStickers)[number]
   | (typeof placeStickers)[number]
+  | (typeof tagStickers)[number]
+  | (typeof toolStickers)[number]
   | (typeof portraitStickers)[number];

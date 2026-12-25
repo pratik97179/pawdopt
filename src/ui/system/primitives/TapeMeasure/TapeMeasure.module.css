@@ -1,0 +1,108 @@
+.tape {
+  position: relative;
+  height: 3.3rem;
+}
+
+.case {
+  position: absolute;
+  top: -0.1rem;
+  left: -0.3rem;
+  z-index: 1;
+  width: 3.5rem;
+  height: 3.5rem;
+  pointer-events: none;
+}
+
+.rail {
+  position: absolute;
+  inset: 0 0.6rem 0 3.4rem;
+}
+
+.pulled {
+  position: absolute;
+  inset: 1.05rem 0 auto -1rem;
+  height: 1.55rem;
+  filter: drop-shadow(0 1px 1px var(--ref-color-umber-a35))
+    drop-shadow(0 4px 4px var(--ref-color-umber-a25));
+}
+
+.blade {
+  --step: calc((100% - 1rem) / var(--steps));
+
+  position: relative;
+  height: 100%;
+  background:
+    repeating-linear-gradient(
+        90deg,
+        var(--color-ink) 0 1.5px,
+        transparent 1.5px var(--step)
+      )
+      1rem 0 / 100% 0.4rem no-repeat,
+    var(--material-tape-blade);
+  clip-path: inset(0 calc((100% - 1rem) * (1 - var(--out))) 0 0);
+}
+
+.mark {
+  position: absolute;
+  bottom: 0.1rem;
+  left: calc(1rem + (100% - 1rem) * var(--at));
+  padding-right: 0.3rem;
+  border-right: 1.5px solid var(--color-ink);
+  font-family: var(--face-play);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.35rem;
+  translate: -100% 0;
+}
+
+.input {
+  position: absolute;
+  inset: 0 -0.6rem;
+  z-index: 2;
+  width: calc(100% + 1.2rem);
+  height: 100%;
+  margin: 0;
+  background: none;
+  opacity: 0;
+  appearance: none;
+  cursor: grab;
+  touch-action: none;
+}
+
+.input:active {
+  cursor: grabbing;
+}
+
+/* As wide as the hook, so both sit on the same spot along the tape. */
+.input::-webkit-slider-thumb {
+  width: 1.2rem;
+  height: 3.3rem;
+  appearance: none;
+}
+
+.input::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 1.2rem;
+  height: 3.3rem;
+  border: 0;
+}
+
+.hook {
+  position: absolute;
+  top: 0.72rem;
+  left: calc(100% * var(--out));
+  z-index: 1;
+  width: 1.2rem;
+  height: 2.25rem;
+  border: 2.5px solid var(--sticker-edge);
+  border-radius: 0.4rem;
+  background: var(--material-metal);
+  box-shadow: var(--shadow-sticker);
+  pointer-events: none;
+  translate: -50% 0;
+}
+
+.input:focus-visible + .hook {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 2px;
+}

@@ -1,0 +1,217 @@
+.card {
+  position: fixed;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  width: min(26.5rem, calc(100vw - 2rem));
+  height: min(30rem, calc(100dvh - 2rem));
+  padding: 0.9rem 0.85rem 0.8rem;
+  color: var(--color-ink);
+  font-family: var(--face-voice);
+  rotate: -0.8deg;
+}
+
+/* The picture carries its own shadow, so it reaches past the sheet by that much. */
+.card::before {
+  content: "";
+  position: absolute;
+  inset: -6.74% -7.62%;
+  z-index: -1;
+  background: var(--material-map);
+  pointer-events: none;
+}
+
+.town {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.done {
+  position: absolute;
+  top: -1.1rem;
+  right: -0.5rem;
+  z-index: 3;
+  rotate: 2deg;
+}
+
+.find {
+  position: absolute;
+  inset: 0.75rem 0.85rem auto;
+  z-index: 2;
+}
+
+/* A paper slip taped over the map. */
+.slip {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 3.1rem;
+  padding: 0 0.35rem 0 0.55rem;
+  border-radius: 3px;
+  background: var(--material-print);
+  box-shadow: var(--shadow-print);
+  rotate: 0.7deg;
+}
+
+.slip:focus-within {
+  outline: 2.5px solid var(--color-ink);
+}
+
+.slip::before,
+.slip::after {
+  content: "";
+  position: absolute;
+  top: -0.55rem;
+  width: 3.1rem;
+  height: 1.05rem;
+  background: color-mix(in srgb, var(--ref-color-sun-400) 72%, transparent);
+  box-shadow: 0 1px 1px var(--ref-color-umber-a20);
+  pointer-events: none;
+}
+
+.slip::before {
+  left: -1rem;
+  rotate: -32deg;
+}
+
+.slip::after {
+  right: -1rem;
+  rotate: 29deg;
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--color-ink);
+  font-family: var(--face-play);
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.input::placeholder {
+  color: var(--color-ink-soft);
+  font-weight: 500;
+  opacity: 1;
+}
+
+.input[data-chosen]::placeholder {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.clear {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--round-paper);
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.clear:focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: -3px;
+}
+
+.list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.4rem;
+  justify-items: start;
+  margin: 0.65rem 0 0 0.3rem;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  max-width: 100%;
+  padding: 0.5rem 0.85rem;
+  border: 3px solid var(--sticker-edge);
+  border-radius: 1rem;
+  background: var(--material-sheen), var(--mat-sky);
+  background-clip: padding-box;
+  box-shadow: var(--shadow-sticker);
+  font-family: var(--face-play);
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  rotate: -0.6deg;
+}
+
+.row:nth-child(2n) {
+  background-color: var(--mat-sage);
+  rotate: 0.8deg;
+}
+
+.row:nth-child(3n) {
+  background-color: var(--mat-peach);
+  rotate: -1deg;
+}
+
+.row[aria-selected="true"] {
+  outline: 3px solid var(--color-ink);
+}
+
+.row span {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.row small,
+.where {
+  color: var(--color-ink-soft);
+  font-family: var(--face-voice);
+  font-size: var(--text-caption-size);
+  font-style: normal;
+  font-weight: 500;
+}
+
+.row small {
+  flex: none;
+}
+
+.none {
+  width: fit-content;
+  margin: 0.8rem 0 0 0.3rem;
+  padding: 0.6rem 0.85rem;
+  border-radius: 3px;
+  background: var(--material-print);
+  box-shadow: var(--shadow-print);
+  font-size: var(--text-note-size);
+  font-weight: 500;
+}
+
+.far {
+  display: grid;
+  gap: 0.35rem;
+  padding-inline: 0.25rem;
+}
+
+.text {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.35;
+}
+
+.text b {
+  font-family: var(--face-play);
+  font-weight: 600;
+}

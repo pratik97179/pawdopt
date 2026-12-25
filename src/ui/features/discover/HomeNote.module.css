@@ -1,0 +1,194 @@
+.slot {
+  position: relative;
+}
+
+.note {
+  position: relative;
+  isolation: isolate;
+  padding: 2.2rem 1.6rem 1.7rem 2.2rem;
+}
+
+/* The picture carries its own shadow, so it reaches past the note by that much. */
+.note::before {
+  content: "";
+  position: absolute;
+  inset: -9.85% -6.67%;
+  z-index: -1;
+  background: var(--material-note);
+  pointer-events: none;
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 0.9rem;
+  margin-top: 1.1rem;
+  margin-left: -0.6rem;
+}
+
+.title,
+.brief,
+.change,
+.done {
+  display: none;
+}
+
+.title {
+  font-family: var(--face-play);
+  font-size: 1.3rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.brief {
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.brief li {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.doodle {
+  width: 2rem;
+  height: 2rem;
+}
+
+.change {
+  min-height: 2.75rem;
+  margin-block: -0.35rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: var(--face-play);
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.22rem;
+  cursor: pointer;
+}
+
+.change:focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+@media (width < 47.5rem) {
+  .slot {
+    z-index: 2;
+    margin-inline: -0.6rem;
+  }
+
+  .slot:has(> [data-open]) {
+    height: var(--held);
+  }
+
+  .note:not([data-open]) {
+    display: grid;
+    gap: 0.6rem;
+    padding: 0.95rem 1.05rem 0.85rem 1.15rem;
+  }
+
+  .note:not([data-open])::before {
+    inset: -21.4% -9.15%;
+    background: var(--material-note-folded);
+  }
+
+  .note:not([data-open]) .sentence {
+    display: none;
+  }
+
+  .note:not([data-open]) .title {
+    display: block;
+  }
+
+  .note:not([data-open]) .brief {
+    display: flex;
+  }
+
+  .note:not([data-open]) .change {
+    display: block;
+  }
+
+  .note:not([data-open]) .status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .foot {
+    justify-content: space-between;
+    margin-left: 0;
+  }
+
+  .note:not([data-open]) .foot {
+    margin-top: 0;
+  }
+
+  .note[data-open] {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 6;
+    padding: 0.9rem 1rem 1.2rem 1.2rem;
+    transform-origin: 50% 0;
+    animation: unfold var(--motion-spring-liquid-duration) var(--motion-spring-liquid);
+  }
+
+  .note[data-open]::before {
+    inset: -11.43% -9.15%;
+    background: var(--material-note-open);
+  }
+
+  .note[data-open] .all {
+    display: none;
+  }
+
+  .note[data-open] .done {
+    display: block;
+  }
+}
+
+@media (width < 23.75rem) {
+  .slot {
+    margin-inline: -1.1rem;
+  }
+
+  .brief {
+    font-size: 0.8125rem;
+  }
+
+  .brief li {
+    gap: 0.2rem;
+  }
+
+  .doodle {
+    width: 1.6rem;
+    height: 1.6rem;
+  }
+}
+
+@keyframes unfold {
+  from {
+    transform: scaleY(0.42);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .note[data-open] {
+    animation: none;
+  }
+}

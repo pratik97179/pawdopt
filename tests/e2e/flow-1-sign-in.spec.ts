@@ -144,7 +144,8 @@ test("signed-in user opens the account menu and signs out", async ({
   await expect(page.getByRole("link", { name: "Sign in" })).toHaveCount(0);
 
   if (testInfo.project.name === "mobile") {
-    await page.getByRole("link", { name: "Profile" }).click();
+    await page.getByRole("button", { name: "You" }).click();
+    await page.getByRole("link", { name: "Settings" }).click();
     await expect(page).toHaveURL(/\/welcome/);
     return;
   }
@@ -177,7 +178,8 @@ test("adopter sees Sign out on the settings page", async ({
     "seeded adopter used on desktop elsewhere",
   );
   await signInAs(page, "adopter", "/");
-  await page.getByRole("link", { name: "Profile" }).click();
+  await page.getByRole("button", { name: "You" }).click();
+  await page.getByRole("link", { name: "Settings" }).click();
   await expect(page).toHaveURL(/\/settings/);
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
@@ -208,7 +210,8 @@ test("FLOW-1 happy path: new email signs in, gives a name, sees the account menu
   await expectNoSeriousAxeViolations(page);
 
   if (project === "mobile") {
-    await page.getByRole("link", { name: "Profile" }).click();
+    await page.getByRole("button", { name: "You" }).click();
+    await page.getByRole("link", { name: "Settings" }).click();
     await expect(page).toHaveURL(/\/settings/);
     await page.getByRole("button", { name: "Sign out" }).click();
   } else {

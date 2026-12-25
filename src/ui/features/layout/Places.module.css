@@ -1,0 +1,66 @@
+/* A place to go or a thing to do, as a doodle with its name under it. */
+.place {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 0.35rem;
+  padding: 0.5rem 0.2rem;
+  border: 0;
+  border-radius: var(--round-paper);
+  background: none;
+  color: var(--color-ink);
+  font-family: var(--face-play);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.place:focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: -2px;
+}
+
+.place[aria-current="page"] {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.25rem;
+}
+
+.art {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  width: 3.9rem;
+  height: 3.9rem;
+  rotate: -3deg;
+  transition: transform var(--motion-spring-snappy-duration) var(--motion-spring-snappy);
+}
+
+.place:nth-child(even) .art {
+  rotate: 3deg;
+}
+
+.place:active .art {
+  transform: scale(var(--motion-scale-press));
+}
+
+.place[aria-busy] {
+  color: var(--color-ink-soft);
+  cursor: progress;
+}
+
+@media (hover: hover) {
+  .place:hover .art {
+    transform: translateY(-3px) rotate(-3deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .art {
+    transition: none;
+  }
+}

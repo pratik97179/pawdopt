@@ -14,6 +14,9 @@ const word = (page: Page, label: string) =>
   page.getByRole("button", { name: new RegExp(`^${label}:`) });
 
 const choose = async (page: Page, label: string, option: string) => {
+  const change = page.getByRole("button", { name: "Change your answers" });
+  if ((await change.isVisible()) && !(await word(page, label).isVisible()))
+    await change.click();
   await word(page, label).click();
   const list = page.getByRole("listbox", { name: label });
   await list.getByRole("option", { name: option }).click();
@@ -166,7 +169,7 @@ test("searching an area, picking it and setting the radius updates the count and
   await slider.press("PageUp");
   await expect(slider).toHaveAttribute("aria-valuenow", "15");
   await expect(count).toContainText("within 15 km");
-  await expect(card).toContainText("Showing pets within 15 km of Koramangala");
+  await expect(card).toContainText("Within 15 km of Koramangala");
 
   await search.press("Escape");
   await expect(card).toBeHidden();
@@ -188,7 +191,7 @@ test("searching an area, picking it and setting the radius updates the count and
   await pill.click();
   await card.getByRole("slider").press("Home");
   await expect(count).toContainText("in Koramangala");
-  await expect(card).toContainText("Showing pets in Koramangala only.");
+  await expect(card).toContainText("Only in Koramangala");
 });
 
 test("the deck shows the best fits with reasons and a link to meet the pet", async ({
