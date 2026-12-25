@@ -44,11 +44,11 @@
   }
 
   /* A short phone scrolls rather than crush the page into one screen. */
-  .shell:has(section[data-fill]) {
+  .shell:has(:is(section, form)[data-fill]) {
     height: auto;
   }
 
-  .shell:has(section[data-fill]) .main {
+  .shell:has(:is(section, form)[data-fill]) .main {
     min-height: auto;
   }
 

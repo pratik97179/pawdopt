@@ -9,7 +9,9 @@ type RouteArea = "public" | "welcome" | "account" | "member";
 const MEMBER_ROUTES = [
   /^\/shortlist(\/|$)/,
   /^\/profile\/adopter(\/|$)/,
+  /^\/pets\/new(\/|$)/,
   /^\/pets\/[^/]+\/apply(\/|$)/,
+  /^\/my-pets(\/|$)/,
   /^\/applications(\/|$)/,
   /^\/messages(\/|$)/,
   /^\/notifications(\/|$)/,

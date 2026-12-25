@@ -1,0 +1,57 @@
+.counter {
+  display: flex;
+  align-items: center;
+}
+
+.counter button {
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent-ink);
+  font: 400 2rem/1 var(--face-play);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: scale var(--motion-spring-snappy-duration)
+    var(--motion-spring-snappy);
+}
+
+.counter button:active {
+  scale: 0.8;
+}
+
+.input {
+  width: 2.3ch;
+  height: 3rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+  background: none;
+  color: var(--color-ink);
+  caret-color: var(--color-accent);
+  font: 600 2.5rem/1 var(--face-play);
+  letter-spacing: -0.02em;
+  text-align: center;
+}
+
+.input:focus {
+  box-shadow: 0 3px var(--color-accent);
+}
+
+.input::placeholder {
+  color: var(--color-ink-quiet);
+}
+
+.counter output {
+  min-width: 4.75rem;
+  font: 700 1.1875rem/1.2 var(--face-play);
+  text-align: center;
+}
+
+.after {
+  margin-left: 0.75rem;
+  font: 600 1.1875rem/1.2 var(--face-play);
+}

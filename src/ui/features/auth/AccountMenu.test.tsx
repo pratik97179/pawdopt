@@ -9,24 +9,24 @@ const account = (): NavAccount => ({
 });
 
 describe("AccountMenu", () => {
-  it("opens a menu with the name, Settings and Sign out", () => {
+  it("opens a menu with the name, the user's pages and Sign out", () => {
     render(<AccountMenu account={account()} />);
     fireEvent.click(screen.getByRole("button", { name: "Account menu" }));
     expect(screen.getByRole("menu")).toBeVisible();
     expect(screen.getByText("Asha Rao")).toBeVisible();
     expect(
       screen.getAllByRole("menuitem").map((item) => item.textContent),
-    ).toEqual(["Settings", "Sign out"]);
+    ).toEqual(["List a pet", "My pets", "Settings", "Sign out"]);
   });
 
   it("moves with arrow keys and wraps", () => {
     render(<AccountMenu account={account()} />);
     fireEvent.click(screen.getByRole("button", { name: "Account menu" }));
-    expect(screen.getByRole("menuitem", { name: "Settings" })).toHaveFocus();
-    fireEvent.keyDown(document.activeElement!, { key: "ArrowDown" });
+    expect(screen.getByRole("menuitem", { name: "List a pet" })).toHaveFocus();
+    fireEvent.keyDown(document.activeElement!, { key: "ArrowUp" });
     expect(screen.getByRole("menuitem", { name: "Sign out" })).toHaveFocus();
     fireEvent.keyDown(document.activeElement!, { key: "ArrowDown" });
-    expect(screen.getByRole("menuitem", { name: "Settings" })).toHaveFocus();
+    expect(screen.getByRole("menuitem", { name: "List a pet" })).toHaveFocus();
   });
 
   it("closes on Esc and returns focus to the avatar", async () => {

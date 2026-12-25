@@ -50,6 +50,20 @@ export async function loadOwnProfile(actor: Actor | null) {
 }
 
 /**
+ * Loads where the signed-in user lives.
+ * @param actor the signed-in user, or null
+ * @returns their area, or null when they have not chosen one
+ */
+export async function loadOwnArea(actor: Actor | null) {
+  if (!actor) return null;
+  const db = getDb();
+  const profile = await new DrizzleUserRepository(db).findProfile(actor.userId);
+  return profile?.areaId
+    ? new DrizzleAreaRepository(db).find(profile.areaId)
+    : null;
+}
+
+/**
  * Runs UpdateMemberDetails against the database.
  * @param actor the signed-in user, or null
  * @param input name, foster tag, bio and area

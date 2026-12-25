@@ -82,6 +82,7 @@ export async function findPetProfile(
     photos,
     area,
     owner: {
+      id: owner.id,
       name: owner.name ?? "A Pawdopt member",
       isFoster: owner.isFoster,
       rehomed: adopted.total,

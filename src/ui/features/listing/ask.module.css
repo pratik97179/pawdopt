@@ -1,0 +1,36 @@
+/* How every question and its error message read across the listing form. */
+.question {
+  display: block;
+  padding: 0;
+  color: var(--color-ink-soft);
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+[data-invalid] > .question,
+.error {
+  color: var(--color-critical);
+}
+
+.error {
+  margin: 0.15rem 0 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.link {
+  min-height: var(--size-target-min);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent-ink);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
