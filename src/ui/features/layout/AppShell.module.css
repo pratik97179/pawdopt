@@ -36,6 +36,17 @@
   padding-block: clamp(1rem, 4dvh, 3rem);
 }
 
+/* Discover's stage fills the page to its edges, and scrolls once the window is too short for it. */
+@media (width >= 64rem) {
+  .shell:has([data-stage]) {
+    height: auto;
+  }
+
+  .shell:has([data-stage]) .main {
+    padding-block: 0;
+  }
+}
+
 @media (width < 47.5rem) {
   .main {
     padding-bottom: calc(

@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 
 /** Where on a page a pet's photo was opened from; one pet can show in several. */
-export type LeadSpot = "list" | "shelf" | "deck";
+export type LeadSpot = "list" | "shelf" | "deck" | "stage";
 
 export type Lead = Readonly<{
   petId: string;

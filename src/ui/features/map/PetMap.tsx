@@ -14,6 +14,7 @@ import {
 } from "@/domain/matching/criteria";
 import { photoVariantPath } from "@/domain/pet/PhotoVariants";
 import { LocationPicker } from "@/ui/features/location/LocationPicker";
+import { useLocateOnArrival } from "@/ui/features/location/useLocateOnArrival";
 import { toast } from "@/ui/system/compositions/Toaster/toast";
 import { Icon } from "@/ui/system/primitives/Icon/Icon";
 import { MapPin } from "./MapPin";
@@ -265,6 +266,10 @@ export function PetMap({
     });
   };
 
+  const locating = useLocateOnArrival(place !== null, (found) =>
+    change({ place: found }),
+  );
+
   const openPlace = (one: MapPlace) => {
     setOpenId(one.id);
     mapbox?.map.easeTo({
@@ -283,7 +288,12 @@ export function PetMap({
         data-loading={mapbox ? undefined : true}
         aria-label="Map of pet places near you" />
       <div className={styles.locate}>
-        <LocationPicker place={place} radiusKm={radiusKm} onChange={change} />
+        <LocationPicker
+          place={place}
+          radiusKm={radiusKm}
+          locating={locating}
+          onChange={change}
+        />
       </div>
       {mapbox ? (
         <MapPin mapbox={mapbox.lib} map={mapbox.map} at={{ lat, lng }}>

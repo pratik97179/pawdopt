@@ -64,10 +64,26 @@ export class DrizzlePetRepository implements PetRepository {
     return findPetProfile(this.db, id);
   }
 
-  async findMatches(
-    criteria: MatchCriteria,
-  ): Promise<readonly MatchCandidate[]> {
+  findMatches(criteria: MatchCriteria) {
     const distance = distanceKmSql(criteria.origin.lat, criteria.origin.lng);
+    return this.candidates(distance, [
+      ...constraints(criteria),
+      sql`${distance} <= ${criteria.radiusKm}`,
+    ]);
+  }
+
+  findListed(ids: readonly string[], origin: GeoPoint) {
+    return this.candidates(distanceKmSql(origin.lat, origin.lng), [
+      inArray(pets.id, [...ids]),
+      inArray(pets.status, ["available", "reserved"]),
+    ]);
+  }
+
+  /** Pets that meet every condition, longest waiting first. */
+  private async candidates(
+    distance: SQL<number>,
+    where: readonly SQL[],
+  ): Promise<readonly MatchCandidate[]> {
     const rows = await this.db
       .select({
         id: pets.id,
@@ -87,6 +103,8 @@ export class DrizzlePetRepository implements PetRepository {
         distanceKm: distance,
         photoBase: petPhotos.pathBase,
         photoAlt: petPhotos.alt,
+        photoWidth: petPhotos.width,
+        photoHeight: petPhotos.height,
       })
       .from(pets)
       .innerJoin(users, eq(users.id, pets.ownerId))
@@ -95,12 +113,7 @@ export class DrizzlePetRepository implements PetRepository {
         petPhotos,
         and(eq(petPhotos.petId, pets.id), eq(petPhotos.position, 0)),
       )
-      .where(
-        and(
-          ...constraints(criteria),
-          sql`${distance} <= ${criteria.radiusKm}`,
-        ),
-      )
+      .where(and(...where))
       .orderBy(desc(waitingDaysSql), pets.id);
 
     return rows.map((row) => ({
@@ -113,7 +126,13 @@ export class DrizzlePetRepository implements PetRepository {
         ageMonths: ageInMonths(row.ageEstimateMonths, row.birthDate),
         maxAloneHours: row.maxAloneHours,
         photo: row.photoBase
-          ? { pathBase: row.photoBase, alt: row.photoAlt ?? row.name }
+          ? {
+              pathBase: row.photoBase,
+              alt: row.photoAlt ?? row.name,
+              ...(row.photoWidth && row.photoHeight
+                ? { ratio: row.photoWidth / row.photoHeight }
+                : null),
+            }
           : null,
       },
       traits: {

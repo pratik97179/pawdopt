@@ -59,7 +59,7 @@ it("carries the hidden count and the loosening suggestion", () => {
     label: "Widen to 25 km",
     selection: { home: "flat", household: "adults", away: "few_hours" },
   } as const;
-  const summary = toMatchSummary({ ...page, total: 0, hidden: 3 }, loosen);
+  const summary = toMatchSummary({ ...page, total: 0, hidden: 3 }, [], loosen);
   expect(summary.hidden).toBe(3);
   expect(summary.loosen).toEqual(loosen);
 });

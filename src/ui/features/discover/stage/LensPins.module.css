@@ -1,0 +1,100 @@
+.pin {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-ink);
+  cursor: pointer;
+  transition: scale var(--motion-spring-snappy-duration) var(--motion-spring-snappy);
+}
+
+/* Home and pets stay on top of the vets and stores around them. */
+:global(.mapboxgl-marker):has(.home) {
+  z-index: 1;
+}
+
+:global(.mapboxgl-marker):has(.pin[data-kind="pets"]) {
+  z-index: 2;
+}
+
+.pin:hover {
+  z-index: 1;
+  scale: 1.12;
+}
+
+.pin > img,
+.pin > svg {
+  box-sizing: border-box;
+  border: 2px solid var(--color-ink);
+  border-radius: 48% 52% 50% 50%;
+  outline: 3px solid var(--sticker-edge);
+  background: var(--color-card);
+  box-shadow: 0 3px 5px 3px var(--ref-color-umber-a25);
+}
+
+.pin > img {
+  width: 2.5rem;
+  height: 2.5rem;
+  object-fit: cover;
+}
+
+.pin > svg {
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0.25rem;
+}
+
+.count {
+  position: absolute;
+  top: -0.35rem;
+  right: -0.45rem;
+  min-width: 1.25rem;
+  padding-inline: 0.25rem;
+  border-radius: 0.7rem;
+  outline: 2px solid var(--sticker-edge);
+  background: var(--ref-color-ember-800);
+  color: var(--color-ink-inverse);
+  font: 700 0.75rem / 1.25rem var(--face-play);
+  text-align: center;
+}
+
+.home {
+  display: block;
+  width: 3.75rem;
+  height: 3.75rem;
+  pointer-events: none;
+}
+
+.note {
+  position: absolute;
+  top: calc(100% + 30 * var(--u));
+  left: 6%;
+  z-index: 1;
+  display: grid;
+  gap: 0.15rem;
+  width: 74%;
+  padding: 0.7rem 1rem 0.75rem;
+  border-radius: 4px 7px 5px 8px;
+  background: var(--color-card);
+  color: var(--color-ink-soft);
+  font: 500 0.9375rem / 1.35 var(--face-voice);
+  box-shadow: 0 2px 1px var(--ref-color-umber-a15), 0 8px 14px -4px var(--ref-color-umber-a35);
+  rotate: -1.2deg;
+}
+
+.note b {
+  color: var(--color-ink);
+  font: 700 1.125rem / 1.25 var(--face-play);
+}
+
+.note a {
+  justify-self: start;
+  padding-block: 0.3rem;
+  color: #2d6f94;
+  font-weight: 650;
+  text-underline-offset: 0.2em;
+}

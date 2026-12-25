@@ -1,0 +1,61 @@
+.words {
+  --cutout-width: 0.2em;
+
+  display: block;
+  font-family: var(--face-play);
+  font-weight: 700;
+  line-height: 0.96;
+  letter-spacing: -0.02em;
+  text-align: start;
+}
+
+.words[data-tint="coral"] {
+  color: #c8452a;
+}
+
+.words[data-tint="blue"] {
+  color: #2d6f94;
+}
+
+.words[data-tint="plum"] {
+  color: #7a56a3;
+}
+
+.words[data-tint="mustard"] {
+  color: #a86f08;
+}
+
+.row {
+  display: block;
+  overflow: hidden;
+  margin: -0.16em;
+  padding: 0.16em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.row > * {
+  position: relative;
+  display: inline-block;
+  filter: none;
+}
+
+.row > :nth-child(5n + 1) {
+  transform: rotate(-3deg);
+}
+
+.row > :nth-child(5n + 2) {
+  transform: rotate(2deg) translateY(-0.04em);
+}
+
+.row > :nth-child(5n + 3) {
+  transform: rotate(-1deg) translateY(0.02em);
+}
+
+.row > :nth-child(5n + 4) {
+  transform: rotate(3deg) translateY(-0.02em);
+}
+
+.row > :nth-child(5n) {
+  transform: rotate(-2deg) translateY(0.04em);
+}

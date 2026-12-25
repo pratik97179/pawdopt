@@ -1,30 +1,30 @@
 import { describe, expect, it } from "vitest";
 import {
-  decodeDismissed,
-  encodeDismissed,
+  decodePetIds,
+  encodePetIds,
   MAX_REMEMBERED,
-} from "./dismissedCookie";
+} from "./petIdCookies";
 
 const id = (n: number) =>
   `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 
-describe("dismissed cookie", () => {
+describe("pet id cookies", () => {
   it("round-trips ids without repeats", () => {
-    const value = encodeDismissed([id(1), id(2)], id(1));
-    expect(decodeDismissed(value)).toEqual([id(2), id(1)]);
+    const value = encodePetIds([id(1), id(2)], id(1));
+    expect(decodePetIds(value)).toEqual([id(2), id(1)]);
   });
 
   it("keeps only the newest ids past the cap", () => {
     const many = Array.from({ length: MAX_REMEMBERED }, (_, i) => id(i));
-    const out = decodeDismissed(encodeDismissed(many, id(999)));
+    const out = decodePetIds(encodePetIds(many, id(999)));
     expect(out).toHaveLength(MAX_REMEMBERED);
     expect(out.at(-1)).toBe(id(999));
     expect(out).not.toContain(id(0));
   });
 
   it("ignores absent or malformed values", () => {
-    expect(decodeDismissed(undefined)).toEqual([]);
-    expect(decodeDismissed("{")).toEqual([]);
-    expect(decodeDismissed('["x"]')).toEqual([]);
+    expect(decodePetIds(undefined)).toEqual([]);
+    expect(decodePetIds("{")).toEqual([]);
+    expect(decodePetIds('["x"]')).toEqual([]);
   });
 });

@@ -1,0 +1,45 @@
+.meet {
+  position: relative;
+  display: block;
+  color: #33150a;
+  text-decoration: none;
+  transform-origin: 50% 60%;
+  rotate: -2deg;
+  transition: transform var(--motion-spring-snappy-duration) var(--motion-spring-snappy);
+}
+
+.meet:hover {
+  transform: translateY(calc(-4 * var(--u))) rotate(3deg) scale(1.03);
+}
+
+.meet:active {
+  transform: translateY(1px) scale(0.97);
+}
+
+.body {
+  fill: #ee9468;
+}
+
+.shine {
+  stroke: #ffd9bd;
+}
+
+.eye {
+  fill: var(--color-ink);
+  stroke: none;
+}
+
+.words {
+  position: absolute;
+  inset: 0 calc(42 * var(--u));
+  overflow: hidden;
+  font: 700 calc(25 * var(--u)) / calc(96 * var(--u)) var(--face-play);
+  letter-spacing: -0.01em;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.words[data-species="cat"] {
+  inset: 0 calc(54 * var(--u)) 0 calc(58 * var(--u));
+}

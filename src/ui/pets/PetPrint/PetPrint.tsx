@@ -13,7 +13,7 @@ import styles from "./PetPrint.module.css";
 export type PrintedPet = Readonly<{
   id: string;
   species: Species;
-  photo: Readonly<{ pathBase: string; alt: string }> | null;
+  photo: Readonly<{ pathBase: string; alt: string; ratio?: number }> | null;
 }>;
 
 /**

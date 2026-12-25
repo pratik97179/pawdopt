@@ -1,0 +1,71 @@
+/* Every row has its own fixed height, so what one says never moves the next, and the open map can
+   cover them all. */
+.answers {
+  position: relative;
+  display: grid;
+  grid-template-rows: calc(104 * var(--u)) calc(134 * var(--u)) calc(104 * var(--u)) calc(104 * var(--u));
+  gap: calc(8 * var(--u));
+  justify-items: start;
+  width: calc(466 * var(--u));
+}
+
+.answer,
+.where {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: transform var(--motion-spring-snappy-duration) var(--motion-spring-snappy);
+}
+
+.answer:hover,
+.where:hover {
+  transform: rotate(-1.2deg) scale(1.02);
+}
+
+.answer:active,
+.where:active {
+  transform: scale(0.97);
+}
+
+.answer {
+  gap: calc(14 * var(--u));
+}
+
+.answer[data-spot="away"] {
+  flex-direction: row-reverse;
+}
+
+.doodle {
+  flex: none;
+  width: calc(100 * var(--u));
+  height: calc(100 * var(--u));
+}
+
+.said,
+.where {
+  display: grid;
+  align-content: center;
+  gap: calc(4 * var(--u));
+}
+
+.lead {
+  color: #5b4735;
+  font: 550 max(0.875rem, calc(20 * var(--u))) / 1.2 var(--face-voice);
+}
+
+.place {
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+/* The open map stands where the other answers were. */
+.answers:has([data-lens="open"]) :is(.answer, .where) {
+  visibility: hidden;
+}

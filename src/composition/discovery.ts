@@ -1,5 +1,7 @@
 import type { Actor } from "@/application/Actor";
 import { dismissPet as dismissUseCase } from "@/application/use-cases/discovery/DismissPet";
+import { heartPet as heartUseCase } from "@/application/use-cases/discovery/HeartPet";
+import { listHearted as listHeartedUseCase } from "@/application/use-cases/discovery/ListHearted";
 import {
   getMatches as getMatchesUseCase,
   type Viewer,
@@ -10,10 +12,12 @@ import { previewBrowseOptions as previewUseCase } from "@/application/use-cases/
 import { suggestLoosening as suggestUseCase } from "@/application/use-cases/discovery/SuggestLoosening";
 import {
   NOTHING_SAVED,
+  searchArea,
   type MatchSelection,
   type SavedSearch,
 } from "@/domain/matching/criteria";
 import { DrizzleDismissalRepository } from "@/infrastructure/db/repositories/DrizzleDismissalRepository";
+import { DrizzleShortlistRepository } from "@/infrastructure/db/repositories/DrizzleShortlistRepository";
 import type { GetMatchesInput } from "@/application/dto/getMatches";
 import { getDb } from "@/infrastructure/db/client";
 import { DrizzlePetRepository } from "@/infrastructure/db/repositories/DrizzlePetRepository";
@@ -57,6 +61,44 @@ export function dismissPet(actor: Actor | null, input: unknown) {
     { dismissals: new DrizzleDismissalRepository(getDb()) },
     actor,
     input,
+  );
+}
+
+/**
+ * Runs HeartPet against the database.
+ * @param actor the signed-in user, or null
+ * @param input the pet id and whether it is hearted, unvalidated
+ * @returns the use case result
+ */
+export function heartPet(actor: Actor | null, input: unknown) {
+  return heartUseCase(
+    { shortlist: new DrizzleShortlistRepository(getDb()) },
+    actor,
+    input,
+  );
+}
+
+/**
+ * Runs ListHearted against the database.
+ * @param actor the signed-in user, or null
+ * @param remembered ids hearted in this browser before signing in
+ * @param selection answers whose place distances are measured from
+ * @returns the hearted pets, first hearted first
+ */
+export function listHearted(
+  actor: Actor | null,
+  remembered: readonly string[],
+  selection: MatchSelection,
+) {
+  const db = getDb();
+  return listHeartedUseCase(
+    {
+      pets: new DrizzlePetRepository(db),
+      shortlist: new DrizzleShortlistRepository(db),
+    },
+    actor,
+    remembered,
+    searchArea(selection).origin,
   );
 }
 

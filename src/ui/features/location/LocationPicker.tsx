@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import type { Place } from "@/domain/matching/criteria";
 import { Action } from "@/ui/system/primitives/Action/Action";
@@ -12,7 +12,6 @@ import { LocationCard } from "./LocationCard";
 import { useMotionScope } from "@/ui/system/foundations/motion/scope";
 import { usePresence } from "@/ui/system/foundations/motion/usePresence";
 import { fadeIn, fadeOut, foldUp, unfold } from "./mapMotion";
-import { useLocateOnArrival } from "./useLocateOnArrival";
 import styles from "./LocationPicker.module.css";
 
 /** How far the map reaches past the sticker it unfolds from, in rem. */
@@ -24,22 +23,30 @@ const HEADER_REM = 4.6;
 type Patch = Readonly<{ place?: Place | undefined; radiusKm?: number }>;
 
 /**
- * The home page's location sticker. On arrival it asks for the adopter's
- * position and names it; clicking it unfolds a street map for searching an
+ * The location sticker. Clicking it unfolds a street map for searching an
  * area and setting how far to look. Closing is immediate: the sticker is back
  * at once while the map folds up into it.
  * @param place the chosen place, or null
  * @param radiusKm the chosen radius
+ * @param locating whether the adopter's position is still being looked up
  * @param onChange called with the place or radius the adopter changed
+ * @param className look of the trigger, when `children` draws it
+ * @param children draws the trigger from the place's name; a sticker with the name by default
  */
 export function LocationPicker({
   place,
   radiusKm,
+  locating,
   onChange,
+  className,
+  children,
 }: Readonly<{
   place: Place | null;
   radiusKm: number;
+  locating: boolean;
   onChange: (patch: Patch) => void;
+  className?: string;
+  children?: (label: string) => ReactNode;
 }>) {
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -56,10 +63,6 @@ export function LocationPicker({
     ]);
   });
   const layer = { ...useTopLayer(mounted), inert: leaving };
-  const locating = useLocateOnArrival(place !== null, (found) =>
-    onChange({ place: found }),
-  );
-
   const label = locating
     ? "Finding you…"
     : (place?.name ?? "Select a location");
@@ -90,22 +93,27 @@ export function LocationPicker({
   });
   useScrollLock(open);
 
+  const opener = {
+    ref: trigger,
+    "aria-haspopup": "dialog",
+    "aria-expanded": open,
+    "aria-label": `Location: ${label}`,
+    "data-open": open || undefined,
+    "data-locating": locating || undefined,
+    onClick: () => setOpen(true),
+  } as const;
+
   return (
     <div className={styles.picker}>
-      <Action
-        ref={trigger}
-        size="small"
-        tint="sky"
-        sticker="place"
-        aria-haspopup="dialog"
-        aria-expanded={open}
-        aria-label={`Location: ${label}`}
-        data-open={open || undefined}
-        data-locating={locating || undefined}
-        onClick={() => setOpen(true)}
-      >
-        <span className={styles.label}>{label}</span>
-      </Action>
+      {children ? (
+        <button {...opener} type="button" className={className}>
+          {children(label)}
+        </button>
+      ) : (
+        <Action {...opener} size="small" tint="sky" sticker="place">
+          <span className={styles.label}>{label}</span>
+        </Action>
+      )}
       {mounted
         ? createPortal(
             <div {...layer}>
