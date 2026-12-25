@@ -46,6 +46,7 @@ export function FacetChoiceShowcase() {
           <FacetChoice
             label="Size"
             sticker="large"
+            tint="sky"
             question="How big?"
             clearLabel="Any size"
             choices={sizes}
@@ -60,6 +61,7 @@ export function FacetChoiceShowcase() {
             multiple
             label="Good with"
             sticker="kids"
+            tint="butter"
             question="Good with…"
             clearLabel="Clear"
             choices={traits}
@@ -73,6 +75,7 @@ export function FacetChoiceShowcase() {
           <FacetChoice
             label="Distance"
             sticker="place"
+            tint="sand"
             question="How far?"
             clearLabel="Any distance"
             summary={km === null ? null : `${km} km`}

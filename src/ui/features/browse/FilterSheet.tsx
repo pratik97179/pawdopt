@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Sheet } from "@/ui/system/compositions/Sheet/Sheet";
 import { Action } from "@/ui/system/primitives/Action/Action";
+import { DoodleWord, press } from "@/ui/system/primitives/DoodleWord/DoodleWord";
 import { Count } from "@/ui/system/primitives/Count/Count";
 import type { FilterPreviews } from "./filterFacets";
 import { FilterPanel } from "./FilterPanel";
@@ -11,7 +12,7 @@ import { useFilterParams } from "./useFilterParams";
 
 /**
  * "Filters" button with the active count and a sheet holding the filters.
- * Hidden from bp-medium, where the row shows them.
+ * Hidden on wide screens, where the strip shows them.
  * @param previews pet count per filter choice
  * @param total pets matching the current filters, shown on the apply button
  */
@@ -24,14 +25,17 @@ export function FilterSheet({
 
   return (
     <div className={styles.entry}>
-      <Action size="small" sticker="curious" tint="sage" onClick={() => setOpen(true)}>
-        Filters
-        {count > 0 && (
-          <span className={styles.count} aria-label={`${count} active`}>
-            {count}
-          </span>
-        )}
-      </Action>
+      <button
+        type="button"
+        className={press}
+        aria-haspopup="dialog"
+        aria-label={count > 0 ? `Filters, ${count} active` : "Filters"}
+        onClick={() => setOpen(true)}
+      >
+        <DoodleWord sticker="rack" tint="sage" count={count}>
+          Filters
+        </DoodleWord>
+      </button>
       <Sheet open={open} title="Filters" onOpenChange={setOpen}>
         <div className={styles.body}>
           <FilterPanel previews={previews} />

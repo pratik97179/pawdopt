@@ -1,0 +1,9 @@
+.wide {
+  display: none;
+}
+
+@media (width >= 64rem) {
+  .wide {
+    display: block;
+  }
+}

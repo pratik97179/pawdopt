@@ -37,7 +37,7 @@ export const placeStickers = [
 /** Blank name tags, one for each colour a person can get. */
 export const tagStickers = ["tag-ember", "tag-moss", "tag-sky", "tag-plum"] as const;
 
-export const toolStickers = ["tape-case"] as const;
+export const toolStickers = ["tape-case", "rack", "rosette"] as const;
 
 /** One drawing for each sample pet, in `public/stickers/pets`. */
 export const portraitStickers = [

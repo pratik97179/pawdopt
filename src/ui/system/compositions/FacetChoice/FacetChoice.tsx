@@ -9,11 +9,10 @@ import { useRovingFocus } from "../../foundations/behaviours/useRovingFocus";
 import { Morph } from "../../foundations/motion/Morph";
 import { presets } from "../../foundations/motion/presets";
 import { durations } from "../../foundations/tokens/tokens";
+import type { Mat } from "../../foundations/tokens/tokens";
 import { Action } from "../../primitives/Action/Action";
-import action from "../../primitives/Action/Action.module.css";
-import { Icon } from "../../primitives/Icon/Icon";
+import { DoodleWord, press } from "../../primitives/DoodleWord/DoodleWord";
 import type { StickerName } from "../../primitives/Sticker/names";
-import { Sticker } from "../../primitives/Sticker/Sticker";
 import { BurstLayer } from "../burst/BurstLayer";
 import { StickerOptions, type StickerChoice } from "../burst/StickerOptions";
 import { useBurst } from "../burst/useBurst";
@@ -31,9 +30,12 @@ const UNDER_PILL: Placement = {
 type Common = Readonly<{
   label: string;
   question: string;
-  clearLabel: string;
+  /** text of the clear button; leave out when there is always an answer */
+  clearLabel?: string;
   /** doodle on the trigger, until a single option lends its own */
   sticker: StickerName;
+  /** paper colour whose lettering the word is printed in */
+  tint: Mat;
   /** live line beside the clear button, such as how many results show */
   status?: ReactNode;
 }>;
@@ -69,13 +71,13 @@ const defaultSummary = (label: string, picked: readonly { label: string }[]) =>
   picked.length === 1 ? picked[0]!.label : `${label} ${picked.length}`;
 
 /**
- * A filter sticker. Pressing it blurs the page behind a halo, keeps the sticker
- * sharp and bursts the facet's options out of it as photo cards with a doodle
+ * A filter as a doodle and its word, underlined in crayon while it is set.
+ * Pressing it blurs the page behind a halo, keeps the doodle and word sharp and bursts the facet's options out of it as photo cards with a doodle
  * and a hint line, or bursts out custom content given as children. Options are a
  * listbox: arrows move, Enter or Space picks; a single facet closes once pinned,
  * a `multiple` one stays open. Clear is offered only while the facet is set,
  * and closes the burst.
- * @param label the facet's name, shown on the sticker while nothing is set
+ * @param label the facet's name, shown as the word while nothing is set
  * @param question heading above the options
  * @param clearLabel text of the clear button
  * @param status live line beside the clear button
@@ -90,7 +92,6 @@ export function FacetChoice<V extends string>(props: Options<V> | Panel) {
   const {
     open,
     mounted,
-    leaving,
     show,
     close,
     closePinned,
@@ -150,23 +151,14 @@ export function FacetChoice<V extends string>(props: Options<V> | Panel) {
     close();
   };
 
-  const look = {
-    className: `${action.action} ${styles.trigger}`,
-    "data-emphasis": "secondary",
-    "data-size": "small",
-    "data-set": summary !== null || undefined,
-  };
   const face = (
-    <>
-      <span className={styles.doodle}>
-        <Sticker
-          name={picked.length === 1 ? picked[0]!.sticker : props.sticker}
-          size={46}
-        />
-      </span>
-      <span className={styles.label}>{text}</span>
-      <Icon name="chevron-down" size={14} />
-    </>
+    <DoodleWord
+      sticker={picked.length === 1 ? picked[0]!.sticker : props.sticker}
+      tint={props.tint}
+      chosen={summary !== null && props.clearLabel !== undefined}
+    >
+      {text}
+    </DoodleWord>
   );
 
   return (
@@ -175,7 +167,7 @@ export function FacetChoice<V extends string>(props: Options<V> | Panel) {
         <button
           ref={pill}
           type="button"
-          {...look}
+          className={`${press} ${styles.trigger}`}
           data-open={open || undefined}
           aria-haspopup={options ? "listbox" : "dialog"}
           aria-expanded={open}
@@ -190,11 +182,10 @@ export function FacetChoice<V extends string>(props: Options<V> | Panel) {
           <Morph on={text}>
             <span
               ref={ghost}
-              className={`${burst.ghost} ${styles.ghost}`}
-              data-closing={leaving || undefined}
+              className={burst.ghost}
               aria-hidden="true"
             >
-              <span {...look}>{face}</span>
+              {face}
             </span>
           </Morph>
           <div
@@ -203,7 +194,7 @@ export function FacetChoice<V extends string>(props: Options<V> | Panel) {
             aria-label={options ? undefined : props.label}
             className={`${burst.panel} ${styles.panel}`}
           >
-            <p ref={ask} className={styles.ask}>
+            <p ref={ask} className={`${styles.ask} cutout`}>
               {props.question}
             </p>
             {options ? (
@@ -221,7 +212,7 @@ export function FacetChoice<V extends string>(props: Options<V> | Panel) {
               </div>
             )}
             <div ref={tail} className={styles.tail}>
-              {summary !== null ? (
+              {summary !== null && props.clearLabel ? (
                 <Action emphasis="quiet" size="small" onClick={clear}>
                   {props.clearLabel}
                 </Action>

@@ -1,14 +1,15 @@
-import type { SegmentChoice } from "@/ui/system/compositions/Segments/Segments";
+import type { StickerName } from "@/ui/system/primitives/Sticker/names";
 
 type Option = Readonly<{ value: string; label: string }>;
 
 /** Value of the option that clears a filter. */
 export const ANY = "any";
 
-export const SPECIES: readonly SegmentChoice<string>[] = [
-  { value: ANY, label: "All", tint: "butter" },
-  { value: "dog", label: "Dogs", sticker: "dog", tint: "sky" },
-  { value: "cat", label: "Cats", sticker: "cat", tint: "peach" },
+export const SPECIES: readonly (Option &
+  Readonly<{ stickers: readonly StickerName[] }>)[] = [
+  { value: ANY, label: "All", stickers: ["dog", "cat"] },
+  { value: "dog", label: "Dogs", stickers: ["dog"] },
+  { value: "cat", label: "Cats", stickers: ["cat"] },
 ];
 
 export const AGES: readonly Option[] = [

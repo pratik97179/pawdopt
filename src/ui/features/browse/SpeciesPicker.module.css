@@ -1,0 +1,94 @@
+.picks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.pick {
+  display: grid;
+  justify-items: center;
+  gap: 0.2rem;
+  padding: 0 0 1rem;
+  border: 0;
+  background: none;
+  color: var(--lettering-pencil);
+  cursor: pointer;
+  transition: scale var(--motion-spring-snappy-duration) var(--motion-spring-snappy);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pick[aria-checked="true"] {
+  color: var(--lettering-peach);
+}
+
+.pick:active {
+  scale: 0.95;
+}
+
+.pick:focus-visible {
+  border-radius: var(--round-photo);
+}
+
+.animals {
+  display: flex;
+  align-items: center;
+  height: 4.6rem;
+  transform-origin: 50% 100%;
+  transition:
+    scale var(--motion-spring-liquid-duration) var(--motion-spring-liquid),
+    rotate var(--motion-spring-liquid-duration) var(--motion-spring-liquid);
+}
+
+.pick[aria-checked="true"] .animals {
+  rotate: -3deg;
+  scale: 1.1;
+}
+
+.animal {
+  width: 4.9rem;
+  height: 4.9rem;
+}
+
+.pick[aria-checked="true"] .animal img {
+  filter: var(--cutout-lifted);
+}
+
+/* All: the two heads side by side, the cat a little over the dog. */
+.animal:not(:only-child) {
+  width: 3.9rem;
+  height: 3.9rem;
+}
+
+.animal + .animal {
+  margin: -0.4rem 0 0 -1.4rem;
+}
+
+.word {
+  --cutout-width: 0.3em;
+
+  position: relative;
+  font: 600 1.06rem/1.2 var(--face-play);
+}
+
+@media (width < 23.75rem) {
+  .animals {
+    height: 4rem;
+    scale: 0.9;
+  }
+
+  .pick[aria-checked="true"] .animals {
+    scale: 1;
+  }
+}
+
+@media (width >= 47.5rem) {
+  .picks {
+    grid-template-columns: repeat(3, 6.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pick,
+  .animals {
+    transition: none;
+  }
+}

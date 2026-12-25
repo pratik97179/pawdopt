@@ -7,13 +7,8 @@ import {
   useState,
   useTransition,
 } from "react";
-import type { BrowseSort } from "@/domain/pet/browseSort";
 import { EmptyState } from "@/ui/system/compositions/EmptyState/EmptyState";
 import { PetTile } from "@/ui/pets/PetTile/PetTile";
-import { Tape } from "@/ui/system/primitives/Tape/Tape";
-import { Count } from "@/ui/system/primitives/Count/Count";
-import { Dropdown } from "@/ui/system/compositions/Dropdown/Dropdown";
-import type { Choice } from "@/ui/system/compositions/choice";
 import { ItemTransition } from "@/ui/system/foundations/motion/ViewTransition";
 import { Action } from "@/ui/system/primitives/Action/Action";
 import styles from "./BrowseResults.module.css";
@@ -21,13 +16,6 @@ import type { BrowsePageData, LoadMorePets } from "./browsePageData";
 import { useFilterParams } from "./useFilterParams";
 
 const EAGER_TILES = 6;
-
-const SORTS: readonly Choice<BrowseSort>[] = [
-  { value: "best", label: "Best fit" },
-  { value: "nearest", label: "Nearest" },
-  { value: "waiting", label: "Longest waiting" },
-  { value: "newest", label: "Newest" },
-];
 
 type Params = Readonly<Record<string, string | string[] | undefined>>;
 
@@ -47,7 +35,7 @@ const firstPage = (page: BrowsePageData): Loaded => ({
 });
 
 /**
- * Count line, sort select, the tile grid and "Show more"; with no results, an
+ * The tile grid and "Show more"; with no results, an
  * empty state that clears the filters. "Show more" appends the next page and
  * moves focus to its first tile. A new query starts from its first page again,
  * and pets that stay glide to their new places.
@@ -60,7 +48,7 @@ export function BrowseResults({
   params,
   loadMore,
 }: Readonly<{ page: BrowsePageData; params: Params; loadMore: LoadMorePets }>) {
-  const { query, clear, count, setSort, pending } = useFilterParams();
+  const { clear, pending } = useFilterParams();
   const [loaded, setLoaded] = useState(() => firstPage(page));
   const [loading, startLoading] = useTransition();
   const { pets, cursor, error } =
@@ -112,27 +100,6 @@ export function BrowseResults({
 
   return (
     <div className={styles.results} aria-busy={pending}>
-      <div className={styles.toolbar}>
-        <div className={styles.count}>
-          <p role="status">
-            <Tape turn={0.8}>
-              <Count value={page.total} /> {page.total === 1 ? "pet" : "pets"}
-            </Tape>
-          </p>
-          {count > 0 && (
-            <Action emphasis="quiet" size="small" onClick={clear}>
-              Clear filters
-            </Action>
-          )}
-        </div>
-        <Dropdown
-          aria-label="Sort by"
-          size="compact"
-          choices={SORTS.filter((s) => page.fitAvailable || s.value !== "best")}
-          value={query.sort ?? page.sort}
-          onValueChange={setSort}
-        />
-      </div>
       <ul ref={grid} className={styles.grid} data-sort={page.sort}>
         {pets.map((pet, i) => (
           <ItemTransition key={pet.id}>

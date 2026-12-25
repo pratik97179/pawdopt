@@ -6,21 +6,6 @@
   min-width: 0;
 }
 
-.toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  width: 100%;
-}
-
-.count {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-}
-
 .results[aria-busy="true"] .grid {
   opacity: 0.6;
 }

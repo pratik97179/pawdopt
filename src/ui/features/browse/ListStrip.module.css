@@ -1,0 +1,98 @@
+.strip {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 4rem;
+  padding: 0 1.05rem 0.25rem 0.95rem;
+}
+
+/* The paper art carries its own shadow, so it is drawn larger than the strip. */
+.strip::before {
+  position: absolute;
+  z-index: -1;
+  inset: -46.8% -9.14%;
+  background: var(--material-strip);
+  content: "";
+  pointer-events: none;
+}
+
+.found {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-5);
+}
+
+.count {
+  margin: 0;
+  color: var(--lettering-pencil);
+  font: 500 1rem/1 var(--face-voice);
+  white-space: nowrap;
+}
+
+.count b {
+  color: var(--lettering-print);
+  font: 700 1.5rem/1 var(--face-play);
+}
+
+/* The sheet holds Clear on small screens. */
+.clear {
+  display: none;
+}
+
+.sets {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+}
+
+@media (width < 23.75rem) {
+  .strip {
+    min-height: 3.5rem;
+    padding: 0 0.8rem 0.2rem 0.7rem;
+  }
+
+  .sets {
+    gap: 0.85rem;
+  }
+
+  .count {
+    font-size: 0.875rem;
+  }
+
+  .count b {
+    font-size: 1.25rem;
+  }
+}
+
+@media (width >= 47.5rem) {
+  .strip::before {
+    inset: -46.8% -4.17%;
+    background: var(--material-strip-wide);
+  }
+}
+
+@media (width >= 64rem) {
+  .strip {
+    min-height: 5.75rem;
+    padding: 0.6rem 1.6rem 0.9rem 1.9rem;
+  }
+
+  .count b {
+    font-size: 1.9rem;
+  }
+
+  .clear {
+    display: block;
+  }
+
+  .sets {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0 clamp(1.1rem, 2.4vw, 2.4rem);
+  }
+}

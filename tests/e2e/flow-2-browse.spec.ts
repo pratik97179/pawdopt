@@ -48,9 +48,7 @@ test("a visitor browses every pet and filters are kept in the URL", async ({
   await expect(card).toHaveCount(0);
   await expect(tile).toBeFocused();
 
-  const cats = page
-    .getByRole("group", { name: "Filters" })
-    .getByRole("radio", { name: "Cats" });
+  const cats = page.getByRole("radio", { name: "Cats" });
   await clickUntil(
     () => cats.click(),
     () => expect(page).toHaveURL(/species=cat/, { timeout: 2000 }),
@@ -60,9 +58,7 @@ test("a visitor browses every pet and filters are kept in the URL", async ({
   await page.reload();
   await expect(page).toHaveURL(/species=cat/);
   await expect(
-    page
-      .getByRole("group", { name: "Filters" })
-      .getByRole("radio", { name: "Cats" }),
+    page.getByRole("radio", { name: "Cats" }),
   ).toBeChecked();
 
   const { violations } = await new AxeBuilder({ page }).analyze();
@@ -133,20 +129,25 @@ test("a visitor sorts pets and best fit leads when answers are known", async ({
 
   await page.setViewportSize({ width: 1280, height: 900 });
   await open(page, "/pets");
-  const sort = page.getByLabel("Sort by");
-  await expect(sort).toHaveValue("newest");
-  await expect(sort.locator("option[value=best]")).toHaveCount(0);
+  const sort = page.getByRole("button", { name: /^Sort by/ });
+  await expect(sort).toHaveAccessibleName("Sort by: Newest");
+  await clickUntil(
+    () => sort.click(),
+    () => expect(page.getByRole("option", { name: "Newest" })).toBeVisible({ timeout: 2000 }),
+  );
+  await expect(page.getByRole("option", { name: "Best fit" })).toHaveCount(0);
 
   await open(page, "/pets?home=flat&household=adults&away=few_hours");
-  await expect(sort).toHaveValue("best");
+  await expect(sort).toHaveAccessibleName("Sort by: Best fit");
 
   await clickUntil(
     async () => {
-      await sort.selectOption("nearest");
+      await sort.click();
+      await page.getByRole("option", { name: "Nearest" }).click({ timeout: 2000 });
     },
     () => expect(page).toHaveURL(/sort=nearest/, { timeout: 2000 }),
   );
-  await expect(sort).toHaveValue("nearest");
+  await expect(sort).toHaveAccessibleName("Sort by: Nearest");
   await expect
     .poll(async () => {
       const km = await distances(page);

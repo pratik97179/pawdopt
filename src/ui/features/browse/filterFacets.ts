@@ -1,4 +1,5 @@
 import type { StickerName } from "@/ui/system/primitives/Sticker/names";
+import type { Mat } from "@/ui/system/foundations/tokens/tokens";
 import { AGES, SEXES, SIZES, TRAITS } from "./filterOptions";
 import type { FilterKey } from "./useFilterParams";
 
@@ -15,6 +16,7 @@ export type Facet = Readonly<{
   question: string;
   clear: string;
   sticker: StickerName;
+  tint: Mat;
   multi: boolean;
   choices: readonly FacetChoice[];
 }>;
@@ -47,16 +49,17 @@ const single = (
     sticker: STICKERS[o.value]!,
   }));
 
-/** The filter row's sticker buttons, in order; species has its own row and distance a slider. */
+/** The paper strip's filters, in order; species has its own row and distance a slider. */
 export const FACETS: readonly Facet[] = [
-  { label: "Age", question: "Which life stage?", clear: "Any age", sticker: "young", multi: false, choices: single("age", AGES) },
-  { label: "Size", question: "How big?", clear: "Any size", sticker: "large", multi: false, choices: single("size", SIZES) },
-  { label: "Sex", question: "Girl or boy?", clear: "Any sex", sticker: "girl", multi: false, choices: single("sex", SEXES) },
+  { label: "Age", question: "Which life stage?", clear: "Any age", sticker: "young", tint: "sage", multi: false, choices: single("age", AGES) },
+  { label: "Size", question: "How big?", clear: "Any size", sticker: "large", tint: "sky", multi: false, choices: single("size", SIZES) },
+  { label: "Sex", question: "Girl or boy?", clear: "Any sex", sticker: "girl", tint: "rose", multi: false, choices: single("sex", SEXES) },
   {
     label: "Good with",
     question: "Good with…",
     clear: "Clear",
     sticker: "kids",
+    tint: "butter",
     multi: true,
     choices: TRAITS.map(({ key, label }) => ({ label, param: key, value: "1", sticker: TRAIT_STICKERS[key] })),
   },

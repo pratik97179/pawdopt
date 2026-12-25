@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { PageGrid } from "@/ui/features/layout/PageGrid";
 import { BrowseResults } from "@/ui/features/browse/BrowseResults";
-import { FilterBar } from "@/ui/features/browse/FilterBar";
+import { ListStrip } from "@/ui/features/browse/ListStrip";
 import { NearbyShelf } from "@/ui/features/browse/NearbyShelf";
+import { SpeciesPicker } from "@/ui/features/browse/SpeciesPicker";
 import { ToTop } from "@/ui/features/browse/ToTop";
 import { FilterParamsProvider } from "@/ui/features/browse/useFilterParams";
-import { Action } from "@/ui/system/primitives/Action/Action";
+import { DoodleWord, press } from "@/ui/system/primitives/DoodleWord/DoodleWord";
 import { PageTransition } from "@/ui/system/foundations/motion/ViewTransition";
 import { loadMorePets } from "../actions";
 import {
@@ -46,21 +48,21 @@ export default async function PetsPage({ searchParams }: Props) {
         <FilterParamsProvider>
           <section aria-labelledby="browse-title" className={styles.main}>
             <header className={styles.head}>
-              <div className={styles.title}>
-                <h1 id="browse-title" tabIndex={-1} className={`${styles.heading} cutout`}>
-                  Every pet looking for a home
-                </h1>
-                <Action href="/pets/new" size="small" icon="plus">
+              <h1 id="browse-title" tabIndex={-1} className={styles.heading}>
+                Every pet looking for a home
+              </h1>
+              <Link href="/pets/new" className={`${press} ${styles.list}`}>
+                <DoodleWord sticker="list" tint="sun" stacked>
                   List a pet
-                </Action>
+                </DoodleWord>
+              </Link>
+              <div className={styles.species}>
+                <SpeciesPicker />
               </div>
-              <FilterBar
-                previews={previews}
-                total={result.ok ? result.page.total : 0}
-              />
             </header>
             {result.ok ? (
               <>
+                <ListStrip page={result.page} previews={previews} />
                 {shelf.length > 0 && <NearbyShelf pets={shelf} />}
                 <BrowseResults
                   page={result.page}

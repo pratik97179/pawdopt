@@ -6,25 +6,43 @@
 }
 
 .head {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-
-.title {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3) var(--space-6);
+  gap: var(--space-5);
 }
 
-.heading {
-  --cutout-width: 0.3em;
+.species {
+  grid-column: 1 / -1;
+}
 
-  font-size: clamp(1.75rem, 1.1rem + 2.4vw, 2.75rem);
-  font-weight: 700;
-  letter-spacing: -0.03em;
+/* Printed on the board, not cut out: a heading cannot be pressed. */
+.heading {
+  color: var(--lettering-print);
+  font-size: clamp(1.5rem, 1.05rem + 2.6vw, 2.75rem);
+  font-weight: 750;
+  letter-spacing: -0.032em;
   line-height: 1.1;
   outline: none;
+  text-wrap: balance;
+}
+
+@media (width >= 47.5rem) {
+  .head {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: var(--space-8);
+  }
+
+  .heading {
+    max-width: 11em;
+  }
+
+  .species {
+    grid-row: 1;
+    grid-column: 2;
+  }
+
+  .list {
+    grid-column: 3;
+  }
 }

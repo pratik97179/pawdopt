@@ -1,35 +1,5 @@
-.trigger svg {
-  flex: none;
-}
-
 .trigger[data-open] {
   visibility: hidden;
-}
-
-/* The doodle is taller than its button, and hangs over the edge like a sticker. */
-.doodle {
-  flex: none;
-  margin: -0.6rem -0.1rem -0.35rem -0.75rem;
-}
-
-/* the label gives way while the button springs narrower; the chevron rides the edge */
-.label {
-  min-width: 0;
-  overflow: hidden;
-}
-
-.ghost > * {
-  width: 100%;
-}
-
-.ghost svg {
-  transform: rotate(180deg);
-  transition: transform var(--motion-spring-liquid-duration)
-    var(--motion-spring-liquid);
-}
-
-.ghost[data-closing] svg {
-  transform: none;
 }
 
 .panel {
@@ -43,10 +13,6 @@
   color: var(--color-ink);
   font: 600 1.75rem/1.1 var(--face-voice);
   letter-spacing: -0.02em;
-  paint-order: stroke;
-  -webkit-text-stroke: 0.36em var(--sticker-edge);
-  stroke-linejoin: round;
-  filter: var(--cutout-rest);
 }
 
 .custom {
