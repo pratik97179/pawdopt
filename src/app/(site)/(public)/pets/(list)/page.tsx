@@ -3,6 +3,7 @@ import { PageGrid } from "@/ui/features/layout/PageGrid";
 import { BrowseResults } from "@/ui/features/browse/BrowseResults";
 import { FilterBar } from "@/ui/features/browse/FilterBar";
 import { NearbyShelf } from "@/ui/features/browse/NearbyShelf";
+import { ToTop } from "@/ui/features/browse/ToTop";
 import { FilterParamsProvider } from "@/ui/features/browse/useFilterParams";
 import { Action } from "@/ui/system/primitives/Action/Action";
 import { PageTransition } from "@/ui/system/foundations/motion/ViewTransition";
@@ -46,7 +47,7 @@ export default async function PetsPage({ searchParams }: Props) {
           <section aria-labelledby="browse-title" className={styles.main}>
             <header className={styles.head}>
               <div className={styles.title}>
-                <h1 id="browse-title" className={`${styles.heading} cutout`}>
+                <h1 id="browse-title" tabIndex={-1} className={`${styles.heading} cutout`}>
                   Every pet looking for a home
                 </h1>
                 <Action href="/pets/new" size="small" icon="plus">
@@ -66,6 +67,7 @@ export default async function PetsPage({ searchParams }: Props) {
                   params={params}
                   loadMore={loadMorePets}
                 />
+                <ToTop focusId="browse-title" />
               </>
             ) : (
               <p className="text-body" role="alert">
