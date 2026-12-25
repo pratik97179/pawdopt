@@ -1,6 +1,6 @@
 # Pawdopt
 
-A responsive web app where people in Bengaluru rehome dogs and cats directly with each other.
+A responsive web app where people rehome dogs and cats directly with each other.
 
 - **Adopters:** describe their home once and see pets that fit it, with the reasons. They apply with one reusable profile, book a visit, message the owner and track each application to adoption.
 - **Owners:** list their own pets with photos, review applications, publish visit slots and mark pets adopted. Fosters are ordinary members with a Foster tag on their profile.
@@ -44,7 +44,8 @@ Create `.env.local` with the variables below. Never commit real values; `.env*` 
 | `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` | Google Cloud OAuth web client, redirect `http://localhost:3000/api/auth/callback/google` |
 | `RESEND_API_KEY`, `EMAIL_FROM` | Resend API key and sender |
 | `NEXT_PUBLIC_MAPBOX_TOKEN` | Mapbox public token restricted to `http://localhost:3000` |
-| `STORAGE_DRIVER`, `UPLOAD_DIR` | `local`, `public/uploads` |
+| `STORAGE_DRIVER`, `UPLOAD_DIR` | `local`, `public/uploads`; `r2` keeps uploads in Cloudflare R2 instead |
+| `R2_ACCOUNT_ID`, `R2_BUCKET`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | Only for `r2`: the bucket, and an API token that can read and write its objects |
 | `MAIL_DRIVER` | Optional: `resend`, `console` or `capture` (tests) |
 
 Run the dev server from the repo root (the folder that holds `package.json` and `src/`):
