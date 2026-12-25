@@ -69,35 +69,3 @@
     font-size: 0.875rem;
   }
 }
-
-.options[data-compact] {
-  flex-wrap: nowrap;
-  gap: var(--space-3);
-  width: 100%;
-}
-
-.options[data-compact] .option {
-  flex: 0 1 6.6rem;
-  min-width: 0;
-}
-
-.options[data-compact] .name {
-  font-size: 0.9375rem;
-  white-space: nowrap;
-}
-
-/* Four cards abreast on the narrowest phones, each word still inside its card. */
-@media (width < 23.75rem) {
-  .options[data-compact] {
-    gap: 0.4rem;
-  }
-
-  .options[data-compact] .name {
-    font-size: 0.8125rem;
-  }
-
-  .options[data-compact] .hint {
-    font-size: 0.75rem;
-    white-space: nowrap;
-  }
-}

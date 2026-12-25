@@ -1,7 +1,6 @@
 import { DoodleWord } from "@/ui/system/primitives/DoodleWord/DoodleWord";
 import { Placeholder } from "@/ui/system/primitives/Placeholder/Placeholder";
 import { FACETS } from "./filterFacets";
-import sheet from "./FilterSheet.module.css";
 import styles from "./ListStrip.module.css";
 import filters from "./StripFilters.module.css";
 
@@ -11,7 +10,7 @@ export function ListStripSkeleton() {
     <div className={styles.strip} aria-hidden="true">
       <Placeholder width="4.5rem" height="1.5rem" />
       <div className={styles.sets}>
-        <div className={sheet.entry}>
+        <div className={filters.narrow}>
           <DoodleWord sticker="rack" tint="sage">
             Filters
           </DoodleWord>

@@ -1,5 +1,6 @@
 .strip {
   position: relative;
+  z-index: 1;
   isolation: isolate;
   display: flex;
   align-items: center;
@@ -38,7 +39,7 @@
   font: 700 1.5rem/1 var(--face-play);
 }
 
-/* The sheet holds Clear on small screens. */
+/* The unfolded paper holds Clear on small screens. */
 .clear {
   display: none;
 }

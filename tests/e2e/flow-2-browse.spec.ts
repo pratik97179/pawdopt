@@ -86,24 +86,24 @@ test("filters that match nothing offer to clear them", async ({ page }) => {
   await expect(countText(page)).toBeVisible();
 });
 
-test("on a phone, the Filters sheet applies and closes", async ({ page }) => {
+test("on a phone, the filters unfold below the strip and fold away", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await open(page, "/pets");
   const all = await total(page);
 
-  await page.getByRole("button", { name: /^Filters/ }).click();
-  const sheet = page.getByRole("dialog", { name: "Filters" });
-  await expect(sheet).toBeVisible();
-  const young = sheet.getByRole("option", { name: /^1–3 yrs/ });
+  const filters = page.getByRole("button", { name: /^Filters/ });
+  await expect(filters).toHaveAttribute("aria-expanded", "false");
   await clickUntil(
-    () => young.click(),
-    () => expect(page).toHaveURL(/age=young/, { timeout: 2000 }),
+    () => filters.click(),
+    () => expect(filters).toHaveAttribute("aria-expanded", "true", { timeout: 2000 }),
   );
+  const paper = page.getByRole("group", { name: "Filters", exact: true });
+  await paper.getByRole("button", { name: /^Age/ }).click();
+  await page.getByRole("option", { name: /^1–3 yrs/ }).click();
+  await expect(page).toHaveURL(/age=young/);
 
-  const apply = sheet.getByRole("button", { name: /^Show \d+ pets?$/ });
-  await expect(apply).toBeEnabled();
-  await apply.click();
-  await expect(sheet).toBeHidden();
+  await filters.click();
+  await expect(paper).toBeHidden();
   await expect.poll(() => total(page)).toBeLessThan(all);
   await expect(page.getByRole("button", { name: /^Filters.*1/ })).toBeVisible();
 

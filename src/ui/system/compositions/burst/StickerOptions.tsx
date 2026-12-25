@@ -22,7 +22,6 @@ const TURNS = [-2, 1.4, -1.2, 1.8, -0.8, 2.2] as const;
  * @param label what is being chosen, for assistive tech
  * @param isPicked whether an option is chosen
  * @param multiple more than one can be chosen
- * @param compact all cards share one row of the parent, for a list among others
  */
 export function StickerOptions<V extends string>({
   ref,
@@ -31,7 +30,6 @@ export function StickerOptions<V extends string>({
   isPicked,
   onPick,
   multiple = false,
-  compact = false,
 }: Readonly<{
   ref: Ref<HTMLDivElement>;
   label: string;
@@ -39,7 +37,6 @@ export function StickerOptions<V extends string>({
   isPicked: (value: V) => boolean;
   onPick: (value: V) => void;
   multiple?: boolean;
-  compact?: boolean;
 }>) {
   return (
     <div
@@ -48,8 +45,7 @@ export function StickerOptions<V extends string>({
       aria-label={label}
       aria-multiselectable={multiple || undefined}
       className={styles.options}
-      data-pairs={(!compact && choices.length === 4) || undefined}
-      data-compact={compact || undefined}
+      data-pairs={choices.length === 4 || undefined}
     >
       {choices.map((c, i) => (
         <button

@@ -27,6 +27,8 @@ const UNDER_PILL: Placement = {
   edge: 1,
 };
 
+const MIDDLE: Placement = { side: "middle" };
+
 type Common = Readonly<{
   label: string;
   question: string;
@@ -36,6 +38,8 @@ type Common = Readonly<{
   sticker: StickerName;
   /** paper colour whose lettering the word is printed in */
   tint: Mat;
+  /** for small screens: the word stands under the doodle, and the choices open mid-screen */
+  stacked?: boolean;
   /** live line beside the clear button, such as how many results show */
   status?: ReactNode;
 }>;
@@ -119,7 +123,7 @@ export function FacetChoice<V extends string>(props: Options<V> | Panel) {
     : (props as Panel).summary;
   const text = summary ?? props.label;
   useAnchor(pill, ghost, OVER_PILL, mounted);
-  useAnchor(pill, panel, UNDER_PILL, mounted);
+  useAnchor(pill, panel, props.stacked ? MIDDLE : UNDER_PILL, mounted);
   useRovingFocus(row, open && options !== null);
 
   useLayoutEffect(() => {
@@ -155,6 +159,7 @@ export function FacetChoice<V extends string>(props: Options<V> | Panel) {
     <DoodleWord
       sticker={picked.length === 1 ? picked[0]!.sticker : props.sticker}
       tint={props.tint}
+      stacked={props.stacked}
       chosen={summary !== null && props.clearLabel !== undefined}
     >
       {text}
@@ -179,15 +184,13 @@ export function FacetChoice<V extends string>(props: Options<V> | Panel) {
       </Morph>
       {mounted ? (
         <BurstLayer layer={layer}>
-          <Morph on={text}>
-            <span
-              ref={ghost}
-              className={burst.ghost}
-              aria-hidden="true"
-            >
-              {face}
-            </span>
-          </Morph>
+          {!props.stacked && (
+            <Morph on={text}>
+              <span ref={ghost} className={burst.ghost} aria-hidden="true">
+                {face}
+              </span>
+            </Morph>
+          )}
           <div
             ref={panel}
             role={options ? undefined : "dialog"}

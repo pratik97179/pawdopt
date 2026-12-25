@@ -81,7 +81,7 @@
 }
 
 .pair[data-stacked] {
-  --doodle: 5.1rem;
+  --doodle: var(--doodle-stacked, 5.1rem);
 
   flex-direction: column;
 }

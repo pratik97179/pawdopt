@@ -10,17 +10,21 @@ import { useFilterParams } from "./useFilterParams";
 
 /**
  * Every filter but species, each a doodle and word that opens its own choices;
- * distance opens a slider and Reserved switches on and off. Wide screens only.
+ * distance opens a tape and Reserved switches on and off.
  * @param previews pet count per filter choice
  * @param total pets the current filters show
+ * @param stacked words stand under their doodles, for the paper that unfolds on small screens;
+ *   otherwise they sit in the strip, on wide screens only
  */
 export function StripFilters({
   previews,
   total,
-}: Readonly<{ previews: FilterPreviews; total: number }>) {
+  stacked = false,
+}: Readonly<{ previews: FilterPreviews; total: number; stacked?: boolean }>) {
   const { query, setFilter } = useFilterParams();
   const { options, on, apply } = useFacets(previews);
 
+  const place = stacked ? styles.cell : styles.wide;
   const status = (
     <>
       Showing <b>{petCount(total)}</b>
@@ -36,19 +40,22 @@ export function StripFilters({
           clearLabel: facet.clear,
           sticker: facet.sticker,
           tint: facet.tint,
+          stacked,
           choices: options(facet),
           status,
         };
         return (
-          <div key={facet.label} className={styles.wide}>
+          <div key={facet.label} className={place}>
             {facet.multi ? (
               <FacetChoice
                 {...shared}
                 multiple
                 summarize={(picked) =>
-                  picked.length === 1
-                    ? `${facet.label} ${picked[0]!.label.toLowerCase()}`
-                    : `${facet.label} ${picked.length}`
+                  picked.length > 1
+                    ? `${facet.label} ${picked.length}`
+                    : stacked
+                      ? picked[0]!.label
+                      : `${facet.label} ${picked[0]!.label.toLowerCase()}`
                 }
                 value={on(facet)}
                 onValueChange={(ids) => apply(facet, ids)}
@@ -65,11 +72,12 @@ export function StripFilters({
           </div>
         );
       })}
-      <div className={styles.wide}>
+      <div className={place}>
         <FacetChoice
           label="Distance"
           sticker="tape-case"
           tint="sand"
+          stacked={stacked}
           question="How far?"
           clearLabel="Any distance"
           summary={query.radius === undefined ? null : `${query.radius} km`}
@@ -82,8 +90,8 @@ export function StripFilters({
           />
         </FacetChoice>
       </div>
-      <div className={styles.wide}>
-        <ReservedToggle />
+      <div className={place}>
+        <ReservedToggle stacked={stacked} />
       </div>
     </>
   );

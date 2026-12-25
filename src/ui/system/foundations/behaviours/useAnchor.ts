@@ -8,9 +8,11 @@ import { useLayoutEffect, type RefObject } from "react";
  * `below` puts it under the trigger, start- or centre-aligned, flipped above
  * when only that side has room, and kept `edge` rem inside the viewport, over
  * the trigger if neither side has.
+ * `middle` ignores the trigger and centres it in the viewport.
  */
 export type Placement = Readonly<
   | { side: "over" }
+  | { side: "middle" }
   | { side: "below"; align: "start" | "center"; gap: number; edge: number }
 >;
 
@@ -20,6 +22,8 @@ function locate(anchor: DOMRect, floating: HTMLElement, placement: Placement, re
   if (placement.side === "over") return { x: anchor.left, y: anchor.top };
   const width = floating.offsetWidth;
   const height = floating.offsetHeight;
+  if (placement.side === "middle")
+    return { x: (innerWidth - width) / 2, y: Math.max(0, (innerHeight - height) / 2) };
   const edge = placement.edge * rem;
   const gap = placement.gap * rem;
   const start =
