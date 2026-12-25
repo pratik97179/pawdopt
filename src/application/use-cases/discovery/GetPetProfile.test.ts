@@ -35,7 +35,7 @@ describe("getPetProfile", () => {
     const result = await getPetProfile(
       { pets: new InMemoryPets([], [pet]) },
       { petId: pet.id },
-      { home: "flat", household: "kids", away: "few_hours" },
+      { home: "flat", household: "kids", away: "few_hours", place: pet.area },
     );
     expect(result.ok && result.value.fitReasons).toContain("Good with kids");
   });
@@ -45,7 +45,7 @@ describe("getPetProfile", () => {
     const result = await getPetProfile(
       { pets: new InMemoryPets([], [pet]) },
       { petId: pet.id },
-      { home: "flat", household: "adults", away: "few_hours" },
+      { home: "flat", household: "adults", away: "few_hours", place: pet.area },
     );
     expect(result.ok && result.value.fitReasons).toEqual([]);
   });

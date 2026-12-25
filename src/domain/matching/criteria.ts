@@ -19,7 +19,7 @@ const AREA_ONLY_KM = 1;
 export type Place = Readonly<{ name: string; lat: number; lng: number }>;
 
 /** Where searches start when the adopter has not chosen a place. */
-export const CITY: Place = { name: "Bengaluru", lat: 12.9716, lng: 77.5946 };
+export const CITY: Place = { name: "Rohini", lat: 28.7162, lng: 77.1183 };
 
 export type MatchCriteria = Readonly<{
   home: HomeKind;
@@ -62,7 +62,7 @@ export function filterRadiusKm(shownKm: number): number {
 
 /**
  * The circle a selection searches: around the chosen place at its radius,
- * or the whole city when no place is chosen.
+ * or widely around the default place when none is chosen.
  * @param selection the place and radius, both optional
  * @returns origin, the radius to filter by, and the radius to show
  */

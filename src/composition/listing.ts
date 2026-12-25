@@ -1,4 +1,3 @@
-import path from "node:path";
 import type { Actor } from "@/application/Actor";
 import { changeListingStatus as changeStatusUseCase } from "@/application/use-cases/listing/ChangeListingStatus";
 import { listPet as listPetUseCase } from "@/application/use-cases/listing/ListPet";
@@ -6,15 +5,13 @@ import { getDb } from "@/infrastructure/db/client";
 import { DrizzleAreaRepository } from "@/infrastructure/db/repositories/DrizzleAreaRepository";
 import { DrizzleListingRepository } from "@/infrastructure/db/repositories/DrizzleListingRepository";
 import { DrizzleUserRepository } from "@/infrastructure/db/repositories/DrizzleUserRepository";
-import { LocalPetPhotoStore } from "@/infrastructure/storage/LocalPetPhotoStore";
+import { openFiles } from "@/infrastructure/storage/openFiles";
+import { WebpPetPhotoStore } from "@/infrastructure/storage/WebpPetPhotoStore";
 
-const photoStore = () =>
-  new LocalPetPhotoStore(
-    path.join(process.env.UPLOAD_DIR || "public/uploads", "pets"),
-  );
+const photoStore = () => new WebpPetPhotoStore(openFiles());
 
 /**
- * Runs ListPet against the database and the upload folder.
+ * Runs ListPet against the database and the photo storage.
  * @param actor the signed-in user, or null
  * @param input the form's answers, unvalidated
  * @param uploads the pet's photos, cover first

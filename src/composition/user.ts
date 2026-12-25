@@ -1,4 +1,3 @@
-import path from "node:path";
 import {
   completeWelcome as completeWelcomeUseCase,
   type CompleteWelcomeInput,
@@ -10,12 +9,10 @@ import type { Actor } from "@/application/Actor";
 import { getDb } from "@/infrastructure/db/client";
 import { DrizzleAreaRepository } from "@/infrastructure/db/repositories/DrizzleAreaRepository";
 import { DrizzleUserRepository } from "@/infrastructure/db/repositories/DrizzleUserRepository";
-import { LocalProfilePhotoStore } from "@/infrastructure/storage/LocalProfilePhotoStore";
+import { openFiles } from "@/infrastructure/storage/openFiles";
+import { WebpProfilePhotoStore } from "@/infrastructure/storage/WebpProfilePhotoStore";
 
-const photoStore = () =>
-  new LocalProfilePhotoStore(
-    path.join(process.env.UPLOAD_DIR || "public/uploads", "profiles"),
-  );
+const photoStore = () => new WebpProfilePhotoStore(openFiles());
 
 /**
  * Runs CompleteWelcome against the database.
@@ -85,7 +82,7 @@ export function updateMemberDetails(
 }
 
 /**
- * Runs ChangeProfilePhoto against the database and the upload folder.
+ * Runs ChangeProfilePhoto against the database and the photo storage.
  * @param actor the signed-in user, or null
  * @param upload the new image, or null to remove the photo
  * @returns the use case result
