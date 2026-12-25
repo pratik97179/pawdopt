@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import { useRovingFocus } from "@/ui/system/foundations/behaviours/useRovingFocus";
 import { Icon } from "@/ui/system/primitives/Icon/Icon";
+import { Placeholder } from "@/ui/system/primitives/Placeholder/Placeholder";
 import { CATEGORIES, type Category } from "./places";
 import styles from "./PetMap.module.css";
 
@@ -46,7 +47,13 @@ export function Stamps({
           <span className={styles.paper} />
           <span className={styles.face}>
             <span className={styles.value}>
-              {counts ? counts[id] : "–"}
+              {counts ? (
+                counts[id]
+              ) : (
+                <span className={styles.blank}>
+                  <Placeholder height="1.6rem" round="photo" />
+                </span>
+              )}
               <small>near</small>
             </span>
             <span className={styles.glyph}>

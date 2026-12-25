@@ -1,13 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { PageGrid } from "@/ui/features/layout/PageGrid";
 import { BrowseResults } from "@/ui/features/browse/BrowseResults";
 import { ListStrip } from "@/ui/features/browse/ListStrip";
 import { NearbyShelf } from "@/ui/features/browse/NearbyShelf";
-import { SpeciesPicker } from "@/ui/features/browse/SpeciesPicker";
 import { ToTop } from "@/ui/features/browse/ToTop";
 import { FilterParamsProvider } from "@/ui/features/browse/useFilterParams";
-import { DoodleWord, press } from "@/ui/system/primitives/DoodleWord/DoodleWord";
 import { PageTransition } from "@/ui/system/foundations/motion/ViewTransition";
 import { loadMorePets } from "../actions";
 import {
@@ -15,6 +12,7 @@ import {
   loadFilterPreviews,
   type BrowseParams,
 } from "../loadBrowse";
+import { PetsHead } from "./PetsHead";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = { title: "Browse pets" };
@@ -47,19 +45,7 @@ export default async function PetsPage({ searchParams }: Props) {
       <PageGrid>
         <FilterParamsProvider>
           <section aria-labelledby="browse-title" className={styles.main}>
-            <header className={styles.head}>
-              <h1 id="browse-title" tabIndex={-1} className={styles.heading}>
-                Every pet looking for a home
-              </h1>
-              <Link href="/pets/new" className={`${press} ${styles.list}`}>
-                <DoodleWord sticker="list" tint="sun" stacked>
-                  List a pet
-                </DoodleWord>
-              </Link>
-              <div className={styles.species}>
-                <SpeciesPicker />
-              </div>
-            </header>
+            <PetsHead />
             {result.ok ? (
               <>
                 <ListStrip page={result.page} previews={previews} />

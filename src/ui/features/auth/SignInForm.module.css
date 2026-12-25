@@ -35,6 +35,12 @@
   color: var(--color-ink-soft);
 }
 
+.blankDivider {
+  display: grid;
+  place-items: center;
+  height: 1lh;
+}
+
 .form {
   display: grid;
   gap: var(--space-4);

@@ -42,6 +42,21 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Draws nothing. It keeps the board's papers loaded, so one is there the moment a page needs it. */
+body::after {
+  position: absolute;
+  width: 0;
+  height: 0;
+  background: var(--material-note), var(--material-note-folded), var(--material-strip-wide), var(--material-map);
+  content: "";
+}
+
+@media (width < 47.5rem) {
+  body::after {
+    background: var(--material-note-folded), var(--material-strip), var(--material-map);
+  }
+}
+
 h1,
 h2,
 h3,

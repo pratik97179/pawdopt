@@ -1,9 +1,12 @@
+"use client";
+
 import { Placeholder } from "@/ui/system/primitives/Placeholder/Placeholder";
 import styles from "./PetMap.module.css";
+import { Stamps } from "./Stamps";
 
-const STAMPS = ["pets", "vets", "stores"] as const;
+const ignore = () => {};
 
-/** A sketched map with the location pill and blank stamps, until the real one is drawn. */
+/** A sketched map with its stamps, whose counts and the viewer's place are still to come. */
 export function MapSkeleton() {
   return (
     <div
@@ -16,17 +19,8 @@ export function MapSkeleton() {
       <div className={styles.locate}>
         <Placeholder width="11rem" height="2.75rem" round="pill" />
       </div>
-      <div className={styles.dock}>
-        <div className={styles.stamps}>
-          {STAMPS.map((stamp) => (
-            <div key={stamp} className={styles.stamp}>
-              <span className={styles.paper} />
-              <div className={styles.blankStamp}>
-                <Placeholder height="100%" />
-              </div>
-            </div>
-          ))}
-        </div>
+      <div className={styles.dock} inert>
+        <Stamps value="pets" counts={null} onValueChange={ignore} />
       </div>
     </div>
   );

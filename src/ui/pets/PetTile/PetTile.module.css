@@ -17,3 +17,11 @@
   color: var(--color-ink-soft);
   font-size: var(--text-caption-size);
 }
+
+/* As tall as the two lines it stands for. */
+.blank {
+  display: grid;
+  align-content: center;
+  gap: 0.5rem;
+  height: 2.8rem;
+}

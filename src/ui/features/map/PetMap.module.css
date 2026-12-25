@@ -378,9 +378,16 @@
   --r: -2deg;
 }
 
-.blankStamp {
-  position: relative;
-  height: 100%;
+/* Shimmers in the stamp's own ink. */
+.blank {
+  --color-well-deep: color-mix(in srgb, var(--c) 24%, var(--color-card));
+
+  display: inline-block;
+  width: 2rem;
+}
+
+[aria-checked="true"] .blank {
+  --color-well-deep: color-mix(in srgb, var(--c) 45%, var(--color-card));
 }
 
 .paper {

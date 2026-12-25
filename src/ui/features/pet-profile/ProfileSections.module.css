@@ -11,6 +11,16 @@
   margin-bottom: var(--space-5);
 }
 
+.blankTitle {
+  margin-bottom: var(--space-5);
+}
+
+.blankLines {
+  display: grid;
+  gap: var(--space-3);
+  padding-block: 0.15rem;
+}
+
 .reasons,
 .traits,
 .needs {
