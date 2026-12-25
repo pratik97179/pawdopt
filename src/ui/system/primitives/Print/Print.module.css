@@ -64,6 +64,10 @@
   background: var(--material-shade), var(--print-mat);
 }
 
+.media[data-mat="plain"] {
+  background: none;
+}
+
 .media::after {
   content: "";
   position: absolute;
@@ -72,6 +76,10 @@
   background: var(--material-gloss);
   box-shadow: var(--shadow-inlay);
   pointer-events: none;
+}
+
+.media[data-mat="plain"]::after {
+  display: none;
 }
 
 .flag {

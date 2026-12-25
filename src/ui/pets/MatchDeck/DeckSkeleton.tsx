@@ -10,10 +10,10 @@ export function DeckSkeleton() {
     <div className={styles.column} role="status" aria-label="Loading pets">
       <div className={styles.deck} data-deck>
         <div className={styles.card} data-pos="2">
-          <Print turn={-4} mat="sand" media={null} />
+          <Print turn={-4} mat="plain" media={null} />
         </div>
         <div className={styles.card} data-pos="1">
-          <Print turn={3.5} mat="sand" media={null} />
+          <Print turn={3.5} mat="plain" media={null} />
         </div>
         <div className={styles.card} data-pos="0">
           <Print turn={-1} media={<Placeholder height="100%" />}>

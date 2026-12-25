@@ -6,7 +6,7 @@ import styles from "./Print.module.css";
 type PrintProps = Readonly<{
   as?: "div" | "span";
   media: ReactNode;
-  mat?: Mat;
+  mat?: Mat | "plain";
   turn?: number;
   pin?: PinTone;
   pinShift?: number;
@@ -20,7 +20,7 @@ type PrintProps = Readonly<{
  * the height its parent gives it, and the picture takes what the caption leaves.
  * @param as "span" inside a button or label, where a div is not allowed
  * @param media a photo that fills the frame, or a sticker
- * @param mat coloured backing for a sticker; leave out for a photo
+ * @param mat backing for a sticker: a colour, or plain for the bare card; leave out for a photo
  * @param turn tilt in degrees
  * @param pin colour of the pin holding it up; unpinned when omitted
  * @param pinShift px the pin sits off the middle
@@ -42,14 +42,14 @@ export function Print({
 }: PrintProps) {
   const style = {
     "--print-turn": `${turn}deg`,
-    "--print-mat": mat ? `var(--mat-${mat})` : undefined,
+    "--print-mat": mat && mat !== "plain" ? `var(--mat-${mat})` : undefined,
   } as CSSProperties;
 
   // The pin comes last so the photo stays the first image in the card.
   return (
     <Element className={styles.print} data-picked={picked || undefined} style={style}>
       <span className={styles.frame}>
-        <span className={styles.media} data-mat={mat ? "" : undefined}>
+        <span className={styles.media} data-mat={mat}>
           {media}
         </span>
         {flag ? <span className={styles.flag}>{flag}</span> : null}
