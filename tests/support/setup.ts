@@ -25,4 +25,7 @@ if (typeof window !== "undefined") {
       finish() {},
       commitStyles() {},
     }) as unknown as Animation;
+  // jsdom has the audio element but cannot play it.
+  HTMLMediaElement.prototype.play = () => Promise.resolve();
+  HTMLMediaElement.prototype.pause = () => {};
 }

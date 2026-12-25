@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useDismiss } from "@/ui/system/foundations/behaviours/useDismiss";
+import { useSound } from "@/ui/system/foundations/behaviours/useSound";
 import { pullNextPage } from "@/ui/system/foundations/motion/pull";
 import type { Mat } from "@/ui/system/foundations/tokens/tokens";
 import { SignOutPlace } from "@/ui/features/auth/SignOutPlace";
@@ -11,7 +12,7 @@ import { Avatar } from "@/ui/system/primitives/Avatar/Avatar";
 import { Sticker } from "@/ui/system/primitives/Sticker/Sticker";
 import { LinkPending } from "./LinkPending";
 import type { NavAccount } from "./navAccount";
-import { isActivePath, tabItems, yourItems } from "./navItems";
+import { isActivePath, TAG_BELLS, tabItems, yourItems } from "./navItems";
 import places from "./Places.module.css";
 import styles from "./TabBar.module.css";
 import { useTabSlide } from "./useTabSlide";
@@ -33,6 +34,7 @@ export function TabBar({ account }: Readonly<{ account?: NavAccount }>) {
   const bar = useRef<HTMLElement>(null);
   const you = useRef<HTMLButtonElement>(null);
   const slide = useTabSlide();
+  const bells = useSound(TAG_BELLS);
 
   useEffect(() => setOpen(false), [pathname]);
   useDismiss(open, {
@@ -84,7 +86,11 @@ export function TabBar({ account }: Readonly<{ account?: NavAccount }>) {
           data-here={yours || open || undefined}
           aria-expanded={open}
           aria-controls="your-places"
-          onClick={() => setOpen(!open)}
+          onPointerEnter={bells.onPointerEnter}
+          onClick={() => {
+            bells.play();
+            setOpen(!open);
+          }}
         >
           <span className={styles.doodle}>
             {account ? (

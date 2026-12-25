@@ -18,6 +18,9 @@ export const tabItems: readonly TabItem[] = [
   { label: "Shortlist", href: "/shortlist", sticker: "heart", tint: "peach" },
 ];
 
+/** The jingle of the viewer's name tag. */
+export const TAG_BELLS = "/sounds/tag-bells.mp3";
+
 /** What belongs to the viewer's account: on the name badge, and behind the "You" tab. */
 export const accountItems: readonly StickerNavItem[] = [
   { label: "List a pet", href: "/pets/new", sticker: "list" },

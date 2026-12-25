@@ -4,11 +4,12 @@ import Link from "next/link";
 import { useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { NavAccount } from "@/ui/features/layout/navAccount";
-import { accountItems } from "@/ui/features/layout/navItems";
+import { accountItems, TAG_BELLS } from "@/ui/features/layout/navItems";
 import places from "@/ui/features/layout/Places.module.css";
 import { useDismiss } from "@/ui/system/foundations/behaviours/useDismiss";
 import { useFocusScope } from "@/ui/system/foundations/behaviours/useFocusScope";
 import { useRovingFocus } from "@/ui/system/foundations/behaviours/useRovingFocus";
+import { useSound } from "@/ui/system/foundations/behaviours/useSound";
 import { useTopLayer } from "@/ui/system/foundations/behaviours/useTopLayer";
 import { useMotionScope } from "@/ui/system/foundations/motion/scope";
 import { usePresence } from "@/ui/system/foundations/motion/usePresence";
@@ -34,6 +35,7 @@ export function AccountMenu({ account }: Readonly<{ account: NavAccount }>) {
   const badge = useRef<HTMLDivElement>(null);
   const menu = useRef<HTMLDivElement>(null);
   const motion = useMotionScope();
+  const bells = useSound(TAG_BELLS);
   const close = () => setOpen(false);
 
   const { mounted, leaving } = usePresence(open, () =>
@@ -70,7 +72,11 @@ export function AccountMenu({ account }: Readonly<{ account: NavAccount }>) {
         aria-label="Account menu"
         aria-haspopup="menu"
         aria-expanded={open}
-        onClick={() => setOpen(!open)}
+        onPointerEnter={bells.onPointerEnter}
+        onClick={() => {
+          bells.play();
+          setOpen(!open);
+        }}
         onKeyDown={(event) => {
           if (event.key !== "ArrowDown") return;
           event.preventDefault();
