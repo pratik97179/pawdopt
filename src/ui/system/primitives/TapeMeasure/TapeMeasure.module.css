@@ -1,33 +1,26 @@
 .tape {
+  --case: 3.9rem;
+  --hook: 0.95rem;
+  /* the case's mouth, measured from the tape's 0 */
+  --reach: calc(100% - var(--hook) - var(--case));
+
   position: relative;
-  height: 3.3rem;
+  height: var(--case);
 }
 
-.case {
-  position: absolute;
-  top: -0.1rem;
-  left: -0.3rem;
-  z-index: 1;
-  width: 3.5rem;
-  height: 3.5rem;
-  pointer-events: none;
-}
-
-.rail {
-  position: absolute;
-  inset: 0 0.6rem 0 3.4rem;
-}
-
+/* Runs on under the case, so no gap shows at its mouth. */
 .pulled {
   position: absolute;
-  inset: 1.05rem 0 auto -1rem;
+  top: 1.45rem;
+  left: var(--hook);
+  width: var(--reach);
   height: 1.55rem;
   filter: drop-shadow(0 1px 1px var(--ref-color-umber-a35))
     drop-shadow(0 4px 4px var(--ref-color-umber-a25));
 }
 
 .blade {
-  --step: calc((100% - 1rem) / var(--steps));
+  --step: calc(100% / var(--steps));
 
   position: relative;
   height: 100%;
@@ -37,15 +30,23 @@
         var(--color-ink) 0 1.5px,
         transparent 1.5px var(--step)
       )
-      1rem 0 / 100% 0.4rem no-repeat,
+      0 0 / 100% 0.4rem no-repeat,
     var(--material-tape-blade);
-  clip-path: inset(0 calc((100% - 1rem) * (1 - var(--out))) 0 0);
+  clip-path: inset(0 calc(100% * (1 - var(--out)) - 0.35rem) 0 0);
+}
+
+/* The blade past its last mark, hidden inside the case when it is all pulled out. */
+.blade::after {
+  content: "";
+  position: absolute;
+  inset: 0 -0.35rem 0 100%;
+  background: var(--material-tape-blade);
 }
 
 .mark {
   position: absolute;
   bottom: 0.1rem;
-  left: calc(1rem + (100% - 1rem) * var(--at));
+  left: calc(100% * var(--at));
   padding-right: 0.3rem;
   border-right: 1.5px solid var(--color-ink);
   font-family: var(--face-play);
@@ -55,11 +56,24 @@
   translate: -100% 0;
 }
 
+.hook {
+  position: absolute;
+  top: 1.2rem;
+  left: 0;
+  width: 1rem;
+  height: 2.2rem;
+  border: 2.5px solid var(--sticker-edge);
+  border-radius: 0.35rem;
+  background: var(--material-metal);
+  box-shadow: var(--shadow-sticker);
+  pointer-events: none;
+}
+
 .input {
   position: absolute;
-  inset: 0 -0.6rem;
-  z-index: 2;
-  width: calc(100% + 1.2rem);
+  inset: 0 0 0 var(--hook);
+  z-index: 1;
+  width: calc(100% - var(--hook));
   height: 100%;
   margin: 0;
   background: none;
@@ -73,36 +87,44 @@
   cursor: grabbing;
 }
 
-/* As wide as the hook, so both sit on the same spot along the tape. */
+/* As big as the case, so pressing it anywhere takes hold of it. */
 .input::-webkit-slider-thumb {
-  width: 1.2rem;
-  height: 3.3rem;
+  width: var(--case);
+  height: var(--case);
   appearance: none;
 }
 
 .input::-moz-range-thumb {
   box-sizing: border-box;
-  width: 1.2rem;
-  height: 3.3rem;
+  width: var(--case);
+  height: var(--case);
   border: 0;
 }
 
-.hook {
+/* Turned so that its mouth faces the tape. */
+.case {
   position: absolute;
-  top: 0.72rem;
-  left: calc(100% * var(--out));
-  z-index: 1;
-  width: 1.2rem;
-  height: 2.25rem;
-  border: 2.5px solid var(--sticker-edge);
-  border-radius: 0.4rem;
-  background: var(--material-metal);
-  box-shadow: var(--shadow-sticker);
+  top: 0;
+  left: calc(var(--hook) + var(--reach) * var(--out));
+  width: var(--case);
+  height: var(--case);
   pointer-events: none;
-  translate: -50% 0;
+  transform: scaleX(-1);
+  transition: scale var(--motion-spring-snappy-duration) var(--motion-spring-snappy);
 }
 
-.input:focus-visible + .hook {
+.input:active + .case {
+  scale: 1.08;
+}
+
+.input:focus-visible + .case {
+  border-radius: var(--round-photo);
   outline: 3px solid var(--color-ink);
   outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .case {
+    transition: none;
+  }
 }

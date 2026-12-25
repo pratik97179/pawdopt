@@ -5,9 +5,10 @@ import { Sticker } from "../Sticker/Sticker";
 import styles from "./TapeMeasure.module.css";
 
 /**
- * A length set by pulling a tape measure out of its case. A native
+ * A length set by pulling a tape measure's case along: the hook stays caught at 0
+ * and the case, which is the handle, lets out more tape. A native
  * `<input type="range">` lies over the tape and carries pointer, keyboard and
- * assistive-tech behaviour; the drawn hook sits where its thumb is.
+ * assistive-tech behaviour; the drawn case sits where its thumb is.
  * @param label accessible name
  * @param max the whole length of the tape, which starts at 0
  * @param value how far it is pulled out
@@ -39,39 +40,37 @@ export function TapeMeasure({
       className={styles.tape}
       style={{ "--out": value / max, "--steps": max } as CSSProperties}
     >
+      <div className={styles.pulled}>
+        <div className={styles.blade}>
+          {marks.map((at) => (
+            <span
+              key={at}
+              className={styles.mark}
+              style={{ "--at": at / max } as CSSProperties}
+            >
+              {at}
+            </span>
+          ))}
+        </div>
+      </div>
+      <span className={styles.hook} />
+      <input
+        type="range"
+        className={styles.input}
+        min={0}
+        max={max}
+        step={1}
+        value={value}
+        aria-label={label}
+        aria-valuetext={format(value)}
+        onChange={(event) => onValueChange(Number(event.target.value))}
+        onPointerUp={(event) => commit(event.currentTarget)}
+        onKeyUp={(event) => commit(event.currentTarget)}
+        onBlur={(event) => commit(event.currentTarget)}
+      />
       <span className={styles.case}>
         <Sticker name="tape-case" sizes="4rem" />
       </span>
-      <div className={styles.rail}>
-        <div className={styles.pulled}>
-          <div className={styles.blade}>
-            {marks.map((at) => (
-              <span
-                key={at}
-                className={styles.mark}
-                style={{ "--at": at / max } as CSSProperties}
-              >
-                {at}
-              </span>
-            ))}
-          </div>
-        </div>
-        <input
-          type="range"
-          className={styles.input}
-          min={0}
-          max={max}
-          step={1}
-          value={value}
-          aria-label={label}
-          aria-valuetext={format(value)}
-          onChange={(event) => onValueChange(Number(event.target.value))}
-          onPointerUp={(event) => commit(event.currentTarget)}
-          onKeyUp={(event) => commit(event.currentTarget)}
-          onBlur={(event) => commit(event.currentTarget)}
-        />
-        <span className={styles.hook} />
-      </div>
     </div>
   );
 }
