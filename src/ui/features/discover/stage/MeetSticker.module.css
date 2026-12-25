@@ -1,5 +1,5 @@
 .meet {
-  --thick: calc(7 * var(--u));
+  --thick: calc(6 * var(--u));
 
   position: relative;
   display: block;
@@ -13,7 +13,7 @@
 }
 
 .meet:hover {
-  --thick: calc(9 * var(--u));
+  --thick: calc(8 * var(--u));
 
   transform: translateY(calc(-2 * var(--u)));
 }
@@ -21,50 +21,28 @@
 .meet:active {
   --thick: calc(1 * var(--u));
 
-  transform: translateY(calc(6 * var(--u)));
-}
-
-.toy {
-  fill: #f08a68;
-}
-
-.ear {
-  fill: #ffd0bd;
-  stroke: none;
-}
-
-.eye {
-  fill: var(--color-ink);
-  stroke-width: 3;
-}
-
-.nose {
-  fill: #c8452a;
-  stroke-width: 4;
-}
-
-.shine {
-  stroke: #ffd9c8;
+  transform: translateY(calc(5 * var(--u)));
 }
 
 .room {
   position: absolute;
-  top: calc(14 * var(--u));
-  bottom: calc(6 * var(--u));
-  display: grid;
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-items: center;
+  justify-content: center;
 }
 
+/* The padding keeps the cut edge inside what the ellipsis clips; the margin takes it back. */
 .words {
-  --cutout-width: 0.26em;
+  --cutout-width: 0.28em;
 
-  max-width: 100%;
-  overflow: hidden;
+  max-width: calc(100% + 0.4em);
+  margin: -0.2em;
   padding: 0.2em;
+  overflow: hidden;
   font-family: var(--face-play);
   font-weight: 700;
-  line-height: 1.1;
+  line-height: 1.04;
   letter-spacing: -0.01em;
   text-overflow: ellipsis;
   white-space: nowrap;

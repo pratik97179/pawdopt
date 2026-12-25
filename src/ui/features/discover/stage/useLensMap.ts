@@ -22,9 +22,18 @@ const HANDLERS = [
   "keyboard",
 ] as const;
 
+const isShown = (map: MapboxMap, layer: string) =>
+  map.getLayoutProperty(layer, "visibility") !== "none";
+
+/** Shows or hides layers of a map. */
+function show(map: MapboxMap, layers: readonly string[], shown: boolean) {
+  for (const layer of layers) map.setLayoutProperty(layer, "visibility", shown ? "visible" : "none");
+}
+
 /**
  * The map in the magnifying glass. It is loaded once the glass is first on screen, never where
- * the page does not show it, and only moves by hand while open.
+ * the page does not show it, and only moves by hand while open. Closed, it is too small for names, so
+ * they are left out.
  * @param box element the map is drawn in
  * @param place the chosen place, or null for the city
  * @param open whether the glass is open
@@ -39,6 +48,9 @@ export function useLensMap(
   const [mapbox, setMapbox] = useState<LensMap | null>(null);
   const { lat, lng } = place ?? CITY;
   const aim = useRef({ center: [lng, lat] as [number, number], zoom: CLOSED_ZOOM });
+
+  const names = useRef<readonly string[]>([]);
+  const opened = useRef(open);
 
   useEffect(() => {
     const watch = new IntersectionObserver(([entry]) => {
@@ -73,21 +85,31 @@ export function useLensMap(
       });
       map = made;
       made.addControl(new lib.AttributionControl({ compact: true }), "bottom-right");
-      made.on("style.load", () => warm(made, "board"));
+      made.on("style.load", () => {
+        warm(made, "board");
+        names.current = made
+          .getStyle()
+          .layers.filter(({ id, type }) => type === "symbol" && isShown(made, id))
+          .map(({ id }) => id);
+        show(made, names.current, opened.current);
+      });
       setMapbox({ lib, map: made });
     });
     return () => {
       live = false;
       grows.disconnect();
       map?.remove();
+      names.current = [];
       setMapbox(null);
     };
   }, [seen, box]);
 
   useEffect(() => {
+    opened.current = open;
     if (!mapbox) return;
     const { map } = mapbox;
     for (const handler of HANDLERS) map[handler][open ? "enable" : "disable"]();
+    show(map, names.current, open);
     aim.current = { center: [lng, lat], zoom: open ? OPEN_ZOOM : CLOSED_ZOOM };
     map.easeTo({ ...aim.current, duration: isCalm() ? 0 : MOVE_MS });
   }, [mapbox, open, lat, lng]);

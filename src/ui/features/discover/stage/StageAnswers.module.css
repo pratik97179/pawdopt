@@ -3,7 +3,7 @@
 .answers {
   --home: calc(72 * var(--u));
   --where: calc(72 * var(--u));
-  --lens: calc(var(--home) + 12 * var(--u));
+  --lens: calc(var(--home) + 9 * var(--u));
 
   position: relative;
   display: grid;
@@ -15,7 +15,7 @@
 
 .answers:has([data-spot="home"] [data-lines="2"]) {
   --home: calc(112 * var(--u));
-  --lens: calc(var(--home) + 22 * var(--u));
+  --lens: calc(var(--home) + 20 * var(--u));
 }
 
 .answers:has(.where [data-lines="2"]) {

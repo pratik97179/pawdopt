@@ -8,6 +8,7 @@ import { useDismiss } from "@/ui/system/foundations/behaviours/useDismiss";
 import { Sticker } from "@/ui/system/primitives/Sticker/Sticker";
 import type { StickerName } from "@/ui/system/primitives/Sticker/names";
 import type { MapPlace } from "@/ui/features/map/places";
+import { Doodle } from "./Doodle";
 import { LensNote, LensPins } from "./LensPins";
 import styles from "./MapLens.module.css";
 import { useLensMap } from "./useLensMap";
@@ -49,8 +50,17 @@ export function MapLens({
 
   return (
     <div ref={lens} className={styles.lens} data-lens={open ? "open" : "closed"}>
-      {/* eslint-disable-next-line @next/next/no-img-element -- fixed art, already sized */}
-      <img className={styles.handle} src="/stage/handle.webp" alt="" loading="lazy" draggable={false} />
+      <span className={styles.handle}>
+        <span className={styles.grip}>
+          <Doodle width={56} height={26} y={-13}>
+            <g strokeWidth="4">
+              <path className={styles.neck} d="M-4 6L9 6L9 20L-4 20Z" />
+              <path className={styles.wood} d="M9 3C24 1 40 1 48 4C57 7 57 19 48 22C40 25 24 25 9 23Z" />
+              <path className={styles.gleam} strokeWidth="3.5" d="M17 8C25 7 32 7 38 8" />
+            </g>
+          </Doodle>
+        </span>
+      </span>
       <div className={styles.glass}>
         <div ref={glass} className={styles.map} inert={!open} />
       </div>
