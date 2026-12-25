@@ -29,7 +29,7 @@ export default async function MyPetsPage() {
     <PageTransition>
       <PageGrid>
         <header className={styles.head}>
-          <h1 className="type-title-1">My pets</h1>
+          <h1 className="text-title">My pets</h1>
           <Action href="/pets/new">List a pet</Action>
         </header>
         <MyPets pets={pets} change={setListingStatus} />

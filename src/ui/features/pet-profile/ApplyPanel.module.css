@@ -1,7 +1,7 @@
 .title {
   margin: 0 0 var(--space-4);
-  font-family: var(--font-display);
-  font-size: var(--type-title-2-size);
+  font-family: var(--face-voice);
+  font-size: var(--text-heading-size);
   font-weight: 600;
   overflow-wrap: anywhere;
 }
@@ -10,21 +10,21 @@
   flex: 1;
   min-width: 0;
   margin: 0;
-  color: var(--color-text-muted);
-  font-size: var(--type-footnote-size);
+  color: var(--color-ink-quiet);
+  font-size: var(--text-caption-size);
 }
 
 .note {
   margin: var(--space-4) 0 0;
-  color: var(--color-text-muted);
-  font-size: var(--type-footnote-size);
+  color: var(--color-ink-quiet);
+  font-size: var(--text-caption-size);
   text-align: center;
 }
 
 .steps {
   margin: var(--space-5) 0 0;
   padding: var(--space-5) 0 0;
-  border-top: 1px solid var(--color-border-hairline);
+  border-top: 1px solid var(--color-line);
   list-style: none;
 }
 
@@ -47,7 +47,7 @@
   bottom: 0.125rem;
   left: calc(0.75rem - 1px);
   width: 2px;
-  background: var(--color-border-hairline);
+  background: var(--color-line);
 }
 
 .dot {
@@ -55,23 +55,23 @@
   place-items: center;
   width: 1.5rem;
   height: 1.5rem;
-  border: 2px solid var(--color-border-strong);
+  border: 2px solid var(--color-line-firm);
   border-radius: 50%;
 }
 
 .steps li[aria-current] .dot {
-  border-color: var(--color-text-primary);
+  border-color: var(--color-ink);
 }
 
 .steps b {
   display: block;
-  font-size: var(--type-callout-size);
+  font-size: var(--text-note-size);
   font-weight: 600;
 }
 
 .steps div span {
-  color: var(--color-text-muted);
-  font-size: var(--type-footnote-size);
+  color: var(--color-ink-quiet);
+  font-size: var(--text-caption-size);
 }
 
 .barAction {

@@ -27,7 +27,7 @@
 .name {
   overflow: hidden;
   margin: 0;
-  font-family: var(--font-print);
+  font-family: var(--face-play);
   font-size: 1.625rem;
   font-weight: 600;
   line-height: 1.2;
@@ -39,7 +39,7 @@
   overflow: hidden;
   margin: 0;
   color: var(--color-ink-soft);
-  font-size: var(--type-callout-size);
+  font-size: var(--text-note-size);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -51,12 +51,12 @@
   gap: var(--space-2);
   margin: var(--space-1) 0 0;
   color: var(--color-ink-soft);
-  font-size: var(--type-callout-size);
+  font-size: var(--text-note-size);
 }
 
 .panelTitle {
   margin: 0;
-  font-size: var(--type-callout-size);
+  font-size: var(--text-note-size);
   font-weight: 600;
 }
 

@@ -17,7 +17,7 @@
 }
 
 .segments[data-size="compact"] {
-  --segments-height: var(--size-control-sm);
+  --segments-height: var(--size-control-small);
   --segments-pad: 0.1875rem;
   --segments-text: var(--text-caption-size);
 }

@@ -45,7 +45,7 @@
 }
 
 .dropdown[data-size="compact"] {
-  --dropdown-height: var(--size-control-sm);
+  --dropdown-height: var(--size-control-small);
   --dropdown-inset: var(--space-3);
   --dropdown-line: var(--color-line-firm);
   --dropdown-round: var(--round-pill);

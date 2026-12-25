@@ -47,7 +47,7 @@ export default async function PetsPage({ searchParams }: Props) {
           <section aria-labelledby="browse-title" className={styles.main}>
             <header className={styles.head}>
               <div className={styles.title}>
-                <h1 id="browse-title" className="type-title-1">
+                <h1 id="browse-title" className="text-title">
                   Every pet looking for a home
                 </h1>
                 <Action href="/pets/new" emphasis="secondary" icon="plus">
@@ -70,7 +70,7 @@ export default async function PetsPage({ searchParams }: Props) {
                 />
               </>
             ) : (
-              <p className="type-body" role="alert">
+              <p className="text-body" role="alert">
                 {result.message}
               </p>
             )}

@@ -1,5 +1,5 @@
 .column {
-  padding-bottom: var(--deck-foot);
+  padding-bottom: var(--size-deck-foot);
 }
 
 .front {
@@ -25,7 +25,7 @@
 
 .caption h2 {
   margin: 0;
-  font-family: var(--font-print);
+  font-family: var(--face-play);
   font-size: clamp(1.5rem, 4dvh, 2.25rem);
   font-weight: 600;
   line-height: 1.1;
@@ -34,8 +34,8 @@
 
 .caption p {
   margin: 0 0 var(--space-3);
-  color: var(--color-text-secondary);
-  font-size: var(--type-body-size);
+  color: var(--color-ink-soft);
+  font-size: var(--text-body-size);
   text-wrap: pretty;
 }
 

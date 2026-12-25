@@ -15,10 +15,10 @@
   height: 1.5rem;
   margin-left: var(--space-2);
   padding-inline: var(--space-2);
-  border-radius: var(--radius-pill);
-  background: var(--color-text-primary);
-  color: var(--color-bg-raised);
-  font-size: var(--type-footnote-size);
+  border-radius: var(--round-pill);
+  background: var(--color-ink);
+  color: var(--color-card);
+  font-size: var(--text-caption-size);
 }
 
 .body {

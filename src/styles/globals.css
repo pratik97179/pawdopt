@@ -28,13 +28,13 @@ html[data-scroll-locked] {
 body {
   margin: 0;
   overflow-x: clip;
-  background: var(--color-bg-page);
-  color: var(--color-text-primary);
-  font-family: var(--type-body-family);
-  font-size: var(--type-body-size);
-  font-weight: var(--type-body-weight);
-  line-height: var(--type-body-line);
-  letter-spacing: var(--type-body-tracking);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--text-body-family);
+  font-size: var(--text-body-size);
+  font-weight: var(--text-body-weight);
+  line-height: var(--text-body-line);
+  letter-spacing: var(--text-body-tracking);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -84,7 +84,7 @@ a {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-text-primary);
+  outline: 2px solid var(--color-ink);
   outline-offset: 3px;
 }
 

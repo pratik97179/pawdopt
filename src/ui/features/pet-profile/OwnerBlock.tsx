@@ -14,7 +14,7 @@ export function OwnerBlock({
   return (
     <Reveal>
       <section className={styles.block} aria-labelledby="owner-title">
-        <h2 id="owner-title" className="type-title-3">
+        <h2 id="owner-title" className="text-subheading">
           Listed by
         </h2>
         <div className={styles.host}>
@@ -24,7 +24,7 @@ export function OwnerBlock({
             size="large"
           />
           <div>
-            <p className="type-headline">{owner.name}</p>
+            <p className={styles.name}>{owner.name}</p>
             <p className={styles.where}>
               {area.name === area.city ? area.city : `${area.name}, ${area.city}`}
               {owner.isFoster && (

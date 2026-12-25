@@ -4,9 +4,9 @@
   left: var(--space-2);
   z-index: 100;
   padding: var(--space-3) var(--space-5);
-  border-radius: var(--radius-pill);
-  background: var(--color-text-primary);
-  color: var(--color-bg-raised);
+  border-radius: var(--round-pill);
+  background: var(--color-ink);
+  color: var(--color-card);
   transform: translateY(-200%);
 }
 

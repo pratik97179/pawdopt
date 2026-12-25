@@ -24,7 +24,7 @@ export default async function Home() {
       <PageTransition>
         <PageGrid as="section">
           <Greeting name={session?.user?.name ?? null} />
-          <p className="type-body" role="alert">
+          <p className="text-body" role="alert">
             {summary.message}
           </p>
         </PageGrid>

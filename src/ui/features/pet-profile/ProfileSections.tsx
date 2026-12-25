@@ -13,7 +13,7 @@ export function FitSection({
   return (
     <Reveal>
       <section className={styles.block} aria-labelledby="fit-title">
-        <h2 id="fit-title" className="type-title-3">
+        <h2 id="fit-title" className="text-subheading">
           {fits
             ? `Why ${pronouns(pet.sex).fits} your home`
             : `What ${pet.name} is like`}
@@ -50,7 +50,7 @@ export function StorySection({ pet }: Readonly<{ pet: PetProfile }>) {
   return (
     <Reveal>
       <section className={styles.block} aria-labelledby="story-title">
-        <h2 id="story-title" className="type-title-3">
+        <h2 id="story-title" className="text-subheading">
           {pronouns(pet.sex).possessive} story
         </h2>
         <div className={styles.prose}>
@@ -68,7 +68,7 @@ export function NeedsSection({ pet }: Readonly<{ pet: PetProfile }>) {
   return (
     <Reveal>
       <section className={styles.block} aria-labelledby="needs-title">
-        <h2 id="needs-title" className="type-title-3">
+        <h2 id="needs-title" className="text-subheading">
           Energy and needs
         </h2>
         <ul className={styles.needs}>

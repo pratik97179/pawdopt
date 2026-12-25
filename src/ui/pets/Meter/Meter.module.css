@@ -4,10 +4,10 @@
 }
 
 .label {
-  color: var(--color-text-secondary);
-  font-size: var(--type-footnote-size);
-  line-height: var(--type-footnote-line);
-  font-weight: var(--type-footnote-weight);
+  color: var(--color-ink-soft);
+  font-size: var(--text-caption-size);
+  line-height: var(--text-caption-line);
+  font-weight: var(--text-caption-weight);
 }
 
 .track {
@@ -18,8 +18,8 @@
 .segment {
   flex: 1;
   height: 0.5rem;
-  border-radius: var(--radius-pill);
-  background: var(--color-bg-subtle-strong);
+  border-radius: var(--round-pill);
+  background: var(--color-well-deep);
 }
 
 .segment[data-on="true"] {

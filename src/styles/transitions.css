@@ -38,7 +38,7 @@
 ::view-transition-group(.shared) {
   z-index: 1;
   overflow: clip;
-  border-radius: var(--radius-lg);
+  border-radius: var(--round-card);
   animation-duration: var(--motion-spring-snappy-duration);
   animation-timing-function: var(--motion-spring-snappy);
 }

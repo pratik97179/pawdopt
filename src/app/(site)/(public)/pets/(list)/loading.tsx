@@ -11,7 +11,7 @@ export default function Loading() {
       <PageGrid>
         <div className={styles.main} role="status" aria-label="Loading pets">
           <div className={styles.head}>
-            <h1 className="type-title-1">Every pet looking for a home</h1>
+            <h1 className="text-title">Every pet looking for a home</h1>
             <Placeholder height="2.75rem" round="pill" />
           </div>
           <ResultsSkeleton />

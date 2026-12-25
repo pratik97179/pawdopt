@@ -14,7 +14,7 @@
 
 .title {
   margin: 0;
-  font-size: var(--type-title-3-size, 1.25rem);
+  font-size: var(--text-subheading-size);
   font-weight: 600;
   letter-spacing: -0.01em;
 }

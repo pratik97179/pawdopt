@@ -121,7 +121,7 @@ export function DiscoverHero({
           )}
         </div>
         {error ? (
-          <p className="type-body" role="alert">
+          <p className="text-body" role="alert">
             {error}
           </p>
         ) : null}

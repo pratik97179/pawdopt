@@ -8,18 +8,18 @@
 }
 
 .lead {
-  color: var(--color-text-secondary);
+  color: var(--color-ink-soft);
   overflow-wrap: anywhere;
 }
 
 .lead strong {
-  color: var(--color-text-primary);
+  color: var(--color-ink);
 }
 
 .notice {
   padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-md);
-  background: var(--color-accent-soft);
+  border-radius: var(--round-control);
+  background: var(--color-accent-wash);
   color: var(--color-accent-ink);
   font-weight: 600;
 }
@@ -32,7 +32,7 @@
 
 .divider {
   text-align: center;
-  color: var(--color-text-secondary);
+  color: var(--color-ink-soft);
 }
 
 .form {

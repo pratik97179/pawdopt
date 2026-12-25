@@ -1,6 +1,6 @@
 .block {
   padding-block: var(--space-8);
-  border-bottom: 1px solid var(--color-border-hairline);
+  border-bottom: 1px solid var(--color-line);
 }
 
 .block:first-child {
@@ -52,21 +52,21 @@
 }
 
 .traits span {
-  color: var(--color-text-muted);
-  font-size: var(--type-callout-size);
+  color: var(--color-ink-quiet);
+  font-size: var(--text-note-size);
 }
 
 .prose {
   display: grid;
   gap: var(--space-4);
   max-width: 38rem;
-  color: var(--color-text-secondary);
+  color: var(--color-ink-soft);
 }
 
 .needs {
   display: grid;
   gap: var(--space-4);
-  font-size: var(--type-callout-size);
+  font-size: var(--text-note-size);
 }
 
 .needs li {
@@ -79,15 +79,15 @@
 .bar {
   height: 6px;
   overflow: hidden;
-  border-radius: var(--radius-pill);
-  background: var(--color-bg-subtle-strong);
+  border-radius: var(--round-pill);
+  background: var(--color-well-deep);
 }
 
 .bar i {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: var(--color-text-primary);
+  background: var(--color-ink);
 }
 
 /* Each bar fills as its row scrolls in. The row carries the timeline because
@@ -112,6 +112,6 @@
 }
 
 .value {
-  color: var(--color-text-muted);
+  color: var(--color-ink-quiet);
   text-align: right;
 }

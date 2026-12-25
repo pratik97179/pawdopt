@@ -85,8 +85,8 @@
 
 .word {
   display: flex;
-  color: var(--color-bg-page);
-  font-family: var(--font-brand);
+  color: var(--color-canvas);
+  font-family: var(--face-play);
   font-size: clamp(3.5rem, 12vw, 6.5rem);
   font-weight: 600;
   letter-spacing: -0.01em;
@@ -108,8 +108,8 @@
 }
 
 .tagline {
-  color: var(--color-accent-soft);
-  font: italic 400 clamp(1.375rem, 4vw, 1.875rem) / 1 var(--font-serif);
+  color: var(--color-accent-wash);
+  font: italic 400 clamp(1.375rem, 4vw, 1.875rem) / 1 var(--face-story);
   animation: pop 800ms var(--bouncy) 420ms both;
 }
 

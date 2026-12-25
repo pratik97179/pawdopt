@@ -35,7 +35,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  transition: opacity var(--motion-base) var(--ease-out);
+  transition: opacity var(--motion-spring-liquid-duration) var(--motion-spring-snappy);
 }
 
 .grid > li:first-child {

@@ -63,7 +63,7 @@ export function SignInForm({ next, notice, action }: Props) {
     return (
       <Stagger key="sent" step="loose">
         <section className={styles.card} aria-labelledby="inbox-title">
-          <h1 id="inbox-title" className="type-title-1">
+          <h1 id="inbox-title" className="text-title">
             Check your inbox
           </h1>
           <p className={styles.lead}>
@@ -80,7 +80,7 @@ export function SignInForm({ next, notice, action }: Props) {
 
   return (
     <section className={styles.card} aria-labelledby="sign-in-title">
-      <h1 id="sign-in-title" className="type-title-1">
+      <h1 id="sign-in-title" className="text-title">
         Sign in to Pawdopt
       </h1>
       {notice && (

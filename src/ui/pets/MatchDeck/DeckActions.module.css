@@ -7,7 +7,7 @@
 
 .pass button,
 .like button {
-  transition: color var(--motion-fast) var(--ease-out);
+  transition: color var(--motion-spring-snappy-duration) var(--motion-spring-snappy);
 }
 
 .pass button:disabled,
@@ -18,18 +18,18 @@
 .pass svg,
 .like svg {
   transition:
-    fill var(--motion-fast) var(--ease-out),
-    color var(--motion-fast) var(--ease-out);
+    fill var(--motion-spring-snappy-duration) var(--motion-spring-snappy),
+    color var(--motion-spring-snappy-duration) var(--motion-spring-snappy);
 }
 
 @media (hover: hover) {
   .pass button:not(:disabled):hover svg {
-    color: var(--deck-pass-hover);
+    color: var(--color-pass);
   }
 
   .like button:hover svg {
-    color: var(--deck-like-hover);
-    fill: var(--deck-like-hover);
+    color: var(--color-like);
+    fill: var(--color-like);
   }
 }
 
@@ -45,18 +45,18 @@
   left: 50%;
   z-index: 5;
   padding: var(--space-1) var(--space-3);
-  border-radius: var(--radius-sm);
-  background: var(--color-text-primary);
-  color: var(--color-bg-raised);
-  font-size: var(--type-footnote-size);
+  border-radius: 0.625rem;
+  background: var(--color-ink);
+  color: var(--color-card);
+  font-size: var(--text-caption-size);
   font-weight: 500;
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;
   translate: -50% -0.25rem;
   transition:
-    opacity var(--motion-fast) var(--ease-out),
-    translate var(--motion-base) var(--ease-out);
+    opacity var(--motion-spring-snappy-duration) var(--motion-spring-snappy),
+    translate var(--motion-spring-liquid-duration) var(--motion-spring-snappy);
 }
 
 .tip:hover::after,

@@ -35,7 +35,7 @@
   border: 0;
   border-radius: var(--round-pill);
   background: transparent;
-  color: var(--color-accent-soft);
+  color: var(--color-accent-wash);
   font-weight: 600;
   cursor: pointer;
 }
@@ -45,7 +45,7 @@
 }
 
 .toast .action {
-  color: var(--color-accent-soft);
+  color: var(--color-accent-wash);
 }
 
 .toast :focus-visible {

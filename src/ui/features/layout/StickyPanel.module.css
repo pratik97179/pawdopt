@@ -1,7 +1,7 @@
 .panel {
   padding: var(--space-6);
-  border-radius: var(--radius-lg);
-  background: var(--color-bg-raised);
+  border-radius: var(--round-card);
+  background: var(--color-card);
   box-shadow: var(--shadow-pop);
 }
 

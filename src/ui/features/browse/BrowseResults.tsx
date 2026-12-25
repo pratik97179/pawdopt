@@ -114,7 +114,7 @@ export function BrowseResults({
     <div className={styles.results} aria-busy={pending}>
       <div className={styles.toolbar}>
         <div className={styles.count}>
-          <p role="status" className="type-body">
+          <p role="status" className="text-body">
             <Count value={page.total} /> {page.total === 1 ? "pet" : "pets"}
           </p>
           {count > 0 && (
@@ -141,7 +141,7 @@ export function BrowseResults({
         ))}
       </ul>
       {error && (
-        <p role="alert" className="type-body">
+        <p role="alert" className="text-body">
           {error}
         </p>
       )}

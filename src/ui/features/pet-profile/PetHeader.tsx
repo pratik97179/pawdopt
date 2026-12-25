@@ -9,7 +9,7 @@ export function PetHeader({ pet }: Readonly<{ pet: PetProfile }>) {
   return (
     <header className={styles.header}>
       <div>
-        <h1 className="type-title-1">{pet.name}</h1>
+        <h1 className="text-title">{pet.name}</h1>
         <ul className={styles.pills}>
           {headerPills(pet).map(({ text, warm }) => (
             <li key={text}>

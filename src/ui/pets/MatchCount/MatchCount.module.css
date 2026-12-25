@@ -1,17 +1,17 @@
 .result {
   margin: 0;
-  color: var(--color-text-muted);
-  font-size: var(--type-callout-size);
+  color: var(--color-ink-quiet);
+  font-size: var(--text-note-size);
 }
 
 .count {
   display: inline-block;
-  color: var(--color-text-primary);
+  color: var(--color-ink);
   font-weight: 700;
 }
 
 .count[data-bump] {
-  animation: bump var(--motion-base) var(--ease-spring);
+  animation: bump var(--motion-spring-liquid-duration) var(--motion-spring-liquid);
 }
 
 @keyframes bump {

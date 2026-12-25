@@ -1,7 +1,7 @@
 .crumbs {
   padding-top: var(--space-6);
-  color: var(--color-text-muted);
-  font-size: var(--type-callout-size);
+  color: var(--color-ink-quiet);
+  font-size: var(--text-note-size);
 }
 
 .crumbs ol {
@@ -19,15 +19,15 @@
 
 .crumbs a {
   text-decoration: none;
-  transition: color var(--motion-fast) var(--ease-out);
+  transition: color var(--motion-spring-snappy-duration) var(--motion-spring-snappy);
 }
 
 .crumbs [aria-current="page"] {
-  color: var(--color-text-primary);
+  color: var(--color-ink);
 }
 
 @media (hover: hover) {
   .crumbs a:hover {
-    color: var(--color-text-primary);
+    color: var(--color-ink);
   }
 }
