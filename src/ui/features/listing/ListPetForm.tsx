@@ -130,7 +130,7 @@ export function ListPetForm({
       noValidate
       className={styles.form}
       data-at={step}
-      data-fill
+      data-one-screen
       aria-busy={saving || undefined}
       onSubmit={(event) => {
         event.preventDefault();

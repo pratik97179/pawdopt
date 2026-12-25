@@ -8,7 +8,7 @@ export function MapSkeleton() {
   return (
     <div
       className={styles.page}
-      data-fill
+      data-one-screen
       role="status"
       aria-label="Loading map"
     >

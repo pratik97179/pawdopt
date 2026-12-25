@@ -12,31 +12,31 @@
   grid-column: 1 / -1;
 }
 
-.grid[data-fill] {
+.grid[data-one-screen] {
   flex: 1;
   grid-template-rows: auto minmax(0, 1fr);
   min-height: 0;
 }
 
 @media (width < 47.5rem) {
-  .grid[data-fill] {
+  .grid[data-one-screen] {
     grid-template-rows: auto minmax(min-content, 1fr);
     row-gap: var(--space-4);
   }
 }
 
 @media (width >= 47.5rem) {
-  .grid[data-layout="5/7"][data-fill] {
+  .grid[data-layout="5/7"][data-one-screen] {
     grid-template-rows: minmax(0, 1fr);
   }
 
-  .grid[data-layout="5/7"][data-fill] > * {
+  .grid[data-layout="5/7"][data-one-screen] > * {
     grid-column: span calc(var(--grid-columns) / 2);
   }
 }
 
 @media (width >= 64rem) {
-  .grid[data-fill] {
+  .grid[data-one-screen] {
     grid-template-rows: minmax(0, 1fr);
   }
 

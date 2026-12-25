@@ -27,16 +27,25 @@ export function ScrollBar() {
     let frame = 0;
     const update = () => {
       cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => setMetrics(measure()));
+      frame = requestAnimationFrame(() => {
+        const next = measure();
+        setMetrics((last) =>
+          last?.top === next?.top && last?.size === next?.size ? last : next,
+        );
+      });
     };
     const observer = new ResizeObserver(update);
     observer.observe(document.body);
+    // A one-screen page keeps its height even when what it holds runs past it.
+    const swaps = new MutationObserver(update);
+    swaps.observe(document.body, { childList: true, subtree: true });
     window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", update);
     update();
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
+      swaps.disconnect();
       window.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
     };

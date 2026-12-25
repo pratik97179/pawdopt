@@ -276,7 +276,7 @@ export function PetMap({
   };
 
   return (
-    <div className={styles.page} data-fill>
+    <div className={styles.page} data-one-screen>
       <div
         ref={box}
         className={styles.map}
