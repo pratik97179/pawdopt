@@ -87,11 +87,44 @@ a {
   color: inherit;
 }
 
-/* Words cut out of white paper and stuck on the board. */
+/* Words cut out of white paper and stuck on the board. The edge is a ring of
+   shadows, because a text stroke comes to spikes at sharp corners. */
 .cutout {
-  paint-order: stroke;
-  -webkit-text-stroke: var(--cutout-width, 0.36em) var(--sticker-edge);
-  stroke-linejoin: round;
+  --edge: calc(var(--cutout-width, 0.36em) / 2);
+
+  text-shadow:
+    calc(var(--edge) * 1.000) calc(var(--edge) * 0.000) 0 var(--sticker-edge),
+    calc(var(--edge) * 0.966) calc(var(--edge) * 0.259) 0 var(--sticker-edge),
+    calc(var(--edge) * 0.866) calc(var(--edge) * 0.500) 0 var(--sticker-edge),
+    calc(var(--edge) * 0.707) calc(var(--edge) * 0.707) 0 var(--sticker-edge),
+    calc(var(--edge) * 0.500) calc(var(--edge) * 0.866) 0 var(--sticker-edge),
+    calc(var(--edge) * 0.259) calc(var(--edge) * 0.966) 0 var(--sticker-edge),
+    calc(var(--edge) * 0.000) calc(var(--edge) * 1.000) 0 var(--sticker-edge),
+    calc(var(--edge) * -0.259) calc(var(--edge) * 0.966) 0 var(--sticker-edge),
+    calc(var(--edge) * -0.500) calc(var(--edge) * 0.866) 0 var(--sticker-edge),
+    calc(var(--edge) * -0.707) calc(var(--edge) * 0.707) 0 var(--sticker-edge),
+    calc(var(--edge) * -0.866) calc(var(--edge) * 0.500) 0 var(--sticker-edge),
+    calc(var(--edge) * -0.966) calc(var(--edge) * 0.259) 0 var(--sticker-edge),
+    calc(var(--edge) * -1.000) calc(var(--edge) * 0.000) 0 var(--sticker-edge),
+    calc(var(--edge) * -0.966) calc(var(--edge) * -0.259) 0 var(--sticker-edge),
+    calc(var(--edge) * -0.866) calc(var(--edge) * -0.500) 0 var(--sticker-edge),
+    calc(var(--edge) * -0.707) calc(var(--edge) * -0.707) 0 var(--sticker-edge),
+    calc(var(--edge) * -0.500) calc(var(--edge) * -0.866) 0 var(--sticker-edge),
+    calc(var(--edge) * -0.259) calc(var(--edge) * -0.966) 0 var(--sticker-edge),
+    calc(var(--edge) * -0.000) calc(var(--edge) * -1.000) 0 var(--sticker-edge),
+    calc(var(--edge) * 0.259) calc(var(--edge) * -0.966) 0 var(--sticker-edge),
+    calc(var(--edge) * 0.500) calc(var(--edge) * -0.866) 0 var(--sticker-edge),
+    calc(var(--edge) * 0.707) calc(var(--edge) * -0.707) 0 var(--sticker-edge),
+    calc(var(--edge) * 0.866) calc(var(--edge) * -0.500) 0 var(--sticker-edge),
+    calc(var(--edge) * 0.966) calc(var(--edge) * -0.259) 0 var(--sticker-edge),
+    calc(var(--edge) * 0.500) calc(var(--edge) * 0.000) 0 var(--sticker-edge),
+    calc(var(--edge) * 0.354) calc(var(--edge) * 0.354) 0 var(--sticker-edge),
+    calc(var(--edge) * 0.000) calc(var(--edge) * 0.500) 0 var(--sticker-edge),
+    calc(var(--edge) * -0.354) calc(var(--edge) * 0.354) 0 var(--sticker-edge),
+    calc(var(--edge) * -0.500) calc(var(--edge) * 0.000) 0 var(--sticker-edge),
+    calc(var(--edge) * -0.354) calc(var(--edge) * -0.354) 0 var(--sticker-edge),
+    calc(var(--edge) * -0.000) calc(var(--edge) * -0.500) 0 var(--sticker-edge),
+    calc(var(--edge) * 0.354) calc(var(--edge) * -0.354) 0 var(--sticker-edge);
   filter: var(--cutout-rest);
 }
 
