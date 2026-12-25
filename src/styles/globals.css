@@ -15,7 +15,8 @@
 }
 
 html {
-  --size-tabbar: 3.5rem;
+  --size-tabbar: 4.25rem;
+  overflow-x: clip;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
@@ -25,7 +26,10 @@ html[data-scroll-locked] {
   overflow: hidden;
 }
 
+/* Positioned, so cards laid over the page are clipped at its sides too. Phones otherwise zoom out
+   to fit one that swings past the edge. */
 body {
+  position: relative;
   margin: 0;
   overflow-x: clip;
   background: var(--material-board) var(--color-canvas);

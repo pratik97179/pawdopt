@@ -14,7 +14,6 @@ import type { StickerChoice } from "@/ui/system/compositions/burst/StickerOption
 import { SentenceChoice } from "@/ui/system/compositions/SentenceChoice/SentenceChoice";
 import { Flow } from "@/ui/system/foundations/motion/Flow";
 import type { StickerName } from "@/ui/system/primitives/Sticker/names";
-import { Text } from "@/ui/system/primitives/Text/Text";
 import styles from "./CriteriaSentence.module.css";
 
 const HOME_LABELS: Record<HomeKind, string> = {
@@ -74,7 +73,7 @@ export function CriteriaSentence({
 }>): ReactNode {
   return (
     <Flow>
-      <Text role="sentence" className={styles.sentence}>
+      <p className={styles.sentence}>
         <Words text="I live in" />{" "}
         <SentenceChoice
           label="Home"
@@ -83,6 +82,7 @@ export function CriteriaSentence({
           value={value.home}
           onValueChange={(home) => onValueChange({ home })}
         />{" "}
+        <br className={styles.turn} />
         <Words text="with" />{" "}
         <span className={styles.keep}>
           <SentenceChoice
@@ -92,8 +92,9 @@ export function CriteriaSentence({
             value={value.household}
             onValueChange={(household) => onValueChange({ household })}
           />
-          ,
+          <span className={styles.mark}>,</span>
         </span>{" "}
+        <br className={styles.turn} />
         <Words text="and I’m out" />{" "}
         <span className={styles.keep}>
           <SentenceChoice
@@ -103,9 +104,9 @@ export function CriteriaSentence({
             value={value.away}
             onValueChange={(away) => onValueChange({ away })}
           />
-          .
+          <span className={styles.mark}>.</span>
         </span>
-      </Text>
+      </p>
     </Flow>
   );
 }

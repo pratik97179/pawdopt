@@ -33,8 +33,8 @@ test("home renders the app shell without errors", async ({ page }) => {
     page.getByRole("navigation", { name: "Main" }).getByRole("link"),
   ).toHaveText(
     compact
-      ? ["Discover", "Shortlist", "Applications", "Messages", "Profile"]
-      : ["Discover", "Pets", "Shelters"],
+      ? ["Discover", "Pets", "Map", "Shortlist"]
+      : ["Discover", "Pets", "Map"],
   );
   await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
   expect(await seriousViolations(page)).toEqual([]);

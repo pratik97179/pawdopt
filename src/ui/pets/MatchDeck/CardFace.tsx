@@ -1,3 +1,4 @@
+import { IconAction } from "@/ui/system/primitives/IconAction/IconAction";
 import { PetPrint } from "@/ui/pets/PetPrint/PetPrint";
 import type { LeadSpot } from "@/ui/pets/LeadPhoto/lead";
 import type { DeckCardData } from "./deckCard.utils";
@@ -6,7 +7,8 @@ import styles from "./CardFace.module.css";
 const LONG_NAME = 12;
 
 /**
- * What is printed on a deck card: the picture, and name, breed and distance on one line.
+ * What is printed on a deck card: the picture, and name, breed and distance on one
+ * line. On phones a small sticker shows that the card turns over.
  * @param pet card content
  * @param turn tilt in degrees
  * @param blank leaves the words out, for a card lying under another
@@ -46,6 +48,11 @@ export function CardFace({
           <span className={styles.away}> away</span>
         </span>
       </div>
+      {!blank && (
+        <span className={styles.turn} aria-hidden="true" inert>
+          <IconAction icon="undo" label="Turn the card over" size="small" tint="sky" />
+        </span>
+      )}
     </PetPrint>
   );
 }

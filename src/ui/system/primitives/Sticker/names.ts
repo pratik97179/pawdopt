@@ -25,6 +25,8 @@ export const homeStickers = [
 
 export const actionStickers = ["heart", "no"] as const;
 
+export const placeStickers = ["applications", "messages", "profile"] as const;
+
 /** One drawing for each sample pet, in `public/stickers/pets`. */
 export const portraitStickers = [
   "pets/bao",
@@ -55,4 +57,5 @@ export type StickerName =
   | (typeof natureStickers)[number]
   | (typeof homeStickers)[number]
   | (typeof actionStickers)[number]
+  | (typeof placeStickers)[number]
   | (typeof portraitStickers)[number];

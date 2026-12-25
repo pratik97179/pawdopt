@@ -1,9 +1,12 @@
 .sentence {
   position: relative;
   color: var(--color-ink);
+  font-family: var(--text-sentence-family);
   font-size: clamp(1.5rem, 2.15vw, 2rem);
   font-weight: 500;
   line-height: 2.1;
+  letter-spacing: var(--text-sentence-tracking);
+  text-wrap: pretty;
 }
 
 .word,
@@ -19,5 +22,32 @@
   .sentence {
     font-size: 1.25rem;
     line-height: 2.35;
+  }
+}
+
+.turn {
+  display: none;
+}
+
+/* One phrase to a line, which needs no commas and leaves the stickers room. */
+@media (width < 47.5rem) {
+  .sentence {
+    line-height: 2.65;
+    white-space: nowrap;
+  }
+
+  .turn {
+    display: inline;
+  }
+
+  .mark {
+    display: none;
+  }
+}
+
+@media (width < 23.75rem) {
+  .sentence {
+    font-size: 1.0625rem;
+    line-height: 3.05;
   }
 }

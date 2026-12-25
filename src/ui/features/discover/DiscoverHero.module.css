@@ -65,3 +65,34 @@
     padding-left: 0.5rem;
   }
 }
+
+/* The tag hangs off the paper's top edge, and the count and its button off the bottom one. */
+@media (width < 47.5rem) {
+  .note {
+    margin-top: 0.9rem;
+    padding: 1.6rem 0.25rem 1.35rem 1rem;
+  }
+
+  .note::before {
+    inset: 0 -0.5rem;
+  }
+
+  .place {
+    top: -1.05rem;
+    left: 0.4rem;
+  }
+
+  .result {
+    position: relative;
+    margin-top: -2.2rem;
+    padding-inline: 0.25rem;
+  }
+}
+
+@media (width < 23.75rem) {
+  .result {
+    column-gap: 0;
+    margin-inline: -0.4rem;
+    padding-inline: 0;
+  }
+}

@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Breadcrumbs } from "./Breadcrumbs";
 import { AppShell } from "./AppShell";
@@ -72,13 +72,19 @@ describe("TopNav", () => {
 });
 
 describe("TabBar", () => {
-  it("has five destinations", () => {
+  it("reaches every place, the viewer's own behind You", () => {
     render(<TabBar />);
+    const you = screen.getByRole("button", { name: "You" });
+    expect(you).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(you);
+    expect(you).toHaveAttribute("aria-expanded", "true");
     expect(screen.getAllByRole("link").map((l) => l.textContent)).toEqual([
       "Discover",
+      "Pets",
+      "Map",
       "Shortlist",
-      "Applications",
       "Messages",
+      "Applications",
       "Profile",
     ]);
   });

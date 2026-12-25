@@ -29,9 +29,6 @@ export function CardBack({ pet, onProfile }: Readonly<{ pet: PetCardData; onProf
           ))}
         </ul>
       )}
-      {pet.waitingDays >= WAITING_PILL_DAYS && (
-        <p className={styles.waiting}>{pet.waitingDays} days waiting for a home</p>
-      )}
       <div className={styles.foot}>
         <Action
           href={`/pets/${pet.id}`}
@@ -41,6 +38,11 @@ export function CardBack({ pet, onProfile }: Readonly<{ pet: PetCardData; onProf
         >
           Profile
         </Action>
+        {pet.waitingDays >= WAITING_PILL_DAYS && (
+          <p className={styles.waiting}>
+            {pet.waitingDays} days waiting<span className={styles.home}> for a home</span>
+          </p>
+        )}
         <IconAction icon="undo" label="Turn the card back" size="small" tint="sky" />
       </div>
     </div>

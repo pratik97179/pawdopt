@@ -1,6 +1,6 @@
 import type { Box } from "./flipMotion";
 
-const READABLE_PX = 328;
+const READABLE_PX = 280;
 const BIG_PX = 380;
 const SIDE_PX = 12;
 
