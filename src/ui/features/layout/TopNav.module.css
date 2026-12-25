@@ -34,17 +34,7 @@
 
 .brand {
   justify-self: start;
-  font-family: var(--face-play);
   font-size: 1.875rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 1;
-  text-decoration: none;
-}
-
-.dot {
-  display: inline-block;
-  color: var(--color-accent);
 }
 
 .links {

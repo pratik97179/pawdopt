@@ -7,6 +7,7 @@ import { Action } from "@/ui/system/primitives/Action/Action";
 import { LinkPending } from "./LinkPending";
 import type { NavAccount } from "./navAccount";
 import { isActivePath, topNavItems } from "./navItems";
+import { Wordmark } from "./Wordmark";
 import styles from "./TopNav.module.css";
 
 /**
@@ -18,11 +19,8 @@ export function TopNav({ account }: Readonly<{ account?: NavAccount }>) {
   return (
     <header className={styles.nav}>
       <div className={styles.inner}>
-        <Link href="/" className={`${styles.brand} cutout`} data-brand>
-          pawdopt
-          <span className={styles.dot} aria-hidden="true" data-dot>
-            .
-          </span>
+        <Link href="/" className={styles.brand} data-brand>
+          <Wordmark />
         </Link>
         <nav aria-label="Main" className={styles.links}>
           {topNavItems.map(({ label, href }) => (
