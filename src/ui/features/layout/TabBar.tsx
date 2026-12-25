@@ -73,7 +73,7 @@ export function TabBar({ account }: Readonly<{ account?: NavAccount }>) {
               style={look(tint, index)}
               draggable={false}
               data-tab
-              data-here={(active && !open) || undefined}
+              data-here={active || undefined}
               aria-current={active ? "page" : undefined}
               onClick={() => follow(href)}
             >
