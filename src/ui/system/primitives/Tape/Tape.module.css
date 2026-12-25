@@ -1,0 +1,15 @@
+.tape {
+  display: inline-block;
+  padding: 0.3rem 0.95rem;
+  border-radius: 0.4rem;
+  background:
+    var(--material-gloss),
+    color-mix(in srgb, var(--tape-tint) 90%, transparent);
+  box-shadow: var(--shadow-paper);
+  color: var(--color-ink);
+  font-size: var(--text-body-size);
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  rotate: var(--tape-turn);
+}

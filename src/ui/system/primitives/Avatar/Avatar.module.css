@@ -1,0 +1,62 @@
+.avatar {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  width: var(--avatar-size, var(--space-10));
+  height: var(--avatar-size, var(--space-10));
+}
+
+.avatar[data-size="large"] {
+  --avatar-size: var(--space-16);
+}
+
+.photo {
+  overflow: hidden;
+  border-radius: var(--round-pill);
+  transform-origin: 50% 12%;
+  transition: rotate var(--motion-spring-elastic-duration)
+    var(--motion-spring-elastic);
+}
+
+.photo img {
+  object-fit: cover;
+}
+
+.tag {
+  position: relative;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  width: 100%;
+  height: 100%;
+  container-type: size;
+  rotate: 0deg;
+  transform-origin: 50% 12%;
+  transition: rotate var(--motion-spring-elastic-duration)
+    var(--motion-spring-elastic);
+}
+
+.initial {
+  position: absolute;
+  inset: 24% 0 0;
+  display: grid;
+  place-items: center;
+  color: var(--ref-color-chalk-100);
+  font-family: var(--face-play);
+  font-size: 46cqh;
+  font-weight: 600;
+  line-height: 1;
+}
+
+@starting-style {
+  .tag {
+    rotate: -18deg;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .avatar:hover .tag,
+  button:hover .avatar .tag,
+  button:hover .photo {
+    rotate: 12deg;
+  }
+}

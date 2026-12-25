@@ -1,0 +1,15 @@
+.panel {
+  position: relative;
+  place-self: center;
+  display: grid;
+  gap: var(--space-cluster);
+  width: min(28rem, calc(100vw - 2 * var(--space-cluster)));
+  max-height: calc(100dvh - 2 * var(--space-cluster));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-block);
+  border-radius: var(--round-card);
+  background: var(--color-card);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-pop);
+}

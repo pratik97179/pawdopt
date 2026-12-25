@@ -1,0 +1,71 @@
+.picker {
+  display: grid;
+  flex: none;
+  justify-items: center;
+  gap: var(--space-2);
+}
+
+.photo {
+  position: relative;
+  display: grid;
+  padding: 0;
+  border: 0;
+  border-radius: var(--round-pill);
+  background: none;
+  cursor: pointer;
+  transition: scale var(--motion-spring-snappy-duration)
+    var(--motion-spring-snappy);
+}
+
+.photo:active {
+  scale: 0.96;
+}
+
+.photo:focus-visible {
+  outline: 2px solid var(--color-accent-ink);
+  outline-offset: 3px;
+}
+
+.photo[aria-busy] {
+  cursor: progress;
+}
+
+.badge {
+  position: absolute;
+  right: -0.25rem;
+  bottom: -0.25rem;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: var(--round-pill);
+  background: var(--color-card);
+  box-shadow: var(--shadow-float);
+  color: var(--color-ink);
+}
+
+/* Camera and loader share one spot: one shrinks into it as the other grows out. */
+.badge > * {
+  grid-area: 1 / 1;
+  transition:
+    opacity var(--motion-duration-settle) linear,
+    scale var(--motion-spring-liquid-duration) var(--motion-spring-liquid);
+}
+
+.badge > :nth-child(2),
+.photo[aria-busy] .badge > :nth-child(1) {
+  opacity: 0;
+  scale: var(--motion-scale-seed);
+}
+
+.photo[aria-busy] .badge > :nth-child(2) {
+  opacity: 1;
+  scale: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo,
+  .badge > * {
+    transition: none;
+  }
+}

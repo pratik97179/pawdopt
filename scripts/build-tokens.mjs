@@ -1,56 +1,183 @@
-// Generates src/styles/tokens.css from the design system's tokens.json.
-// tokens.json is the single source of truth; never edit tokens.css by hand.
-// Runs automatically before `npm run dev` and `npm run build`.
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+// Writes src/styles/tokens.css and the typed tokens.ts from tokens.json, the single source of truth.
+import { readFileSync, writeFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import {
+  listTokens,
+  replaceAliases,
+  resolveTokens,
+} from "../src/ui/system/foundations/tokens/flatten.mjs";
+import { compileSpring } from "../src/ui/system/foundations/tokens/springs.mjs";
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const src = resolve(root, 'design/system/project/tokens.json');
-const out = resolve(root, 'src/styles/tokens.css');
-const tokens = JSON.parse(readFileSync(src, 'utf8'));
-
-// next/font exposes each Google font as a CSS variable; put it first in the stack.
-const NEXT_FONT_VAR = { display: '--font-fredoka', body: '--font-nunito' };
-
-const alias = (v) => {
-  const m = typeof v === 'string' && v.match(/^\{(.+)\}$/);
-  return m ? `var(--${m[1]})` : v;
+const TOKENS_DIR = "src/ui/system/foundations/tokens";
+const HEADER = `Generated from ${TOKENS_DIR}/tokens.json by npm run tokens. Do not edit.`;
+const TYPE_PROPERTIES = {
+  family: "font-family",
+  size: "font-size",
+  line: "line-height",
+  weight: "font-weight",
+  tracking: "letter-spacing",
+  numeric: "font-variant-numeric",
 };
-// Colours may be per theme; the first theme is the default.
-const colourValue = (v, theme) => (typeof v === 'object' ? v[theme] ?? Object.values(v)[0] : v);
 
-const lines = [`/* Pawdopt — generated from design/system/project/tokens.json. Do not edit. */`, ':root {'];
+/**
+ * Renders one CSS rule.
+ * @param {string} selector
+ * @param {string[]} declarations
+ * @returns {string}
+ */
+const rule = (selector, declarations) =>
+  `${selector} {\n${declarations.map((d) => `  ${d};`).join("\n")}\n}\n`;
 
-const firstTheme = tokens.color.themes?.[0]?.id ?? 'light';
-for (const t of tokens.color.tokens) lines.push(`  --${t.name}: ${alias(colourValue(t.value, firstTheme))};`);
+/** @param {string} text @returns {string} the text indented one level */
+const indent = (text) => text.replace(/^(?=.)/gm, "  ");
 
-for (const [family, def] of Object.entries(tokens)) {
-  if (['name', 'version', 'color', 'type', 'meta'].includes(family)) continue;
-  if (!def || !Array.isArray(def.tokens)) continue;
-  for (const t of def.tokens) lines.push(`  --${t.name}: ${t.value};`);
-}
-
-for (const [key, stack] of Object.entries(tokens.type.families)) {
-  const nf = NEXT_FONT_VAR[key];
-  lines.push(`  --font-${key}: ${nf ? `var(${nf}), ` : ''}${stack};`);
-}
-lines.push('}', '');
-
-for (const group of tokens.type.groups) {
-  for (const s of group.styles) {
-    const decl = [
-      `font-family: var(--font-${group.family})`,
-      `font-size: ${s.fontSize}`,
-      `line-height: ${s.lineHeight}`,
-      `font-weight: ${s.fontWeight}`,
-    ];
-    if (s.letterSpacing) decl.push(`letter-spacing: ${s.letterSpacing}`);
-    if (s.fontStyle) decl.push(`font-style: ${s.fontStyle}`);
-    lines.push(`.${s.name} { ${decl.join('; ')}; }`);
+/**
+ * Builds one class per text role: `.text-{role}`.
+ * @param {string[]} names text token names
+ * @returns {string[]} one rule per text style
+ */
+function textClasses(names) {
+  const styles = new Map();
+  for (const name of names) {
+    const [, style, part] = name.match(/^(.+)-([a-z]+)$/);
+    const declaration = `${TYPE_PROPERTIES[part]}: var(--${name})`;
+    styles.set(style, [...(styles.get(style) ?? []), declaration]);
   }
+  return [...styles].map(([style, decls]) => rule(`.${style}`, decls));
 }
 
-mkdirSync(dirname(out), { recursive: true });
-writeFileSync(out, lines.join('\n') + '\n');
-console.log(`tokens.css written (${lines.length} lines)`);
+/**
+ * Compiles every spring token once.
+ * @param {Record<string, any>} source parsed tokens.json
+ * @returns {[string, { easing: string, ms: number, fallback: string }][]}
+ */
+const compileSprings = (source) =>
+  Object.entries(source.springs).map(([name, spring]) => [
+    name,
+    { ...compileSpring(spring), fallback: spring.fallback },
+  ]);
+
+/**
+ * Turns the token source into a stylesheet.
+ * @param {Record<string, any>} source parsed tokens.json
+ * @returns {string} CSS text
+ */
+export function buildCss(source) {
+  const tokens = listTokens(source);
+  resolveTokens(source);
+  const springs = compileSprings(source);
+  const root = [
+    ...tokens.map(
+      (t) =>
+        `--${t.name}: ${replaceAliases(t.value, (name) => `var(--${name})`)}`,
+    ),
+    ...springs.flatMap(([name, s]) => [
+      `--motion-spring-${name}: ${s.easing}`,
+      `--motion-spring-${name}-duration: ${s.ms}ms`,
+    ]),
+  ];
+  const fallback = springs.map(
+    ([name, s]) => `--motion-spring-${name}: ${s.fallback}`,
+  );
+  const compact = Object.entries(source.compact).map(
+    ([name, value]) => `--${name}: ${value}`,
+  );
+  return [
+    `/* ${HEADER} */\n`,
+    rule(":root", root),
+    `@supports not (transition-timing-function: linear(0, 1)) {\n${indent(rule(":root", fallback))}}\n`,
+    `@media (width < ${source.semantic.bp.compact}) {\n${indent(rule(":root", compact))}}\n`,
+    ...textClasses(
+      tokens
+        .filter((t) => t.category === "text")
+        .map((t) => t.name),
+    ),
+  ].join("\n");
+}
+
+/** @param {Record<string, string>} group @returns {string[]} non-numeric keys */
+const namedKeys = (group) => Object.keys(group).filter((k) => isNaN(Number(k)));
+
+/** @param {string} value e.g. "120ms" @returns {number} */
+const ms = (value) => parseFloat(value);
+
+/**
+ * Picks `{prefix}-*` motion tokens into an object keyed by the rest of the name.
+ * @param {Record<string, string>} motion
+ * @param {string} prefix
+ * @param {(value: string) => unknown} map
+ * @returns {Record<string, unknown>}
+ */
+const motionGroup = (motion, prefix, map) =>
+  Object.fromEntries(
+    Object.entries(motion)
+      .filter(([key]) => key.startsWith(`${prefix}-`))
+      .map(([key, value]) => [key.slice(prefix.length + 1), map(value)]),
+  );
+
+/**
+ * Turns the token source into a typed module of constants and literal unions.
+ * @param {Record<string, any>} source parsed tokens.json
+ * @returns {string} TypeScript text
+ */
+export function buildTs(source) {
+  const { semantic } = source;
+  resolveTokens(source);
+  const springs = Object.fromEntries(
+    compileSprings(source).map(([name, s]) => [
+      name,
+      { easing: s.easing, fallback: s.fallback, duration: s.ms },
+    ]),
+  );
+  const textRoles = Object.keys(semantic.text)
+    .filter((k) => k.endsWith("-size"))
+    .map((k) => k.slice(0, -"-size".length));
+  const constants = {
+    space: namedKeys(semantic.space),
+    spaceSteps: Object.keys(semantic.space).filter((k) => !isNaN(Number(k))).map(Number),
+    textRoles,
+    tones: Object.keys(semantic.color),
+    rounds: Object.keys(semantic.round),
+    shadows: Object.keys(semantic.shadow),
+    mats: Object.keys(semantic.mat),
+    durations: motionGroup(semantic.motion, "duration", ms),
+    distances: motionGroup(semantic.motion, "distance", String),
+    scales: motionGroup(semantic.motion, "scale", Number),
+    turns: motionGroup(semantic.motion, "turn", String),
+    blurs: motionGroup(semantic.motion, "blur", String),
+    stagger: motionGroup(semantic.motion, "stagger", ms),
+    springs,
+  };
+  const unions = {
+    Space: "(typeof space)[number]",
+    SpaceStep: "(typeof spaceSteps)[number]",
+    TextRole: "(typeof textRoles)[number]",
+    Tone: "(typeof tones)[number]",
+    Round: "(typeof rounds)[number]",
+    Shadow: "(typeof shadows)[number]",
+    Mat: "(typeof mats)[number]",
+    Spring: "keyof typeof springs",
+  };
+  return [
+    `// ${HEADER}\n`,
+    ...Object.entries(constants).map(
+      ([name, value]) =>
+        `export const ${name} = ${JSON.stringify(value, null, 2)} as const;\n`,
+    ),
+    ...Object.entries(unions).map(
+      ([name, type]) => `export type ${name} = ${type};`,
+    ),
+    "",
+  ].join("\n");
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+  const source = JSON.parse(
+    readFileSync(resolve(root, TOKENS_DIR, "tokens.json"), "utf8"),
+  );
+  writeFileSync(resolve(root, "src/styles/tokens.css"), buildCss(source));
+  writeFileSync(resolve(root, TOKENS_DIR, "tokens.ts"), buildTs(source));
+  console.log(`src/styles/tokens.css and ${TOKENS_DIR}/tokens.ts written`);
+}

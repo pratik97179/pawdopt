@@ -1,0 +1,25 @@
+/* page behind the choice: blurred so only the trigger and its options stay sharp */
+.halo {
+  position: fixed;
+  inset: 0;
+  background: color-mix(in srgb, var(--color-canvas) 55%, transparent);
+  backdrop-filter: blur(0.75rem) saturate(0.85);
+}
+
+/* stand-in for the trigger, placed over it by useAnchor */
+.ghost {
+  position: fixed;
+  left: 0;
+  top: 0;
+  isolation: isolate;
+  box-sizing: border-box;
+  margin: 0;
+  pointer-events: none;
+}
+
+/* the panel of options, placed under the trigger by useAnchor */
+.panel {
+  position: fixed;
+  left: 0;
+  top: 0;
+}

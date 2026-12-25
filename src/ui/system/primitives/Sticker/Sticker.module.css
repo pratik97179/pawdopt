@@ -1,0 +1,11 @@
+.sticker {
+  display: block;
+  flex: none;
+  object-fit: contain;
+  filter: var(--cutout-rest);
+}
+
+.sticker[data-fill] {
+  width: 100%;
+  height: 100%;
+}

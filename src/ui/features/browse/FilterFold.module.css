@@ -1,0 +1,80 @@
+.fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  max-width: 28rem;
+  margin-left: auto;
+  perspective: 900px;
+  transition: grid-template-rows var(--motion-spring-snappy-duration)
+    var(--motion-spring-snappy);
+}
+
+/* Tucked behind the strip by its top edge. */
+.swing {
+  min-height: 0;
+  margin-top: -0.9rem;
+  visibility: hidden;
+  opacity: 0;
+  transform: rotateX(-88deg);
+  transform-origin: 50% 0;
+  transition:
+    transform var(--motion-spring-snappy-duration) var(--motion-spring-snappy),
+    opacity var(--motion-duration-settle) linear,
+    visibility 0s var(--motion-spring-snappy-duration);
+}
+
+.fold[data-open] {
+  grid-template-rows: 1fr;
+}
+
+.fold[data-open] .swing {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition-delay: 0s;
+}
+
+.paper {
+  position: relative;
+  isolation: isolate;
+  margin: 0 0.3rem;
+  padding: 2rem 0.5rem 1.4rem;
+}
+
+/* The paper art carries its own shadow, so it is drawn larger than the paper. */
+.paper::before {
+  position: absolute;
+  z-index: -1;
+  inset: -14.55% -9.14%;
+  background: var(--material-strip-under);
+  content: "";
+  pointer-events: none;
+}
+
+.filters {
+  --doodle-stacked: 3.4rem;
+
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.4rem 0;
+}
+
+.clear {
+  display: flex;
+  justify-content: center;
+}
+
+.clear:not(:empty) {
+  margin-top: 1rem;
+}
+
+@media (width < 23.75rem) {
+  .paper {
+    padding-inline: 0.1rem;
+  }
+}
+
+@media (width >= 64rem) {
+  .fold {
+    display: none;
+  }
+}

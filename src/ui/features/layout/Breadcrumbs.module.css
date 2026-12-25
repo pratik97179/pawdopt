@@ -1,0 +1,33 @@
+.crumbs {
+  padding-top: var(--space-6);
+  color: var(--color-ink-quiet);
+  font-size: var(--text-note-size);
+}
+
+.crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.crumbs li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.crumbs a {
+  text-decoration: none;
+  transition: color var(--motion-spring-snappy-duration) var(--motion-spring-snappy);
+}
+
+.crumbs [aria-current="page"] {
+  color: var(--color-ink);
+}
+
+@media (hover: hover) {
+  .crumbs a:hover {
+    color: var(--color-ink);
+  }
+}

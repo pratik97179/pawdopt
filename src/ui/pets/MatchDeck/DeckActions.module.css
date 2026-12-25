@@ -1,0 +1,54 @@
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+}
+
+.tip {
+  position: relative;
+  display: inline-flex;
+}
+
+.tip::after {
+  content: attr(data-tip);
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  left: 50%;
+  z-index: 5;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--round-photo);
+  background: var(--material-label);
+  box-shadow: var(--shadow-paper);
+  color: var(--color-ink);
+  font-size: var(--text-caption-size);
+  font-weight: 500;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  translate: -50% -0.25rem;
+  rotate: -1.5deg;
+  transition:
+    opacity var(--motion-spring-snappy-duration) var(--motion-spring-snappy),
+    translate var(--motion-spring-liquid-duration) var(--motion-spring-snappy);
+}
+
+.tip:hover::after,
+.tip:focus-within::after {
+  opacity: 1;
+  translate: -50% 0;
+}
+
+/* The tabs lie right below on a phone, so the label goes above the button. */
+@media (width < 47.5rem) {
+  .tip::after {
+    top: auto;
+    bottom: calc(100% + var(--space-1));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tip::after {
+    transition: none;
+  }
+}

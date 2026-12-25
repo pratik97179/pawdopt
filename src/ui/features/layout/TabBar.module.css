@@ -1,0 +1,169 @@
+.bar {
+  display: none;
+}
+
+@media (width < 47.5rem) {
+  .bar {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 70;
+    display: block;
+    height: calc(var(--size-tabbar) + env(safe-area-inset-bottom));
+    pointer-events: none;
+  }
+
+  :root:active-view-transition .bar {
+    view-transition-name: tab-bar;
+  }
+}
+
+.tabs {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 0.3rem;
+  padding-inline: 0.5rem;
+  touch-action: none;
+}
+
+/* Longer than what shows, so a raised tab still reaches past the screen's edge. */
+.tab {
+  --tab-lift: 0rem;
+
+  display: grid;
+  flex: 1 1 0;
+  align-content: start;
+  justify-items: center;
+  gap: 0.1rem;
+  min-width: 0;
+  max-width: 5rem;
+  height: calc(100% + 0.75rem);
+  padding: 0.3rem 0 0;
+  border: 0;
+  border-radius: 0.95rem 0.95rem 0 0;
+  background: var(--tab-tint);
+  box-shadow:
+    inset 0 0 0 2.5px var(--sticker-edge),
+    0 -1px 2px var(--ref-color-umber-a25),
+    0 -5px 9px -2px var(--ref-color-umber-a20);
+  color: var(--tab-lettering);
+  font-family: var(--face-play);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.1;
+  text-decoration: none;
+  cursor: pointer;
+  pointer-events: auto;
+  user-select: none;
+  rotate: var(--tab-turn);
+  translate: 0 calc(1.15rem - var(--tab-lift));
+  transition: translate var(--motion-spring-snappy-duration) var(--motion-spring-snappy);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.doodle {
+  --avatar-size: 2rem;
+
+  width: 2rem;
+  height: 2rem;
+  transform-origin: 50% 100%;
+  transition: scale var(--motion-spring-snappy-duration) var(--motion-spring-snappy);
+}
+
+/* Swings from its ring, like the name tag that hangs there once signed in. */
+.tag,
+.guest {
+  display: block;
+  height: 100%;
+  transform-origin: 50% 12%;
+}
+
+.guest {
+  transition: rotate var(--motion-spring-elastic-duration) var(--motion-spring-elastic);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tab:hover .guest {
+    rotate: 12deg;
+  }
+}
+
+.tab[data-here],
+.tab:has([data-pending]) {
+  --tab-lift: 0.9rem;
+
+  z-index: 1;
+}
+
+.tab[data-here] .doodle,
+.tab:has([data-pending]) .doodle {
+  scale: 1.35;
+}
+
+/* While a page is on its way, its tab already stands and the old one is down. */
+.tabs:has([data-pending]) .tab:not(:has([data-pending])) {
+  --tab-lift: 0rem;
+}
+
+.tabs:has([data-pending]) .tab:not(:has([data-pending])) .doodle {
+  scale: 1;
+}
+
+.tabs .tab[data-over] {
+  --tab-lift: 0.6rem;
+}
+
+.tab:focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: -5px;
+}
+
+.drawer {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.35rem;
+  padding: 1.25rem 1rem calc(var(--size-tabbar) + 1.6rem + env(safe-area-inset-bottom));
+  border-radius: 1.1rem 1.1rem 0 0;
+  background: var(--mat-lilac);
+  box-shadow:
+    inset 0 2.5px 0 var(--sticker-edge),
+    0 -3px 5px var(--ref-color-umber-a25),
+    0 -14px 26px var(--ref-color-umber-a25);
+  pointer-events: auto;
+  visibility: hidden;
+  translate: 0 100%;
+  transition:
+    translate var(--motion-duration-overlay) cubic-bezier(0.2, 0.9, 0.3, 1),
+    visibility var(--motion-duration-overlay);
+}
+
+.drawer[data-open] {
+  visibility: visible;
+  translate: 0 0;
+}
+
+.who {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 0.7rem;
+  min-width: 0;
+  margin: 0 0 0.25rem 0.35rem;
+  font-family: var(--face-play);
+  font-size: 1.25rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab,
+  .doodle,
+  .drawer {
+    transition: none;
+  }
+}

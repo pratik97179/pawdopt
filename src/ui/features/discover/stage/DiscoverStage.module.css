@@ -1,0 +1,42 @@
+.stand {
+  position: relative;
+  transform-origin: 50% 100%;
+}
+
+.stand[data-enters] {
+  animation: hop 0.42s cubic-bezier(0.3, 1.2, 0.5, 1);
+}
+
+@keyframes hop {
+  from {
+    opacity: 0;
+    transform: translateY(calc(30 * var(--u))) scale(0.7, 0.5);
+  }
+
+  55% {
+    opacity: 1;
+    transform: translateY(calc(-22 * var(--u))) scale(0.98, 1.05);
+  }
+}
+
+.error {
+  max-width: 24rem;
+  margin: 0;
+  color: var(--color-ink);
+  font: 550 1rem / 1.4 var(--face-voice);
+}
+
+.said {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stand[data-enters] {
+    animation: none;
+  }
+}

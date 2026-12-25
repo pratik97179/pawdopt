@@ -1,0 +1,9 @@
+.segments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.segments > [data-set] {
+  translate: 0 -3px;
+}

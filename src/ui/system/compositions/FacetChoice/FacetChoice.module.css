@@ -1,0 +1,35 @@
+.trigger[data-open] {
+  visibility: hidden;
+}
+
+.panel {
+  display: grid;
+  justify-items: center;
+  gap: 1.4rem;
+}
+
+.ask {
+  margin: 0;
+  color: var(--color-ink);
+  font: 600 1.75rem/1.1 var(--face-voice);
+  letter-spacing: -0.02em;
+}
+
+.custom {
+  display: grid;
+  justify-items: center;
+  width: min(26rem, calc(100vw - 2rem));
+}
+
+.tail {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-height: 2rem;
+  color: var(--color-ink-soft);
+  font: 500 0.8125rem/1.3 var(--face-voice);
+}
+
+.tail b {
+  color: var(--color-ink);
+}

@@ -1,0 +1,27 @@
+.name,
+.meta {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.name {
+  font-family: var(--face-play);
+  font-size: clamp(1.1875rem, 0.95rem + 2.2cqi, 1.625rem);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.meta {
+  color: var(--color-ink-soft);
+  font-size: var(--text-caption-size);
+}
+
+/* As tall as the two lines it stands for. */
+.blank {
+  display: grid;
+  align-content: center;
+  gap: 0.5rem;
+  height: 2.8rem;
+}

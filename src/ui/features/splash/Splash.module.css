@@ -1,0 +1,77 @@
+:global(html[data-visiting]) .root {
+  display: none;
+}
+
+:global(html:not([data-visiting])):has(.root) {
+  overflow: hidden;
+}
+
+.root {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  overflow: clip;
+}
+
+/* The page's own board, so nothing changes behind the stickers when it goes. */
+.sheet {
+  position: absolute;
+  inset: 0;
+  background: var(--material-board) var(--color-canvas);
+}
+
+.center {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.title {
+  font-size: clamp(3.5rem, 19vw, 8.5rem);
+  line-height: 1;
+  rotate: -3deg;
+}
+
+/* Held over the board for two poses, then stuck: three frames with nothing drawn in between. */
+.sticker {
+  --x: var(--narrow-x);
+  --y: var(--narrow-y);
+  --size: var(--narrow-size);
+
+  position: absolute;
+  top: calc(50% + var(--y) - var(--size) / 2);
+  left: calc(50% + var(--x) - var(--size) / 2);
+  width: var(--size);
+  height: var(--size);
+  rotate: var(--turn);
+  animation: stick 252ms step-end calc(84ms * (var(--i) + 1)) backwards;
+}
+
+@media (width >= 48rem) {
+  .sticker {
+    --x: var(--wide-x);
+    --y: var(--wide-y);
+    --size: min(var(--wide-size), 26vh, 21vw);
+  }
+}
+
+@keyframes stick {
+  0% {
+    opacity: 0;
+    scale: 1.16;
+    rotate: calc(var(--turn) * 2.2);
+  }
+
+  1% {
+    opacity: 1;
+    scale: 1.16;
+    rotate: calc(var(--turn) * 2.2);
+  }
+
+  50% {
+    opacity: 1;
+    scale: 1.06;
+    rotate: calc(var(--turn) * 0.4);
+  }
+}

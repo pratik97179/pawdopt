@@ -1,0 +1,62 @@
+/* Drawn in units of 1/1400 of the window's width, or less when it is short, so the whole page keeps
+   its proportions. Below the smallest unit the page scrolls instead of shrinking further. */
+.stage {
+  --u: clamp(0.72px, min(100vw / 1400, (100dvh - var(--size-nav)) / 780), 1.5px);
+
+  position: relative;
+  display: flex;
+  flex: 1;
+  overflow: clip;
+}
+
+/* The columns stand together in the middle of the board. Its least height leaves the cat's corner
+   free under the name. */
+.board {
+  position: relative;
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(calc(472 * var(--u)), 1fr) calc(488 * var(--u)) minmax(calc(364 * var(--u)), 1fr);
+  align-content: center;
+  max-width: calc(1700 * var(--u));
+  min-height: calc(780 * var(--u));
+  margin-inline: auto;
+  padding: 0 calc(32 * var(--u)) 0 calc(44 * var(--u));
+}
+
+.answers {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  gap: calc(10 * var(--u));
+  align-self: center;
+  justify-items: start;
+}
+
+/* What the opened map says about a pin stands where the box was. */
+.answers:has([data-lens="open"]) > a {
+  visibility: hidden;
+}
+
+.middle {
+  z-index: 2;
+}
+
+.pet {
+  position: relative;
+  height: calc(452 * var(--u));
+  margin-bottom: calc(8 * var(--u));
+}
+
+.name {
+  z-index: 1;
+  padding: calc(94 * var(--u)) 0 0 calc(24 * var(--u));
+}
+
+.pet,
+.name {
+  transition: opacity 0.2s;
+}
+
+:is(.pet, .name)[data-busy] {
+  opacity: 0.6;
+}

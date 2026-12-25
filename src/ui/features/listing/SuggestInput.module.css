@@ -1,0 +1,48 @@
+.box {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.list {
+  position: absolute;
+  z-index: 4;
+  top: calc(100% + 0.3rem);
+  right: -0.4rem;
+  left: -0.4rem;
+  overflow: auto;
+  max-height: 16rem;
+  margin: 0;
+  padding: 0.5rem 0.4rem;
+  background: var(--color-card);
+  box-shadow: var(--shadow-pop);
+  list-style: none;
+}
+
+.option {
+  min-height: var(--size-target-min);
+  padding: 0.4rem;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  cursor: pointer;
+}
+
+.option small {
+  display: block;
+  color: var(--color-ink-soft);
+  font-size: 0.9375rem;
+  font-weight: 400;
+}
+
+.option[aria-selected="true"] {
+  color: var(--color-accent-ink);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .option:hover {
+    color: var(--color-accent-ink);
+  }
+}

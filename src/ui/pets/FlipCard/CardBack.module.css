@@ -1,0 +1,162 @@
+.back {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  height: 100%;
+  padding: 1.2rem 1.05rem 0.85rem;
+}
+
+.name {
+  font-family: var(--face-play);
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.about {
+  margin-top: 0.2rem;
+  color: var(--color-ink-soft);
+  font-size: 0.875rem;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.35rem 0.75rem;
+  margin-block: auto;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.facts li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.sticker {
+  flex: none;
+  width: 2.35rem;
+  height: 2.35rem;
+}
+
+.waiting {
+  grid-area: waiting;
+  justify-self: center;
+  padding: 0.28rem 0.65rem;
+  border-radius: var(--round-photo);
+  background: var(--material-label);
+  box-shadow: var(--shadow-paper);
+  font-size: var(--text-caption-size);
+  font-weight: 600;
+  white-space: nowrap;
+  rotate: -1.5deg;
+}
+
+.home {
+  display: none;
+}
+
+.foot {
+  display: grid;
+  grid-template: "profile waiting turn" / auto 1fr auto;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: auto;
+}
+
+.foot > :first-child {
+  grid-area: profile;
+}
+
+.foot > :last-child {
+  grid-area: turn;
+}
+
+@container (width > 380px) {
+  .back {
+    gap: 1.5rem;
+    padding: 2.4rem 1.9rem 1.6rem;
+  }
+
+  .name {
+    font-size: 2.5rem;
+  }
+
+  .about,
+  .facts {
+    font-size: 1.0625rem;
+  }
+
+  .facts {
+    gap: 1.4rem 1.25rem;
+    margin-block: 0;
+  }
+
+  .sticker {
+    width: 3.75rem;
+    height: 3.75rem;
+  }
+
+  .foot {
+    flex: 1;
+    grid-template:
+      "waiting waiting" 1fr
+      "profile turn" auto / auto 1fr;
+    align-items: start;
+  }
+
+  .foot > :last-child {
+    justify-self: end;
+  }
+
+  .waiting {
+    justify-self: start;
+    padding: 0.3rem 0.75rem;
+    font-size: var(--text-note-size);
+  }
+
+  .home {
+    display: inline;
+  }
+}
+
+/* A small tile: one fact a line, and no room for how long it has waited. */
+@container (width <= 270px) {
+  .back {
+    gap: 0.2rem;
+    padding: 0.95rem 0.7rem 0.6rem;
+  }
+
+  .name {
+    font-size: 1.125rem;
+  }
+
+  .about {
+    margin-top: 0.1rem;
+    font-size: 0.75rem;
+    line-height: 1.2;
+  }
+
+  .facts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.2rem;
+    font-size: 0.75rem;
+    line-height: 1.15;
+  }
+
+  .facts li {
+    gap: 0.35rem;
+  }
+
+  .sticker {
+    width: 1.15rem;
+    height: 1.15rem;
+  }
+
+  .waiting {
+    display: none;
+  }
+}

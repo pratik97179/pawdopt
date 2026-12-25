@@ -1,0 +1,121 @@
+/* Motion between pages, played by the browser's view transitions. The classes
+   are set by foundations/motion/ViewTransition.tsx. */
+
+/* The splash covers the page while it streams in. A transition would lift the
+   arriving content above it, so nothing takes part until the splash is gone. */
+:root:has([data-splash]),
+:root:has([data-splash]) * {
+  view-transition-name: none !important;
+}
+
+/* Clicks reach the page while it is still moving. */
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-old(.page-out) {
+  animation: page-out var(--motion-duration-quick) ease-out both;
+}
+
+::view-transition-new(.page-in) {
+  animation: page-in var(--motion-duration-settle) ease-out both;
+}
+
+::view-transition-group(.item) {
+  animation-duration: var(--motion-spring-snappy-duration);
+  animation-timing-function: var(--motion-spring-snappy);
+}
+
+::view-transition-old(.item-out) {
+  animation: page-out var(--motion-duration-quick) ease-out both;
+}
+
+::view-transition-new(.item-in) {
+  animation: page-in var(--motion-duration-settle) ease-out both;
+}
+
+/* The photo's box springs across while both pictures fill it uncropped by the box's shape. */
+::view-transition-group(.shared) {
+  z-index: 1;
+  overflow: clip;
+  border-radius: var(--round-card);
+  animation-duration: var(--motion-spring-snappy-duration);
+  animation-timing-function: var(--motion-spring-snappy);
+}
+
+::view-transition-image-pair(.shared) {
+  overflow: clip;
+}
+
+::view-transition-old(.shared),
+::view-transition-new(.shared),
+::view-transition-old(.item),
+::view-transition-new(.item) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Set by foundations/motion/pull.ts: the new page comes up over the old one, under the tabs. */
+@media (width < 47.5rem) {
+  :root[data-pull]::view-transition-old(.page-out) {
+    animation: page-under var(--motion-duration-overlay) linear both;
+  }
+
+  :root[data-pull]::view-transition-new(.page-in) {
+    border-radius: 1.1rem 1.1rem 0 0;
+    background: var(--material-board) var(--color-canvas);
+    box-shadow:
+      0 -2px 3px var(--ref-color-umber-a25),
+      0 -14px 26px var(--ref-color-umber-a25);
+    animation: page-pull var(--motion-duration-overlay) cubic-bezier(0.2, 0.85, 0.25, 1) both;
+  }
+
+  ::view-transition-group(tab-bar) {
+    z-index: 2;
+  }
+
+  /* The tabs move by themselves, so only the live ones show. */
+  ::view-transition-old(tab-bar) {
+    display: none;
+  }
+
+  ::view-transition-new(tab-bar) {
+    animation: none;
+  }
+}
+
+@keyframes page-under {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes page-pull {
+  from {
+    transform: translateY(100dvh);
+  }
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+  }
+
+  :root[data-pull]::view-transition-old(.page-out),
+  :root[data-pull]::view-transition-new(.page-in) {
+    animation-duration: 0s;
+  }
+}

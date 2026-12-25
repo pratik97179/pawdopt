@@ -1,0 +1,23 @@
+/* a full-viewport layer for an overlay that covers the page (halo, scrim);
+   the popover user-agent chrome (border, padding, canvas, centring) is cleared */
+.layer {
+  position: fixed;
+  inset: 0;
+  z-index: var(--depth-overlay);
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: visible;
+  overscroll-behavior: contain;
+  background: transparent;
+  color: inherit;
+}
+
+/* keeps an open overlay above list items gliding beneath it */
+:root:active-view-transition .layer {
+  view-transition-name: match-element;
+}

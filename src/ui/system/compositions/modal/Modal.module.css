@@ -1,0 +1,18 @@
+/* the dialog is the whole viewport; the panel inside places itself */
+.modal {
+  display: grid;
+}
+
+.modal::backdrop {
+  background: transparent;
+}
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  background: color-mix(in srgb, var(--color-veil) 60%, transparent);
+}
+
+.scrim[data-tone="solid"] {
+  background: var(--color-ink-deep);
+}

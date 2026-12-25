@@ -1,0 +1,159 @@
+@import "./tokens.css";
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  scrollbar-width: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+}
+
+html {
+  --size-tabbar: 4.25rem;
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* set by useScrollLock while an overlay holds the page still */
+html[data-scroll-locked] {
+  overflow: hidden;
+}
+
+/* Positioned, so cards laid over the page are clipped at its sides too. Phones otherwise zoom out
+   to fit one that swings past the edge. */
+body {
+  position: relative;
+  margin: 0;
+  overflow-x: clip;
+  background: var(--material-board) var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--text-body-family);
+  font-size: var(--text-body-size);
+  font-weight: var(--text-body-weight);
+  line-height: var(--text-body-line);
+  letter-spacing: var(--text-body-tracking);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Draws nothing. It keeps the board's papers loaded, so one is there the moment a page needs it. */
+body::after {
+  position: absolute;
+  width: 0;
+  height: 0;
+  background: var(--material-note), var(--material-note-folded), var(--material-strip-wide), var(--material-map);
+  content: "";
+}
+
+@media (width < 47.5rem) {
+  body::after {
+    background: var(--material-note-folded), var(--material-strip), var(--material-map);
+  }
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+dl,
+dd,
+ul,
+ol,
+figure {
+  margin: 0;
+  padding: 0;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+img,
+svg,
+video {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+
+a {
+  color: inherit;
+}
+
+/* Words cut out of white paper and stuck on the board. The edge is a ring of
+   shadows, because a text stroke comes to spikes at sharp corners. */
+.cutout {
+  --edge: calc(var(--cutout-width, 0.36em) / 2);
+
+  text-shadow:
+    calc(var(--edge) * 1.000) calc(var(--edge) * 0.000) 0 var(--sticker-edge),
+    calc(var(--edge) * 0.966) calc(var(--edge) * 0.259) 0 var(--sticker-edge),
+    calc(var(--edge) * 0.866) calc(var(--edge) * 0.500) 0 var(--sticker-edge),
+    calc(var(--edge) * 0.707) calc(var(--edge) * 0.707) 0 var(--sticker-edge),
+    calc(var(--edge) * 0.500) calc(var(--edge) * 0.866) 0 var(--sticker-edge),
+    calc(var(--edge) * 0.259) calc(var(--edge) * 0.966) 0 var(--sticker-edge),
+    calc(var(--edge) * 0.000) calc(var(--edge) * 1.000) 0 var(--sticker-edge),
+    calc(var(--edge) * -0.259) calc(var(--edge) * 0.966) 0 var(--sticker-edge),
+    calc(var(--edge) * -0.500) calc(var(--edge) * 0.866) 0 var(--sticker-edge),
+    calc(var(--edge) * -0.707) calc(var(--edge) * 0.707) 0 var(--sticker-edge),
+    calc(var(--edge) * -0.866) calc(var(--edge) * 0.500) 0 var(--sticker-edge),
+    calc(var(--edge) * -0.966) calc(var(--edge) * 0.259) 0 var(--sticker-edge),
+    calc(var(--edge) * -1.000) calc(var(--edge) * 0.000) 0 var(--sticker-edge),
+    calc(var(--edge) * -0.966) calc(var(--edge) * -0.259) 0 var(--sticker-edge),
+    calc(var(--edge) * -0.866) calc(var(--edge) * -0.500) 0 var(--sticker-edge),
+    calc(var(--edge) * -0.707) calc(var(--edge) * -0.707) 0 var(--sticker-edge),
+    calc(var(--edge) * -0.500) calc(var(--edge) * -0.866) 0 var(--sticker-edge),
+    calc(var(--edge) * -0.259) calc(var(--edge) * -0.966) 0 var(--sticker-edge),
+    calc(var(--edge) * -0.000) calc(var(--edge) * -1.000) 0 var(--sticker-edge),
+    calc(var(--edge) * 0.259) calc(var(--edge) * -0.966) 0 var(--sticker-edge),
+    calc(var(--edge) * 0.500) calc(var(--edge) * -0.866) 0 var(--sticker-edge),
+    calc(var(--edge) * 0.707) calc(var(--edge) * -0.707) 0 var(--sticker-edge),
+    calc(var(--edge) * 0.866) calc(var(--edge) * -0.500) 0 var(--sticker-edge),
+    calc(var(--edge) * 0.966) calc(var(--edge) * -0.259) 0 var(--sticker-edge),
+    calc(var(--edge) * 0.500) calc(var(--edge) * 0.000) 0 var(--sticker-edge),
+    calc(var(--edge) * 0.354) calc(var(--edge) * 0.354) 0 var(--sticker-edge),
+    calc(var(--edge) * 0.000) calc(var(--edge) * 0.500) 0 var(--sticker-edge),
+    calc(var(--edge) * -0.354) calc(var(--edge) * 0.354) 0 var(--sticker-edge),
+    calc(var(--edge) * -0.500) calc(var(--edge) * 0.000) 0 var(--sticker-edge),
+    calc(var(--edge) * -0.354) calc(var(--edge) * -0.354) 0 var(--sticker-edge),
+    calc(var(--edge) * -0.000) calc(var(--edge) * -0.500) 0 var(--sticker-edge),
+    calc(var(--edge) * 0.354) calc(var(--edge) * -0.354) 0 var(--sticker-edge);
+  filter: var(--cutout-rest);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}

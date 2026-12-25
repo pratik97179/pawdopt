@@ -1,0 +1,41 @@
+.rubber {
+  fill: #f08a68;
+}
+
+.yarn {
+  fill: #b094d1;
+}
+
+.strands {
+  stroke: #6b4a92;
+  stroke-width: 3.2;
+}
+
+.felt {
+  fill: #c3d65a;
+}
+
+.seam {
+  stroke: #fffdf2;
+}
+
+.glow {
+  stroke: #eef5bd;
+}
+
+.ear {
+  fill: #ffd0bd;
+  stroke: none;
+}
+
+.eye {
+  fill: var(--color-ink);
+}
+
+.nose {
+  fill: #c8452a;
+}
+
+.shine {
+  stroke: #ffd9c8;
+}

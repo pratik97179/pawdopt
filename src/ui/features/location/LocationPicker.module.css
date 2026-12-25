@@ -1,0 +1,42 @@
+.picker {
+  display: contents;
+}
+
+.picker > [data-open] {
+  visibility: hidden;
+}
+
+.label {
+  overflow: hidden;
+  max-width: 12rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-locating] .label {
+  animation: pulse 1s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  background: var(--ref-color-umber-a15);
+}
+
+@media (width < 47.5rem) {
+  .label {
+    max-width: 7.5rem;
+  }
+}
+
+@media (width < 23.75rem) {
+  .label {
+    max-width: clamp(4.75rem, 100vw - 16.25rem, 7.5rem);
+  }
+}

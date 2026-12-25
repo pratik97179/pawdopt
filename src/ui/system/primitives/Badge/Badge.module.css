@@ -1,0 +1,23 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-hug);
+  padding: var(--space-hug) var(--space-group);
+  border-radius: var(--round-pill);
+  background: var(--color-well);
+  color: var(--color-ink-soft);
+  font-size: var(--text-caption-size);
+  line-height: var(--text-caption-line);
+  font-weight: var(--text-caption-weight);
+  white-space: nowrap;
+}
+
+.badge[data-tone="accent"] {
+  background: var(--color-accent-wash);
+  color: var(--color-accent-ink);
+}
+
+.badge[data-tone="positive"] {
+  background: var(--color-positive-wash);
+  color: var(--color-positive);
+}

@@ -1,0 +1,35 @@
+.spinner {
+  --spinner-size: var(--size-icon-large);
+  --spinner-track: color-mix(in srgb, currentColor 22%, transparent);
+
+  display: inline-block;
+  flex: none;
+  width: var(--spinner-size);
+  height: var(--spinner-size);
+  border: var(--border-ring) solid var(--spinner-track);
+  border-top-color: currentColor;
+  border-radius: var(--round-pill);
+  animation: spin var(--motion-loop-spin) linear infinite;
+}
+
+.spinner[data-size="small"] {
+  --spinner-size: var(--size-icon);
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes breathe {
+  to {
+    opacity: 0.4;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: breathe var(--motion-loop-shimmer) linear infinite alternate;
+  }
+}

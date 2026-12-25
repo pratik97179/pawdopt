@@ -1,0 +1,65 @@
+.note {
+  position: relative;
+  isolation: isolate;
+  padding: 2.2rem 1.6rem 1.7rem 2.2rem;
+}
+
+/* The picture carries its own shadow, so it reaches past the note by that much. */
+.note::before {
+  content: "";
+  position: absolute;
+  inset: -9.85% -6.67%;
+  z-index: -1;
+  background: var(--material-note);
+  pointer-events: none;
+}
+
+.scene {
+  display: none;
+}
+
+.all {
+  margin: 1.1rem 0 0 -0.6rem;
+}
+
+.count {
+  font-size: 1.35em;
+  font-weight: 700;
+}
+
+@media (width < 47.5rem) {
+  .note {
+    z-index: 2;
+    height: 9.75rem;
+    margin-inline: -0.25rem;
+    padding: 0;
+  }
+
+  .note::before {
+    inset: -21.4% -9.15%;
+    background: var(--material-note-folded);
+  }
+
+  .sentence {
+    display: none;
+  }
+
+  .scene {
+    display: block;
+    height: 100%;
+  }
+
+  /* Stuck over the torn edge. */
+  .all {
+    position: absolute;
+    right: 0.75rem;
+    bottom: -0.85rem;
+    margin: 0;
+  }
+}
+
+@media (width < 23.75rem) {
+  .note {
+    margin-inline: -0.35rem;
+  }
+}

@@ -1,0 +1,25 @@
+.slot {
+  display: inline-grid;
+  font-size: 0.82em;
+  vertical-align: middle;
+}
+
+.word[data-open] {
+  visibility: hidden;
+}
+
+/* The doodle is taller than its word, and hangs over the edge like a sticker. */
+.doodle {
+  flex: none;
+  margin: -0.75rem -0.15rem -0.45rem -0.95rem;
+}
+
+/* the word gives way while the sticker springs narrower */
+.text {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.ghost > * {
+  width: 100%;
+}

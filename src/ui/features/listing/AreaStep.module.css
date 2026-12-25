@@ -1,0 +1,60 @@
+.area {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.area h2 {
+  margin: 0;
+}
+
+.area > :last-child:not(dialog) {
+  align-self: stretch;
+}
+
+.name {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font: 700 1.5rem/1.2 var(--face-voice);
+  letter-spacing: -0.02em;
+}
+
+.hint {
+  margin: 0;
+  color: var(--color-ink-soft);
+  font-size: 0.9375rem;
+}
+
+.dialog {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0.6rem var(--space-edge)
+    calc(0.8rem + env(safe-area-inset-bottom));
+  border: 0;
+  background: var(--material-board) var(--color-canvas);
+  color: inherit;
+}
+
+.dialog[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+@media (width >= 68.75rem) {
+  .area {
+    align-items: stretch;
+    height: 100%;
+  }
+}

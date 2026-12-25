@@ -1,0 +1,27 @@
+import type { Database } from "../connection";
+import { seedApplications } from "./applications";
+import { seedLocalities } from "./localities";
+import { seedPets } from "./pets";
+import { loadSeedPhotos } from "./photos";
+import { seedUsers } from "./users";
+import { seedVisitSlots } from "./visitSlots";
+
+/**
+ * Fills a migrated database with demo data. Rows that exist are kept as they are.
+ * @param db target database
+ * @param now seeding time, which dates listings and visit slots
+ * @returns when everything is committed
+ */
+export async function seedDatabase(
+  db: Database,
+  now: Date = new Date(),
+): Promise<void> {
+  const photos = await loadSeedPhotos();
+  await db.transaction(async (tx) => {
+    const localityIds = await seedLocalities(tx);
+    const userIds = await seedUsers(tx, localityIds, now);
+    await seedPets(tx, userIds, photos, now);
+    await seedVisitSlots(tx, userIds, now);
+    await seedApplications(tx, userIds);
+  });
+}

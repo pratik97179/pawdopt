@@ -1,0 +1,127 @@
+.block {
+  padding-block: var(--space-8);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.block:first-child {
+  padding-top: 0;
+}
+
+.block h2 {
+  margin-bottom: var(--space-5);
+}
+
+.blankTitle {
+  margin-bottom: var(--space-5);
+}
+
+.blankLines {
+  display: grid;
+  gap: var(--space-3);
+  padding-block: 0.15rem;
+}
+
+.reasons,
+.traits,
+.needs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reasons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  margin-bottom: var(--space-6);
+  color: var(--color-positive);
+  font-weight: 600;
+}
+
+.reasons li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.traits {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: var(--space-6) var(--space-7);
+}
+
+.traits li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-4);
+}
+
+.traits b {
+  display: block;
+  font-weight: 600;
+}
+
+.traits span {
+  color: var(--color-ink-quiet);
+  font-size: var(--text-note-size);
+}
+
+.prose {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 38rem;
+  color: var(--color-ink-soft);
+}
+
+.needs {
+  display: grid;
+  gap: var(--space-4);
+  font-size: var(--text-note-size);
+}
+
+.needs li {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr 7rem;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.bar {
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--round-pill);
+  background: var(--color-well-deep);
+}
+
+.bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-ink);
+}
+
+/* Each bar fills as its row scrolls in. The row carries the timeline because
+   the track clips its overflow and would count as the scroller. */
+@supports (animation-timeline: view()) {
+  .needs li {
+    view-timeline: --need;
+  }
+
+  .bar i {
+    transform-origin: left;
+    animation: fill var(--motion-spring-gentle) both;
+    animation-timeline: --need;
+    animation-range: entry 0% cover 22%;
+  }
+}
+
+@keyframes fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.value {
+  color: var(--color-ink-quiet);
+  text-align: right;
+}

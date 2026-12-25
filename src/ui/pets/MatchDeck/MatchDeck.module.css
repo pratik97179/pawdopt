@@ -1,0 +1,111 @@
+.column {
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.75rem, 2dvh, 1.25rem);
+  min-width: 0;
+  min-height: 0;
+  padding-block: 1rem 0.25rem;
+}
+
+.deck {
+  position: relative;
+  flex: 1 1 0;
+  width: min(100%, 21rem);
+  min-height: 15rem;
+  max-height: 38rem;
+  transition: opacity var(--motion-duration-quick);
+}
+
+.deck[data-busy] {
+  opacity: 0.7;
+}
+
+.card {
+  position: absolute;
+  inset: 0;
+  transition: opacity var(--motion-duration-quick);
+}
+
+.card[data-pos="0"] {
+  z-index: 3;
+}
+
+/* Hung from the same pin, but never quite square with the one above. */
+.card[data-pos="1"],
+.card[data-pos="2"] {
+  --material-print: var(--material-print-under);
+}
+
+.card[data-pos="1"] {
+  z-index: 2;
+  translate: 3px -3px;
+}
+
+.card[data-pos="2"] {
+  z-index: 1;
+  translate: -3px -5px;
+}
+
+.card[data-pos="hide"] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.blank {
+  padding-block: 0.25rem 0.6rem;
+}
+
+.hint {
+  color: var(--color-ink-soft);
+  font-size: var(--text-note-size);
+  text-align: center;
+}
+
+.touch {
+  display: none;
+}
+
+@media (hover: none) {
+  .mouse {
+    display: none;
+  }
+
+  .touch {
+    display: inline;
+  }
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (width >= 64rem) {
+  .deck {
+    width: min(27rem, 58dvh);
+  }
+}
+
+@media (width < 47.5rem) {
+  .deck {
+    width: min(100% - 2.5rem, 18.5rem);
+    min-height: 13.25rem;
+    max-height: 20.5rem;
+  }
+
+  .column {
+    justify-content: space-evenly;
+    padding-block: 0;
+  }
+
+  .hint {
+    display: none;
+  }
+}

@@ -1,0 +1,112 @@
+.press {
+  display: inline-block;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-decoration: none;
+  cursor: pointer;
+  transition: scale var(--motion-spring-snappy-duration) var(--motion-spring-snappy);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.press:active {
+  scale: 0.95;
+}
+
+.press:focus-visible {
+  border-radius: var(--round-photo);
+}
+
+.pair {
+  --doodle: 2.5rem;
+
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 3rem;
+  font-family: var(--face-play);
+  font-size: 1.03rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* As wide as the drawing, not the square it lies in. */
+.doodle {
+  position: relative;
+  flex: none;
+  width: var(--doodle);
+  height: var(--doodle);
+  margin-right: calc(var(--doodle) * -1 * var(--right));
+  margin-left: calc(var(--doodle) * -1 * var(--left));
+}
+
+.word {
+  --cutout-width: 0.3em;
+
+  position: relative;
+}
+
+.count {
+  position: absolute;
+  top: -0.35rem;
+  right: calc(var(--doodle) * var(--right) - 0.45rem);
+  display: grid;
+  place-items: center;
+  min-width: 1.35rem;
+  height: 1.35rem;
+  border: 2.5px solid var(--sticker-edge);
+  border-radius: var(--round-pill);
+  background: var(--color-accent-ink);
+  box-shadow: var(--shadow-paper);
+  color: var(--color-ink-inverse);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  rotate: 6deg;
+}
+
+.line {
+  position: absolute;
+  bottom: -0.85rem;
+  left: 50%;
+  width: max(100%, 3.25rem);
+  max-width: none;
+  height: 0.7rem;
+  overflow: visible;
+  fill: none;
+  stroke: var(--sticker-coral-deep);
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  translate: -50% 0;
+}
+
+.pair[data-stacked] {
+  --doodle: var(--doodle-stacked, 5.1rem);
+
+  flex-direction: column;
+}
+
+.pair[data-stacked] .doodle {
+  rotate: 4deg;
+}
+
+@media (width < 23.75rem) {
+  .pair {
+    --doodle: 2.1rem;
+
+    gap: 0.25rem;
+    font-size: 0.9375rem;
+  }
+}
+
+@media (width >= 64rem) {
+  .pair {
+    --doodle: 3rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .press {
+    transition: none;
+  }
+}
