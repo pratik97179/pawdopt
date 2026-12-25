@@ -1,10 +1,10 @@
 /* Only the fur answers to the pointer, not the empty corners around it. */
 .cat {
   position: absolute;
-  top: calc(-31 * var(--u));
-  left: calc(14 * var(--u));
+  top: calc(-31 * var(--c));
+  left: calc(14 * var(--c));
   z-index: 2;
-  width: calc(290 * var(--u));
+  width: calc(290 * var(--c));
   padding: 0;
   border: 0;
   background: none;
@@ -43,7 +43,7 @@
   top: 8%;
   left: 8%;
   color: #6f8fa6;
-  font: 700 calc(21 * var(--u)) var(--face-play);
+  font: 700 calc(21 * var(--c)) var(--face-play);
   opacity: 0;
 }
 

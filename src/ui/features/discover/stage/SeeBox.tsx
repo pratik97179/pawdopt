@@ -26,7 +26,7 @@ export function SeeBox({ count, href }: Readonly<{ count: number; href: string }
       </span>
       {/* eslint-disable-next-line @next/next/no-img-element -- fixed art, already sized */}
       <img src="/stage/box-front.webp" alt="" loading="lazy" draggable={false} />
-      <span className={styles.words}>
+      <span className={`${styles.words} cutout`}>
         See <Count value={count} /> {count === 1 ? "pet" : "pets"}
       </span>
     </Link>

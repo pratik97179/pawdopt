@@ -1,11 +1,11 @@
 /* Closed, the glass sits beside the place's name. Open, it covers the answers' column. */
 .lens {
   position: absolute;
-  top: calc(132 * var(--u));
+  top: calc(var(--home) + 23 * var(--u));
   left: calc(290 * var(--u));
   z-index: 3;
-  width: calc(100 * var(--u));
-  height: calc(100 * var(--u));
+  width: calc(88 * var(--u));
+  height: calc(88 * var(--u));
   border-radius: 50%;
   transition-property: top, left, width, height;
   transition-duration: 0.5s;
@@ -13,7 +13,7 @@
 }
 
 .lens[data-lens="open"] {
-  top: calc(20 * var(--u));
+  top: 0;
   left: calc(22 * var(--u));
   width: calc(410 * var(--u));
   height: calc(410 * var(--u));
@@ -73,8 +73,8 @@
 
 .handle {
   position: absolute;
-  right: calc(-58 * var(--u));
-  bottom: calc(-58 * var(--u));
+  right: calc(-56 * var(--u));
+  bottom: calc(-56 * var(--u));
   z-index: -1;
   width: calc(104 * var(--u));
   height: calc(104 * var(--u));

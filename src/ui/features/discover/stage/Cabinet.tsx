@@ -36,7 +36,7 @@ export function Cabinet() {
         </div>
         <button type="button" className={styles.drawer} data-raises onClick={tidy}>
           <span className={styles.art} style={{ backgroundImage: "url(/stage/drawer.webp)" }} />
-          <span className={styles.words}>Tidy up</span>
+          <span className={`${styles.words} cutout`}>Tidy up</span>
         </button>
         <Cat ref={cat} />
       </div>

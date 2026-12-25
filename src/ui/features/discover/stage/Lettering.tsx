@@ -11,8 +11,12 @@ const LETTER = 0.57;
 /** Letters a line may have before the words are set on two. */
 const ONE_LINE = 15;
 
-/** Breaks words over two lines: before "with", or as evenly as they allow. */
-function lines(words: string): readonly string[] {
+/**
+ * Breaks words over two lines when they are long: before "with", or as evenly as they allow.
+ * @param words what it says
+ * @returns one or two lines
+ */
+export function linesOf(words: string): readonly string[] {
   if (words.length <= ONE_LINE || !words.includes(" ")) return [words];
   const joined = words.indexOf(" with ");
   if (joined > 0) return [words.slice(0, joined), words.slice(joined + 1)];
@@ -38,7 +42,7 @@ export function Lettering({
   tint,
   room,
 }: Readonly<{ words: string; tint: LetteringTint; room: number }>) {
-  const rows = lines(words);
+  const rows = linesOf(words);
   const longest = Math.max(...rows.map((row) => row.length));
   const size = Math.max(SMALLEST, Math.min(LARGEST, room / (longest * LETTER)));
   const style: CSSProperties = { fontSize: units(size), maxWidth: units(room) };

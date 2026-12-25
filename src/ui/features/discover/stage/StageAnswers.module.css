@@ -1,12 +1,18 @@
-/* Every row has its own fixed height, so what one says never moves the next, and the open map can
-   cover them all. */
+/* Every row has a fixed height, and the first a taller one when its answer needs two lines, so the
+   map beside the second always knows where to stand. */
 .answers {
+  --home: calc(84 * var(--u));
+
   position: relative;
   display: grid;
-  grid-template-rows: calc(104 * var(--u)) calc(134 * var(--u)) calc(104 * var(--u)) calc(104 * var(--u));
-  gap: calc(8 * var(--u));
+  grid-template-rows: var(--home) calc(122 * var(--u)) calc(88 * var(--u)) calc(88 * var(--u));
+  gap: calc(6 * var(--u));
   justify-items: start;
   width: calc(466 * var(--u));
+}
+
+.answers:has([data-spot="home"][data-tall]) {
+  --home: calc(108 * var(--u));
 }
 
 .answer,
@@ -43,15 +49,15 @@
 
 .doodle {
   flex: none;
-  width: calc(100 * var(--u));
-  height: calc(100 * var(--u));
+  width: calc(92 * var(--u));
+  height: calc(92 * var(--u));
 }
 
 .said,
 .where {
   display: grid;
   align-content: center;
-  gap: calc(4 * var(--u));
+  gap: calc(2 * var(--u));
 }
 
 .lead {

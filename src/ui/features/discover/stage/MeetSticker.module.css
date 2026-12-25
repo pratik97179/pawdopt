@@ -1,45 +1,35 @@
 .meet {
-  position: relative;
-  display: block;
-  color: #33150a;
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--u));
+  margin-left: calc(-6 * var(--u));
   text-decoration: none;
-  transform-origin: 50% 60%;
-  rotate: -2deg;
   transition: transform var(--motion-spring-snappy-duration) var(--motion-spring-snappy);
 }
 
 .meet:hover {
-  transform: translateY(calc(-4 * var(--u))) rotate(3deg) scale(1.03);
+  transform: translateY(calc(-3 * var(--u))) scale(1.03);
 }
 
 .meet:active {
-  transform: translateY(1px) scale(0.97);
+  transform: scale(0.97);
 }
 
-.body {
-  fill: #ee9468;
+.toy {
+  flex: none;
+  width: calc(88 * var(--u));
+  height: calc(88 * var(--u));
+  background: center / 100% 100% no-repeat;
+  filter: drop-shadow(0 2px 1px var(--ref-color-umber-a35));
+  transition: rotate var(--motion-spring-elastic-duration) var(--motion-spring-elastic);
 }
 
-.shine {
-  stroke: #ffd9bd;
+.meet:hover .toy {
+  rotate: -14deg;
 }
 
-.eye {
-  fill: var(--color-ink);
-  stroke: none;
-}
-
-.words {
-  position: absolute;
-  inset: 0 calc(42 * var(--u));
-  overflow: hidden;
-  font: 700 calc(25 * var(--u)) / calc(96 * var(--u)) var(--face-play);
-  letter-spacing: -0.01em;
-  text-align: center;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.words[data-species="cat"] {
-  inset: 0 calc(54 * var(--u)) 0 calc(58 * var(--u));
+@media (prefers-reduced-motion: reduce) {
+  .meet:hover .toy {
+    rotate: none;
+  }
 }

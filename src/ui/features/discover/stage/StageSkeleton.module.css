@@ -1,6 +1,6 @@
 .photo {
   position: absolute;
-  top: calc(110 * var(--u));
+  top: calc(94 * var(--u));
   left: calc(84 * var(--u));
   width: calc(320 * var(--u));
   height: calc(320 * var(--u));
@@ -20,12 +20,12 @@
 
 .answers {
   display: grid;
-  gap: calc(8 * var(--u));
+  gap: calc(6 * var(--u));
 }
 
 .answer {
   display: flex;
   align-items: center;
   gap: calc(14 * var(--u));
-  height: calc(106 * var(--u));
+  height: calc(92 * var(--u));
 }

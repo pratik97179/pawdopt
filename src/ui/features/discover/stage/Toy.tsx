@@ -3,7 +3,6 @@
 import { useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type RefObject } from "react";
 import styles from "./Cabinet.module.css";
 import { CORNER_WIDTH, type Spot, type TOYS } from "./toys";
-import { units } from "./units";
 
 const ARROWS: Readonly<Record<string, Spot>> = {
   ArrowLeft: { x: -24, y: 0 },
@@ -13,6 +12,9 @@ const ARROWS: Readonly<Record<string, Spot>> = {
 };
 /** Pointer travel that turns a press into a drag, in px. */
 const DRAG_PX = 4;
+
+/** A length in the cabinet's own units. */
+const onShelf = (n: number) => `calc(${n} * var(--c))`;
 
 type Held = Readonly<{ x: number; y: number; from: Spot; unit: number }>;
 
@@ -75,10 +77,10 @@ export function Toy({
   };
 
   const place = {
-    left: units(toy.x),
-    top: units(toy.y),
-    "--x": at ? units(at.x) : undefined,
-    "--y": at ? units(at.y) : undefined,
+    left: onShelf(toy.x),
+    top: onShelf(toy.y),
+    "--x": at ? onShelf(at.x) : undefined,
+    "--y": at ? onShelf(at.y) : undefined,
   } as CSSProperties;
 
   return (

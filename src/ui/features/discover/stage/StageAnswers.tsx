@@ -16,13 +16,13 @@ import { useStickerBurst } from "@/ui/system/compositions/burst/useStickerBurst"
 import { useAnchor, type Placement } from "@/ui/system/foundations/behaviours/useAnchor";
 import { Sticker } from "@/ui/system/primitives/Sticker/Sticker";
 import { choicesOf, LOOKS } from "../criteriaLooks";
-import { Lettering, type LetteringTint } from "./Lettering";
+import { Lettering, linesOf, type LetteringTint } from "./Lettering";
 import { MapLens } from "./MapLens";
 import styles from "./StageAnswers.module.css";
 
 const OVER: Placement = { side: "over" };
-/** Height of an answer's row in units, the same as in the stylesheet. */
-const ROW = 104;
+/** Width of an answer's doodle in units, the same as in the stylesheet. */
+const DOODLE = 92;
 const ANSWER_ROOM = 320;
 const PLACE_ROOM = 244;
 
@@ -70,7 +70,8 @@ function Answer<V extends keyof typeof LOOKS>({
     const { width, height } = trigger.current!.getBoundingClientRect();
     copy.current!.style.width = `${width}px`;
     copy.current!.style.height = `${height}px`;
-    copy.current!.style.setProperty("--u", `${trigger.current!.offsetHeight / ROW}px`);
+    const unit = trigger.current!.querySelector(`.${styles.doodle}`)!.clientWidth / DOODLE;
+    copy.current!.style.setProperty("--u", `${unit}px`);
   }, [mounted]);
 
   const look = LOOKS[value];
@@ -92,6 +93,7 @@ function Answer<V extends keyof typeof LOOKS>({
         type="button"
         className={styles.answer}
         data-spot={spot}
+        data-tall={linesOf(look.words).length > 1 || undefined}
         data-clear
         aria-haspopup="listbox"
         aria-expanded={open}

@@ -1,13 +1,15 @@
-/* Pinned to the corner. Two poses, tucked and up, and one slide between them. */
+/* Pinned to the corner. Two poses, tucked and up, and one slide between them. It is drawn a little
+   smaller than the page, so that even when up it stays below the pet's buttons. */
 .corner {
-  --slide: calc(250 * var(--u));
+  --c: calc(0.8 * var(--u));
+  --slide: calc(250 * var(--c));
 
   position: absolute;
   z-index: 2;
-  right: calc(20 * var(--u));
-  bottom: calc(-20 * var(--u));
-  width: calc(304 * var(--u));
-  height: calc(388 * var(--u));
+  right: calc(20 * var(--c));
+  bottom: calc(-20 * var(--c));
+  width: calc(304 * var(--c));
+  height: calc(388 * var(--c));
   pointer-events: none;
 }
 
@@ -31,65 +33,67 @@
 
 .shelves {
   position: absolute;
-  top: calc(102 * var(--u));
+  top: calc(102 * var(--c));
   left: 0;
-  width: calc(252 * var(--u));
-  height: calc(290 * var(--u));
+  width: calc(252 * var(--c));
+  height: calc(290 * var(--c));
   pointer-events: auto;
 }
 
 .shelves > .art {
   position: absolute;
-  top: calc(-14 * var(--u));
-  left: calc(-14 * var(--u));
-  width: calc(280 * var(--u));
-  height: calc(318 * var(--u));
+  top: calc(-14 * var(--c));
+  left: calc(-14 * var(--c));
+  width: calc(280 * var(--c));
+  height: calc(318 * var(--c));
   filter: drop-shadow(0 4px 3px var(--ref-color-umber-a25));
 }
 
 .drawer {
   position: absolute;
-  top: calc(310 * var(--u));
-  left: calc(16 * var(--u));
+  top: calc(310 * var(--c));
+  left: calc(16 * var(--c));
   z-index: 1;
-  width: calc(220 * var(--u));
-  height: calc(60 * var(--u));
+  width: calc(220 * var(--c));
+  height: calc(60 * var(--c));
   padding: 0;
   border: 0;
   background: none;
   color: #40240f;
-  font: 700 max(0.875rem, calc(19 * var(--u))) / 1.2 var(--face-play);
+  font: 700 max(0.875rem, calc(19 * var(--c))) / 1.2 var(--face-play);
   cursor: pointer;
   pointer-events: auto;
   transition: transform var(--motion-spring-snappy-duration) var(--motion-spring-snappy);
 }
 
 .drawer:hover {
-  transform: translateY(calc(4 * var(--u)));
+  transform: translateY(calc(4 * var(--c)));
 }
 
 .drawer:active {
-  transform: translateY(calc(8 * var(--u)));
+  transform: translateY(calc(8 * var(--c)));
 }
 
 .drawer > .art {
   position: absolute;
-  top: calc(-14 * var(--u));
-  left: calc(-14 * var(--u));
-  width: calc(248 * var(--u));
-  height: calc(88 * var(--u));
+  top: calc(-14 * var(--c));
+  left: calc(-14 * var(--c));
+  width: calc(248 * var(--c));
+  height: calc(88 * var(--c));
 }
 
 .words {
+  --cutout-width: 0.34em;
+
   position: absolute;
-  inset: calc(9 * var(--u)) 0 auto;
+  inset: calc(9 * var(--c)) 0 auto;
 }
 
 .toy {
   position: absolute;
   z-index: 1;
-  width: calc(62 * var(--u));
-  height: calc(62 * var(--u));
+  width: calc(62 * var(--c));
+  height: calc(62 * var(--c));
   padding: 0;
   border: 0;
   background: none;
