@@ -27,16 +27,3 @@
   padding-top: clamp(0.75rem, 2.2dvh, 1.25rem);
   border-top: 1px solid var(--color-border-hairline);
 }
-
-.clear {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--color-accent-ink);
-  font: inherit;
-  font-size: var(--type-callout-size);
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-  cursor: pointer;
-}

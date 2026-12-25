@@ -24,35 +24,6 @@
   gap: var(--space-2);
 }
 
-.arrows button {
-  display: grid;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
-  padding: 0;
-  border: 1px solid var(--color-border-strong);
-  border-radius: 50%;
-  background: transparent;
-  color: var(--color-text-primary);
-  cursor: pointer;
-  transition:
-    border-color var(--motion-fast) var(--ease-out),
-    scale var(--motion-fast) var(--ease-out);
-}
-
-.arrows button:active {
-  scale: 0.9;
-}
-
-.arrows svg {
-  transition: translate var(--motion-fast) var(--ease-out);
-}
-
-.arrows button:focus-visible {
-  outline: 2px solid var(--color-text-primary);
-  outline-offset: 2px;
-}
-
 .row {
   display: grid;
   grid-auto-columns: clamp(11rem, 16vw, 14rem);
@@ -70,20 +41,6 @@
 .row > li {
   height: clamp(14rem, 19vw, 17rem);
   scroll-snap-align: start;
-}
-
-@media (hover: hover) {
-  .arrows button:hover {
-    border-color: var(--color-text-primary);
-  }
-
-  .arrows button:first-child:hover svg {
-    translate: -2px 0;
-  }
-
-  .arrows button:last-child:hover svg {
-    translate: 2px 0;
-  }
 }
 
 @media (hover: none) {

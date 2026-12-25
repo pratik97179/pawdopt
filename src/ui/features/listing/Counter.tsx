@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { Action } from "@/ui/system/primitives/Action/Action";
 import styles from "./Counter.module.css";
 
 /**
@@ -26,13 +27,13 @@ export function Counter({
 }>) {
   return (
     <div className={styles.counter}>
-      <button type="button" aria-label={less} onClick={() => onStep(-1)}>
+      <Action emphasis="secondary" size="small" aria-label={less} onClick={() => onStep(-1)}>
         −
-      </button>
+      </Action>
       {children}
-      <button type="button" aria-label={more} onClick={() => onStep(1)}>
+      <Action emphasis="secondary" size="small" aria-label={more} onClick={() => onStep(1)}>
         +
-      </button>
+      </Action>
       {after && <div className={styles.after}>{after}</div>}
     </div>
   );

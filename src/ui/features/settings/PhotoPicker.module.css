@@ -2,7 +2,7 @@
   display: grid;
   flex: none;
   justify-items: center;
-  gap: var(--space-1);
+  gap: var(--space-2);
 }
 
 .photo {
@@ -21,8 +21,7 @@
   scale: 0.96;
 }
 
-.photo:focus-visible,
-.remove:focus-visible {
+.photo:focus-visible {
   outline: 2px solid var(--color-accent-ink);
   outline-offset: 3px;
 }
@@ -62,19 +61,6 @@
 .photo[aria-busy] .badge > :nth-child(2) {
   opacity: 1;
   scale: 1;
-}
-
-.remove {
-  min-height: 1.75rem;
-  padding: 0 var(--space-2);
-  border: 0;
-  border-radius: var(--round-pill);
-  background: none;
-  color: var(--color-accent-ink);
-  font: inherit;
-  font-size: var(--type-footnote-size);
-  font-weight: 600;
-  cursor: pointer;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -67,17 +67,8 @@
 
 .remove {
   position: absolute;
-  top: 0.4rem;
-  right: 0.4rem;
-  min-height: var(--size-target-min);
-  padding: 0 0.75rem;
-  border: 0;
-  background: var(--color-card);
-  color: var(--color-ink);
-  font: inherit;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  cursor: pointer;
+  top: 0.5rem;
+  right: 0.5rem;
 }
 
 .roll {
@@ -146,5 +137,5 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  height: 1.5rem;
+  height: 2rem;
 }

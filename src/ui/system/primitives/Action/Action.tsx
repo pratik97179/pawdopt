@@ -15,7 +15,7 @@ export type Intent = "neutral" | "critical";
 type Look = Readonly<{
   emphasis?: Emphasis;
   intent?: Intent;
-  size?: "regular" | "large";
+  size?: "small" | "regular" | "large";
   fit?: "content" | "fill";
   icon?: IconName;
   pending?: boolean;
@@ -36,11 +36,11 @@ type LinkAction = Look &
 export type ActionProps = ButtonAction | LinkAction;
 
 /**
- * The one text action. Renders a `next/link` when given `href`, otherwise a
+ * The one text action, a paper sticker with a white cut edge. Renders a `next/link` when given `href`, otherwise a
  * `<button type="button">`. Press feedback and hover come with it.
- * @param emphasis visual weight: primary, secondary, raised (floats over content) or quiet
+ * @param emphasis visual weight: primary is yellow, secondary cream, quiet plain paper; raised is plain and floats over content
  * @param intent critical marks destructive actions
- * @param size regular is the control height, large the hero height
+ * @param size regular is the control height, large the hero height, small sits in a toolbar or beside text
  * @param fit fill stretches to the parent's width
  * @param icon leading icon
  * @param pending closes the button into a round loader and opens it again when false; keeps its

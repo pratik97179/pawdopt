@@ -118,9 +118,9 @@ export function BrowseResults({
             <Count value={page.total} /> {page.total === 1 ? "pet" : "pets"}
           </p>
           {count > 0 && (
-            <button type="button" className={styles.clear} onClick={clear}>
+            <Action emphasis="quiet" size="small" onClick={clear}>
               Clear filters
-            </button>
+            </Action>
           )}
         </div>
         <Dropdown

@@ -5,6 +5,7 @@ import type { BrowseQuery } from "@/application/dto/browsePets";
 import { ChipSet } from "@/ui/system/compositions/ChipSet/ChipSet";
 import { Segments } from "@/ui/system/compositions/Segments/Segments";
 import { Switch } from "@/ui/system/primitives/Switch/Switch";
+import { Action } from "@/ui/system/primitives/Action/Action";
 import {
   AGES,
   ANY,
@@ -119,9 +120,9 @@ export function FilterPanel({ query, count, onChange, onClear }: Props) {
           onCheckedChange={flag("reserved")}
         />
         {count > 0 && (
-          <button type="button" className={styles.clear} onClick={onClear}>
+          <Action emphasis="quiet" size="small" onClick={onClear}>
             Clear filters
-          </button>
+          </Action>
         )}
       </div>
     </div>

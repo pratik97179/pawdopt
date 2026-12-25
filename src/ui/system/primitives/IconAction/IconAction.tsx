@@ -13,7 +13,7 @@ type IconActionProps = Omit<
     label: string;
     emphasis?: Emphasis;
     intent?: Intent;
-    size?: "regular" | "large";
+    size?: "small" | "regular" | "large";
   }>;
 
 /**

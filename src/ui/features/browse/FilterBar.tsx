@@ -4,6 +4,7 @@ import { photoVariantPath } from "@/domain/pet/PhotoVariants";
 import { FacetChoice } from "@/ui/system/compositions/FacetChoice/FacetChoice";
 import { Segments } from "@/ui/system/compositions/Segments/Segments";
 import { Flow } from "@/ui/system/foundations/motion/Flow";
+import { Action } from "@/ui/system/primitives/Action/Action";
 import {
   choiceId,
   FACETS,
@@ -131,16 +132,16 @@ export function FilterBar({
               onCommit={(km) => setFilter("radius", String(km))}
             />
           </FacetChoice>
-          <button
-            type="button"
-            className={styles.toggle}
+          <Action
+            emphasis="secondary"
+            size="small"
             aria-pressed={query.reserved === true}
             onClick={() =>
               setFilter("reserved", query.reserved ? undefined : "1")
             }
           >
             Include reserved
-          </button>
+          </Action>
         </div>
       </Flow>
     </div>
