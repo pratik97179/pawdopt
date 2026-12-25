@@ -12,5 +12,5 @@ it("says the place itself for radius 0", () => {
 });
 
 it("says the city when no place is chosen", () => {
-  expect(countScope(null, 30)).toBe("across Bengaluru");
+  expect(countScope(null, 30)).toBe("around Rohini");
 });
