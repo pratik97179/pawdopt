@@ -76,13 +76,6 @@
   object-fit: cover;
 }
 
-.blank {
-  display: grid;
-  place-items: center;
-  width: calc(146 * var(--u));
-  height: calc(120 * var(--u));
-}
-
 button.thing:hover {
   transform: translateY(calc(-5 * var(--u)));
 }
@@ -133,8 +126,7 @@ button.thing:hover {
     font-size: calc(16.5 * var(--u));
   }
 
-  .thing img,
-  .blank {
+  .thing img {
     width: calc(88 * var(--u));
     height: calc(72 * var(--u));
   }

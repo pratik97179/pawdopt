@@ -8,6 +8,7 @@ import { Pin } from "@/ui/system/primitives/Pin/Pin";
 import { DeckActions } from "./DeckActions";
 import { DeckCard } from "./DeckCard";
 import { DeckEmpty } from "./DeckEmpty";
+import { DeckHint } from "./DeckHint";
 import { DeckSkeleton } from "./DeckSkeleton";
 import { TornCard } from "./TornCard";
 import type { DeckCardData } from "./deckCard.utils";
@@ -63,7 +64,7 @@ export function MatchDeck({
     setAnnouncement(cards[1]?.announce ?? "");
     onDismiss(top.id);
   };
-  const lead = () => top && setLead(top.id, "deck", front.current);
+  const lead = () => top && setLead(top, "deck", front.current);
   const browse = { label: "Browse every pet", href: "/pets" };
 
   return (
@@ -119,11 +120,7 @@ export function MatchDeck({
       </div>
       {top && (
         <>
-          <p className={styles.hint} aria-hidden="true">
-            <span className={styles.mouse}>Click</span>
-            <span className={styles.touch}>Tap</span> the card to see more about
-            them
-          </p>
+          <DeckHint />
           <DeckActions
             onPass={pass}
             meet={{ name: top.name, href: `/pets/${top.id}` }}

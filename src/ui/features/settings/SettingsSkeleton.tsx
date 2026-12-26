@@ -1,9 +1,11 @@
 import { SignOutLabel } from "@/ui/features/auth/SignOutLabel";
 import rows from "@/ui/features/auth/AccountRow.module.css";
+import { BlankSentence } from "@/ui/features/discover/BlankHome";
 import { Field } from "@/ui/system/compositions/Field/Field";
 import { Action } from "@/ui/system/primitives/Action/Action";
 import { Placeholder } from "@/ui/system/primitives/Placeholder/Placeholder";
 import { Switch } from "@/ui/system/primitives/Switch/Switch";
+import { Text } from "@/ui/system/primitives/Text/Text";
 import { BlankControl } from "@/ui/system/primitives/TextInput/BlankControl";
 import styles from "./SettingsCard.module.css";
 
@@ -41,8 +43,10 @@ export function SettingsSkeleton() {
       </div>
       <div className={styles.panel}>
         <p className={styles.panelTitle}>Your home</p>
-        <Placeholder width="85%" height="1.5rem" />
-        <Placeholder width="60%" height="1.5rem" />
+        <BlankSentence />
+        <Text as="p" role="caption" tone="ink-soft">
+          Discover uses this to find pets that fit. Changes save as you make them.
+        </Text>
       </div>
       <div className={styles.rows}>
         <div className={rows.row}>

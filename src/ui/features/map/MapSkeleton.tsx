@@ -1,5 +1,6 @@
 "use client";
 
+import { Action } from "@/ui/system/primitives/Action/Action";
 import { Placeholder } from "@/ui/system/primitives/Placeholder/Placeholder";
 import styles from "./PetMap.module.css";
 import { Stamps } from "./Stamps";
@@ -16,8 +17,10 @@ export function MapSkeleton() {
       aria-label="Loading map"
     >
       <div className={styles.map} data-loading />
-      <div className={styles.locate}>
-        <Placeholder width="11rem" height="2.75rem" round="pill" />
+      <div className={styles.locate} inert>
+        <Action size="small" tint="sky" sticker="place">
+          <Placeholder width="5rem" />
+        </Action>
       </div>
       <div className={styles.dock} inert>
         <Stamps value="pets" counts={null} onValueChange={ignore} />

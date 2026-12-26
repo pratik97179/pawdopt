@@ -89,7 +89,7 @@ export function FlipCard({
             pin={pin}
             anchor={anchor}
             front={face(true)}
-            back={<CardBack pet={pet} onProfile={() => setLead(pet.id, spot, host.current)} />}
+            back={<CardBack pet={pet} onProfile={() => setLead(pet, spot, host.current)} />}
             onClosed={onClosed}
           />,
           document.body,

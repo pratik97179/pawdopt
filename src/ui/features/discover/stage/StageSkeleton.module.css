@@ -1,31 +1,4 @@
-.photo {
-  position: absolute;
-  top: calc(94 * var(--u));
-  left: calc(84 * var(--u));
-  width: calc(320 * var(--u));
-  height: calc(320 * var(--u));
-}
-
-.name {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  min-height: calc(320 * var(--u));
-}
-
-.acts {
-  display: flex;
-  gap: calc(14 * var(--u));
-}
-
-.answers {
+.lines {
   display: grid;
-  gap: calc(10 * var(--u));
-}
-
-.answer {
-  display: flex;
-  align-items: center;
-  gap: calc(14 * var(--u));
-  height: calc(72 * var(--u));
+  gap: calc(12 * var(--u));
 }

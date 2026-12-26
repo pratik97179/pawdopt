@@ -5,7 +5,7 @@
   height: 100%;
   overflow: hidden;
   border-radius: var(--photo-round, 0);
-  background: var(--color-well-deep);
+  background: var(--color-blank);
 }
 
 .photo[data-framed] {

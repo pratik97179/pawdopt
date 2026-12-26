@@ -1,14 +1,15 @@
 import Link from "next/link";
 import { Count } from "@/ui/system/primitives/Count/Count";
+import { Placeholder } from "@/ui/system/primitives/Placeholder/Placeholder";
 import { Sticker } from "@/ui/system/primitives/Sticker/Sticker";
 import styles from "./SeeBox.module.css";
 
 /**
  * A cardboard box of pets that opens the list of every one that fits.
- * @param count how many pets fit
+ * @param count how many pets fit, or null while they are counted
  * @param href where they are listed
  */
-export function SeeBox({ count, href }: Readonly<{ count: number; href: string }>) {
+export function SeeBox({ count, href }: Readonly<{ count: number | null; href: string }>) {
   return (
     <Link href={href} className={styles.box} data-clear>
       {/* eslint-disable-next-line @next/next/no-img-element -- fixed art, already sized */}
@@ -27,7 +28,8 @@ export function SeeBox({ count, href }: Readonly<{ count: number; href: string }
       {/* eslint-disable-next-line @next/next/no-img-element -- fixed art, already sized */}
       <img src="/stage/box-front.webp" alt="" loading="lazy" draggable={false} />
       <span className={`${styles.words} cutout`}>
-        See <Count value={count} /> {count === 1 ? "pet" : "pets"}
+        See {count === null ? <Placeholder width="1.3em" height="0.8em" /> : <Count value={count} />}{" "}
+        {count === 1 ? "pet" : "pets"}
       </span>
     </Link>
   );
