@@ -11,7 +11,10 @@
    the map is inked on it: no edge where one ends and the other begins. */
 .map {
   --fade: linear-gradient(to bottom, transparent, #000 5rem);
+}
 
+/* Named with its parent to outrank the map's own stylesheet. */
+.page > .map {
   position: absolute;
   inset: 0;
 }
