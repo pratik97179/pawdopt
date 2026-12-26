@@ -18,6 +18,42 @@
   outline-offset: 2px;
 }
 
+/* The strap and the tag swing as one from the top edge of the screen. */
+.hanging {
+  --tag-swing: 0deg;
+  --tag-knock: 0deg;
+
+  position: relative;
+  display: grid;
+  rotate: 0deg;
+  transform-origin: 50% -1rem;
+  transition: rotate var(--motion-spring-elastic-duration) var(--motion-spring-elastic);
+}
+
+@starting-style {
+  .hanging {
+    rotate: -14deg;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .trigger:hover .hanging {
+    rotate: 9deg;
+  }
+}
+
+.strap {
+  position: absolute;
+  bottom: calc(100% - 0.55rem);
+  left: 50%;
+  width: 1.4rem;
+  height: 2rem;
+  overflow: visible;
+  translate: -50% 0;
+  filter: drop-shadow(0 2px 1.5px var(--ref-color-umber-a35));
+  pointer-events: none;
+}
+
 .hung {
   position: fixed;
   top: 0;
