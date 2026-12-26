@@ -1,7 +1,12 @@
 .piece {
   position: absolute;
   pointer-events: none;
-  filter: drop-shadow(0 calc(2.4 * var(--u)) calc(1.7 * var(--u)) var(--ref-color-umber-a45));
+  --edge: calc(3 * var(--f));
+
+  /* A white cut edge, laid on from four sides, then the shadow under it. */
+  filter: drop-shadow(var(--edge) 0 0 var(--sticker-edge)) drop-shadow(calc(-1 * var(--edge)) 0 0 var(--sticker-edge))
+    drop-shadow(0 var(--edge) 0 var(--sticker-edge)) drop-shadow(0 calc(-1 * var(--edge)) 0 var(--sticker-edge))
+    drop-shadow(0 calc(2 * var(--u)) calc(1.5 * var(--u)) var(--ref-color-umber-a35));
 }
 
 .fur,

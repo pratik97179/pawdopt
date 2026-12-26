@@ -61,7 +61,7 @@
   align-items: center;
   width: calc(180 * var(--u));
   padding: 0;
-  font: 400 calc(25 * var(--u)) / 1.2 var(--face-felt);
+  font: 700 calc(25 * var(--u)) / 1.2 var(--face-play);
   color: var(--color-ink);
   white-space: nowrap;
   cursor: pointer;

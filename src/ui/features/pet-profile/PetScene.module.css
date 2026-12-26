@@ -1,6 +1,5 @@
 /* Proportions stay the same as the window changes; past the smallest unit the page scrolls instead. */
 .stage {
-  --face-felt: var(--font-caprasimo), var(--face-voice);
   --u: clamp(0.72px, min(100vw / 1400, (100dvh - var(--size-nav)) / 746), 1.5px);
   --frame: calc(320 * var(--u));
   --name-size: calc(154 * var(--u));
@@ -30,8 +29,8 @@
   width: calc(2400 * var(--u));
   height: calc(3000 * var(--u));
   background:
-    url("/felt/ground-wide.webp") top / 100% auto no-repeat,
-    linear-gradient(transparent calc(1090 * var(--u)), #b3bf94 0);
+    url("/walk/ground-wide.webp") top / 100% auto no-repeat,
+    linear-gradient(transparent calc(1090 * var(--u)), #c5d9a8 0);
   translate: -50%;
 }
 
@@ -42,7 +41,7 @@
   z-index: -1;
   width: calc(1400 * var(--u));
   height: calc(600 * var(--u));
-  background: url("/felt/trail-wide.webp") center / 100% 100%;
+  background: url("/walk/trail-wide.webp") center / 100% 100%;
 }
 
 /* 380 by 350 units, with a clear edge of 22, at 0.87 of its drawn size. */
@@ -52,7 +51,7 @@
   left: calc(1047 * var(--u));
   width: calc(369 * var(--u));
   height: calc(343 * var(--u));
-  background: url("/felt/house.webp") center / 100% 100%;
+  background: url("/walk/house.webp") center / 100% 100%;
 }
 
 .top {
@@ -102,15 +101,15 @@
     top: calc((-130 - var(--rise)) * var(--u));
     width: calc(900 * var(--u));
     background:
-      url("/felt/ground-narrow.webp") top / 100% auto no-repeat,
-      linear-gradient(transparent calc(1290 * var(--u)), #b3bf94 0);
+      url("/walk/ground-narrow.webp") top / 100% auto no-repeat,
+      linear-gradient(transparent calc(1290 * var(--u)), #c5d9a8 0);
   }
 
   .trail {
     top: calc(-1 * var(--rise) * var(--u));
     width: calc(390 * var(--u));
     height: calc(540 * var(--u));
-    background-image: url("/felt/trail-narrow.webp");
+    background-image: url("/walk/trail-narrow.webp");
   }
 
   .house {
@@ -152,6 +151,6 @@
 
   .ground {
     width: calc(2400 * var(--u));
-    background-image: url("/felt/ground-wide.webp"), linear-gradient(transparent calc(1090 * var(--u)), #b3bf94 0);
+    background-image: url("/walk/ground-wide.webp"), linear-gradient(transparent calc(1090 * var(--u)), #c5d9a8 0);
   }
 }

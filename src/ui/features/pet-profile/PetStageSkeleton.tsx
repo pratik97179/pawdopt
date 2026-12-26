@@ -8,7 +8,7 @@ import held from "./HeldFrame.module.css";
 import { PetScene, SceneTop, SceneWords } from "./PetScene";
 import styles from "./PetStage.module.css";
 import actions from "./StageActions.module.css";
-import { FeltArrow, FeltPlane } from "./StageIcons";
+import { BackArrow, SharePlane } from "./StageIcons";
 import { StageSign } from "./StageSign";
 
 /**
@@ -27,11 +27,11 @@ export function PetStageSkeleton() {
     <PetScene label="Loading pet" sign={<StageSign href={null}>{null}</StageSign>}>
       <SceneTop>
         <Link href="/pets" className={actions.action}>
-          <FeltArrow />
+          <BackArrow />
           <span className="cutout">All pets</span>
         </Link>
         <span className={actions.action} inert>
-          <FeltPlane />
+          <SharePlane />
           <span className="cutout">Share</span>
         </span>
       </SceneTop>
@@ -61,7 +61,7 @@ export function PetStageSkeleton() {
         {things.map(({ drawing, label }) => (
           <li key={label} className={styles.thing}>
             {/* eslint-disable-next-line @next/next/no-img-element -- a fixed drawing */}
-            <img src={`/felt/${drawing}.webp`} alt="" />
+            <img src={`/walk/${drawing}.webp`} alt="" />
             <span className="cutout">
               {label === "story" && <Placeholder width="1.8em" height="0.8em" />} {label}
             </span>

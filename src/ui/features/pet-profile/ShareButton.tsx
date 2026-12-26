@@ -1,7 +1,7 @@
 "use client";
 
 import { toast } from "@/ui/system/compositions/Toaster/toast";
-import { FeltPlane } from "./StageIcons";
+import { SharePlane } from "./StageIcons";
 import styles from "./StageActions.module.css";
 
 /** Opens the system share sheet, or copies the page address where there is none. */
@@ -24,7 +24,7 @@ export function ShareButton({ title }: Readonly<{ title: string }>) {
 
   return (
     <button type="button" className={styles.action} onClick={share}>
-      <FeltPlane />
+      <SharePlane />
       <span className="cutout">Share</span>
     </button>
   );

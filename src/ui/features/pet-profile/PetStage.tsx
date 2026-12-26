@@ -4,14 +4,14 @@ import Link from "next/link";
 import { useEffect, useId, useState } from "react";
 import { photoVariantPath } from "@/domain/pet/PhotoVariants";
 import { Lightbox } from "@/ui/system/compositions/Lightbox/Lightbox";
-import { FeltName } from "./FeltName";
+import { WalkName } from "./WalkName";
 import { HeldFrame } from "./HeldFrame";
 import { PetNote } from "./PetNote";
 import { PetScene, SceneTop, SceneWords } from "./PetScene";
 import type { PetPage, Topic } from "./profileCopy";
 import { ShareButton } from "./ShareButton";
 import actions from "./StageActions.module.css";
-import { FeltArrow } from "./StageIcons";
+import { BackArrow } from "./StageIcons";
 import { StageSign } from "./StageSign";
 import styles from "./PetStage.module.css";
 
@@ -50,13 +50,13 @@ export function PetStage({ page }: Readonly<{ page: PetPage }>) {
     <PetScene sign={<StageSign href={page.sign.href}>{page.sign.label}</StageSign>}>
       <SceneTop>
         <Link href="/pets" className={actions.action}>
-          <FeltArrow />
+          <BackArrow />
           <span className="cutout">All pets</span>
         </Link>
         <ShareButton title={`Meet ${page.name} on Pawdopt`} />
       </SceneTop>
       <SceneWords>
-        <FeltName name={page.name} />
+        <WalkName name={page.name} />
         <p className={styles.kind}>{page.kind}</p>
         {page.status && <p className={styles.status}>{page.status}</p>}
       </SceneWords>
@@ -90,7 +90,7 @@ export function PetStage({ page }: Readonly<{ page: PetPage }>) {
               onClick={() => setAsked(asked === topic ? null : topic)}
             >
               {/* eslint-disable-next-line @next/next/no-img-element -- a fixed drawing */}
-              <img src={`/felt/${drawing}.webp`} alt="" />
+              <img src={`/walk/${drawing}.webp`} alt="" />
               <span className="cutout">{label}</span>
             </button>
           </li>

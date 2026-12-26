@@ -16,7 +16,7 @@
   width: calc(322 * var(--s));
   height: calc(118 * var(--s));
   padding-right: calc(18 * var(--s));
-  font: 400 calc(38 * var(--s)) / 1 var(--face-felt);
+  font: 700 calc(38 * var(--s)) / 1 var(--face-play);
   color: #3a1c10;
   text-decoration: none;
   white-space: nowrap;
@@ -31,7 +31,7 @@
   width: calc(374 * var(--s));
   height: calc(194 * var(--s));
   content: "";
-  background: url("/felt/sign.webp") center / 100% 100%;
+  background: url("/walk/sign.webp") center / 100% 100%;
   filter: drop-shadow(0 calc(5 * var(--s)) 0 #7d5230) drop-shadow(0 calc(4 * var(--s)) calc(4 * var(--s)) var(--ref-color-umber-a35));
 }
 

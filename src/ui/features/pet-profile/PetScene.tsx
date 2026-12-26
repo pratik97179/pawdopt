@@ -1,9 +1,8 @@
 import type { ReactNode } from "react";
-import { felt } from "./lettering";
 import styles from "./PetScene.module.css";
 
 /**
- * The board and felt hills a pet's page is set on, with the yarn that leads from it to a home.
+ * The board and paper hills a pet's page is set on, with the yarn that leads from it to a home.
  * Fills the page at every size, drawn in units of `--u` that follow the window.
  * @param sign the signpost beside the house, or under everything on phones
  * @param label read out while the page is still loading
@@ -15,7 +14,7 @@ export function PetScene({
 }: Readonly<{ sign: ReactNode; label?: string; children: ReactNode }>) {
   return (
     <div
-      className={`${styles.stage} ${felt.variable}`}
+      className={styles.stage}
       data-stage="full"
       role={label ? "status" : undefined}
       aria-label={label}

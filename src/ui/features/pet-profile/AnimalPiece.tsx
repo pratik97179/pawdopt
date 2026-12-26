@@ -1,17 +1,17 @@
-import styles from "./FeltPiece.module.css";
+import styles from "./AnimalPiece.module.css";
 
-/** Clear edge around every felt drawing, in the units it was drawn in. */
+/** Clear edge around every drawing, in the units it was drawn in. */
 const EDGE = 22;
 const at = (n: number) => `calc(${n} * var(--f))`;
 
 /**
- * One piece of the felt animal, tinted with its fur, with whatever keeps its own colour laid on top.
+ * One piece of the animal, tinted with its fur, with whatever keeps its own colour laid on top.
  * Lengths are in units of the frame, `--f`.
- * @param name the drawing in `public/felt`
+ * @param name the drawing in `public/walk`
  * @param top whether it has a second layer that is never tinted
  * @param pale left white, as a cat's paws are
  */
-export function FeltPiece({
+export function AnimalPiece({
   name,
   x,
   y,
@@ -30,7 +30,7 @@ export function FeltPiece({
   pale?: boolean;
   className?: string;
 }>) {
-  const fur = `url("/felt/${name}.webp")`;
+  const fur = `url("/walk/${name}.webp")`;
   return (
     <span
       className={[styles.piece, className].filter(Boolean).join(" ")}
@@ -48,7 +48,7 @@ export function FeltPiece({
         style={{ backgroundImage: fur, maskImage: fur }}
       />
       {top && (
-        <span className={styles.top} style={{ backgroundImage: `url("/felt/${name}-top.webp")` }} />
+        <span className={styles.top} style={{ backgroundImage: `url("/walk/${name}-top.webp")` }} />
       )}
     </span>
   );

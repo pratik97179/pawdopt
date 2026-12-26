@@ -1,0 +1,5 @@
+.name {
+  color: #3a291d;
+  font: 700 calc(var(--name-size) * max(var(--fit), 0.42)) / 1.06 var(--face-play);
+  letter-spacing: -0.03em;
+}
