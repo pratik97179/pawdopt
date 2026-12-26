@@ -70,3 +70,8 @@
     );
   }
 }
+
+/* A full stage reaches every edge at every size, and keeps clear of the tab bar itself. */
+.shell:has([data-stage="full"]) .main {
+  padding-block: 0;
+}

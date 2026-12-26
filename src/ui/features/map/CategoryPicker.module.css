@@ -1,0 +1,90 @@
+.picks {
+  --art: 5rem;
+
+  display: flex;
+  align-items: flex-end;
+  gap: 2.25rem;
+}
+
+.pick {
+  display: grid;
+  justify-items: center;
+  gap: 0.4rem;
+  min-width: var(--art);
+  padding: 0 0 0.8rem;
+  border: 0;
+  background: none;
+  color: var(--lettering-pencil);
+  cursor: pointer;
+  transition: scale var(--motion-spring-snappy-duration) var(--motion-spring-snappy);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pick[aria-checked="true"] {
+  color: var(--lettering-peach);
+}
+
+.pick:active {
+  scale: 0.95;
+}
+
+.pick:focus-visible {
+  border-radius: var(--round-photo);
+}
+
+.art {
+  width: var(--art);
+  height: var(--art);
+  transform-origin: 50% 100%;
+  transition:
+    scale var(--motion-spring-liquid-duration) var(--motion-spring-liquid),
+    rotate var(--motion-spring-liquid-duration) var(--motion-spring-liquid);
+}
+
+.pick[aria-checked="true"] .art {
+  rotate: -3deg;
+  scale: 1.15;
+}
+
+.pick[aria-checked="true"] .art img {
+  filter: var(--cutout-lifted);
+}
+
+.word {
+  --cutout-width: 0.32em;
+
+  position: relative;
+  font: 600 1.06rem/1.2 var(--face-play);
+  white-space: nowrap;
+}
+
+.blank {
+  display: inline-block;
+  width: 1.1em;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pick:not([aria-checked="true"]):hover .art {
+    rotate: -2deg;
+    scale: 1.06;
+  }
+}
+
+@media (width < 47.5rem) {
+  .picks {
+    --art: 3.75rem;
+
+    gap: 1.4rem;
+  }
+
+  .word {
+    font-size: 0.95rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pick,
+  .art {
+    transition: none;
+  }
+}

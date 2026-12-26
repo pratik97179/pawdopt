@@ -2,7 +2,7 @@
 
 import { useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type RefObject } from "react";
 import styles from "./Cabinet.module.css";
-import { CORNER_WIDTH, type Spot, type TOYS } from "./toys";
+import { CORNER_WIDTH, OUT_SCALE, type Spot, type TOYS } from "./toys";
 
 const ARROWS: Readonly<Record<string, Spot>> = {
   ArrowLeft: { x: -24, y: 0 },
@@ -81,6 +81,7 @@ export function Toy({
     top: onShelf(toy.y),
     "--x": at ? onShelf(at.x) : undefined,
     "--y": at ? onShelf(at.y) : undefined,
+    "--grown": OUT_SCALE,
   } as CSSProperties;
 
   return (

@@ -5,18 +5,19 @@ import { Action } from "@/ui/system/primitives/Action/Action";
 import { Checkbox } from "@/ui/system/primitives/Checkbox/Checkbox";
 import { Field } from "@/ui/system/compositions/Field/Field";
 import { TextInput } from "@/ui/system/primitives/TextInput/TextInput";
+import { BlankControl } from "@/ui/system/primitives/TextInput/BlankControl";
 import styles from "./WelcomeForm.module.css";
 import { INITIAL_WELCOME_STATE, type WelcomeState } from "./welcomeState";
 
 type Props = Readonly<{
-  defaultName: string;
+  defaultName: string | null;
   next: string;
   action: (previous: WelcomeState, formData: FormData) => Promise<WelcomeState>;
 }>;
 
 /**
  * Name and foster tag form shown to new users.
- * @param defaultName Name from the sign-in provider, if any.
+ * @param defaultName Name from the sign-in provider, empty if it gave none, or null while it loads.
  * @param next Path to open afterwards.
  * @param action Server action that saves the details.
  */
@@ -38,11 +39,11 @@ export function WelcomeForm({ defaultName, next, action }: Props) {
       <form action={submit} className={styles.form} noValidate>
         <input type="hidden" name="next" value={next} />
         <Field label="Your name" error={errors.name}>
-          <TextInput
-            name="name"
-            autoComplete="name"
-            defaultValue={defaultName}
-          />
+          {defaultName === null ? (
+            <BlankControl />
+          ) : (
+            <TextInput name="name" autoComplete="name" defaultValue={defaultName} />
+          )}
         </Field>
         <Checkbox
           name="isFoster"

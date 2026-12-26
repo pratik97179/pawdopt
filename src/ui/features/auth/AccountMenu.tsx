@@ -19,6 +19,7 @@ import styles from "./AccountMenu.module.css";
 import { letDown, pullUp } from "./badgeMotion";
 import { Cord } from "./Cord";
 import { SignOutPlace } from "./SignOutPlace";
+import { Strap } from "./Strap";
 
 /** The least room between the badge and the side of the screen, in px. */
 const EDGE = 16;
@@ -81,7 +82,10 @@ export function AccountMenu({ account }: Readonly<{ account: NavAccount }>) {
           setOpen(true);
         }}
       >
-        <Avatar name={account.name} src={account.photo} aria-hidden />
+        <span className={styles.hanging}>
+          <Strap />
+          <Avatar name={account.name} src={account.photo} aria-hidden />
+        </span>
       </button>
       {mounted
         ? createPortal(
