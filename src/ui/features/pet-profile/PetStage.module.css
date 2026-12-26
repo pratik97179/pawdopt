@@ -1,0 +1,169 @@
+.kind {
+  margin-top: 0.35em;
+  font: 500 calc(29 * var(--u)) / 1.3 var(--face-voice);
+  color: #6b5746;
+}
+
+.status {
+  margin-top: 0.3em;
+  font: 700 calc(26 * var(--u)) / 1.25 var(--face-voice);
+  color: #1d4a35;
+}
+
+.pet {
+  position: absolute;
+  top: calc(144 * var(--u));
+  left: calc(90 * var(--u));
+  z-index: 1;
+}
+
+/* Peeks out from behind the frame. */
+.next {
+  position: absolute;
+  top: calc(236 * var(--u));
+  left: calc(400 * var(--u));
+  width: calc(108 * var(--u));
+  height: calc(108 * var(--u));
+  padding: calc(7 * var(--u));
+  cursor: pointer;
+  background: var(--sticker-edge);
+  border: 0;
+  border-radius: calc(3 * var(--u));
+  box-shadow: 0 1px 1px var(--ref-color-umber-a35), 0 calc(5 * var(--u)) calc(8 * var(--u)) var(--ref-color-umber-a25);
+  rotate: 6deg;
+  transition: transform 0.3s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.next:hover {
+  transform: translateX(calc(8 * var(--u))) scale(1.05);
+}
+
+.next img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.things {
+  position: absolute;
+  top: calc(574 * var(--u));
+  left: calc(96 * var(--u));
+  display: flex;
+  gap: calc(42 * var(--u));
+}
+
+.thing {
+  --cutout-width: 0.24em;
+
+  display: flex;
+  flex-direction: column;
+  gap: calc(4 * var(--u));
+  align-items: center;
+  width: calc(180 * var(--u));
+  padding: 0;
+  font: 400 calc(25 * var(--u)) / 1.2 var(--face-felt);
+  color: var(--color-ink);
+  white-space: nowrap;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  transition: transform 0.2s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.thing img {
+  width: calc(146 * var(--u));
+  height: calc(120 * var(--u));
+  object-fit: cover;
+}
+
+.blank {
+  display: grid;
+  place-items: center;
+  width: calc(146 * var(--u));
+  height: calc(120 * var(--u));
+}
+
+button.thing:hover {
+  transform: translateY(calc(-5 * var(--u)));
+}
+
+.thing[aria-expanded="true"] {
+  color: #b8361c;
+  transform: translateY(calc(-9 * var(--u)));
+}
+
+@media (width < 64rem) {
+  .kind {
+    font-size: calc(19 * var(--u));
+  }
+
+  .status {
+    font-size: calc(18 * var(--u));
+  }
+
+  .pet {
+    top: calc(232 * var(--u));
+    left: calc(80 * var(--u));
+  }
+
+  /* The line about its status needs the room above its ears. */
+  .pet[data-below-status] {
+    --frame: calc(186 * var(--u));
+
+    top: calc(258 * var(--u));
+    left: calc(93 * var(--u));
+  }
+
+  .next {
+    top: calc(252 * var(--u));
+    left: calc(300 * var(--u));
+    width: calc(82 * var(--u));
+    height: calc(82 * var(--u));
+    padding: calc(5 * var(--u));
+  }
+
+  .things {
+    top: calc((512 - var(--rise)) * var(--u));
+    left: calc(10 * var(--u));
+    gap: calc(6 * var(--u));
+  }
+
+  .thing {
+    width: calc(88 * var(--u));
+    font-size: calc(16.5 * var(--u));
+  }
+
+  .thing img,
+  .blank {
+    width: calc(88 * var(--u));
+    height: calc(72 * var(--u));
+  }
+}
+
+@media (width < 64rem) and (height < 44rem) {
+  .kind {
+    margin-top: 0.15em;
+    font-size: calc(17.5 * var(--u));
+  }
+
+  .status {
+    margin-top: 0;
+    font-size: calc(17 * var(--u));
+  }
+
+  .pet,
+  .pet[data-below-status] {
+    top: calc(198 * var(--u));
+    left: calc(107 * var(--u));
+  }
+
+  .pet[data-below-status] {
+    --frame: calc(156 * var(--u));
+
+    top: calc(222 * var(--u));
+  }
+
+  .next {
+    top: calc(218 * var(--u));
+  }
+}

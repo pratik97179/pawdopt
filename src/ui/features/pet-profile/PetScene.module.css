@@ -1,0 +1,157 @@
+/* Proportions stay the same as the window changes; past the smallest unit the page scrolls instead. */
+.stage {
+  --face-felt: var(--font-caprasimo), var(--face-voice);
+  --u: clamp(0.72px, min(100vw / 1400, (100dvh - var(--size-nav)) / 746), 1.5px);
+  --frame: calc(320 * var(--u));
+  --name-size: calc(154 * var(--u));
+  --action-text: 21;
+  --note-text: 22;
+
+  position: relative;
+  display: flex;
+  flex: 1;
+  overflow: clip;
+}
+
+.scene {
+  position: relative;
+  isolation: isolate;
+  width: calc(1400 * var(--u));
+  height: calc(744 * var(--u));
+  margin: auto;
+}
+
+/* Reaches past the scene on every side. Below the drawing it goes on as plain green. */
+.ground {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: -2;
+  width: calc(2400 * var(--u));
+  height: calc(3000 * var(--u));
+  background:
+    url("/felt/ground-wide.webp") top / 100% auto no-repeat,
+    linear-gradient(transparent calc(1090 * var(--u)), #b3bf94 0);
+  translate: -50%;
+}
+
+.trail {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: calc(1400 * var(--u));
+  height: calc(600 * var(--u));
+  background: url("/felt/trail-wide.webp") center / 100% 100%;
+}
+
+/* 380 by 350 units, with a clear edge of 22, at 0.87 of its drawn size. */
+.house {
+  position: absolute;
+  top: calc(113 * var(--u));
+  left: calc(1047 * var(--u));
+  width: calc(369 * var(--u));
+  height: calc(343 * var(--u));
+  background: url("/felt/house.webp") center / 100% 100%;
+}
+
+.top {
+  position: absolute;
+  top: 0;
+  left: calc(38 * var(--u));
+  z-index: 3;
+  display: flex;
+  gap: calc(28 * var(--u));
+}
+
+.words {
+  position: absolute;
+  top: calc(96 * var(--u));
+  left: calc(536 * var(--u));
+  width: calc(620 * var(--u));
+  pointer-events: none;
+}
+
+@media (width < 64rem) {
+  .stage {
+    --tall: 697;
+    --rise: 0;
+    --stage-foot: calc(var(--size-tabbar) + env(safe-area-inset-bottom));
+    --u: min(
+      100vw / 390,
+      max(min(100vw / 450, 1.15px), (100dvh - var(--size-nav) - var(--stage-foot) - 0.75rem) / var(--tall))
+    );
+    --frame: calc(212 * var(--u));
+    --name-size: calc(87 * var(--u));
+    --action-text: 19;
+    --note-text: 16;
+
+    padding-bottom: calc(var(--stage-foot) + 0.75rem);
+  }
+
+  .scene {
+    display: flex;
+    flex-direction: column;
+    width: calc(390 * var(--u));
+    height: auto;
+    margin-block: 0;
+    padding-top: calc((610 - var(--rise)) * var(--u));
+  }
+
+  .ground {
+    top: calc((-130 - var(--rise)) * var(--u));
+    width: calc(900 * var(--u));
+    background:
+      url("/felt/ground-narrow.webp") top / 100% auto no-repeat,
+      linear-gradient(transparent calc(1290 * var(--u)), #b3bf94 0);
+  }
+
+  .trail {
+    top: calc(-1 * var(--rise) * var(--u));
+    width: calc(390 * var(--u));
+    height: calc(540 * var(--u));
+    background-image: url("/felt/trail-narrow.webp");
+  }
+
+  .house {
+    display: none;
+  }
+
+  .top {
+    inset-inline: calc(16 * var(--u));
+    justify-content: space-between;
+  }
+
+  .words {
+    top: calc(44 * var(--u));
+    left: calc(20 * var(--u));
+    width: calc(350 * var(--u));
+  }
+}
+
+/* A short phone gets everything smaller and closer, so the things and the sign still show at once. */
+@media (width < 64rem) and (height < 44rem) {
+  .stage {
+    --tall: 605;
+    --rise: 92;
+    --frame: calc(176 * var(--u));
+    --name-size: calc(66 * var(--u));
+    --note-text: 17;
+  }
+
+  .words {
+    top: calc(43 * var(--u));
+  }
+}
+
+/* The drawing is 900 units wide, so wider windows need the other one. */
+@media (47.5rem <= width < 64rem) {
+  .stage {
+    --stage-foot: 0px;
+  }
+
+  .ground {
+    width: calc(2400 * var(--u));
+    background-image: url("/felt/ground-wide.webp"), linear-gradient(transparent calc(1090 * var(--u)), #b3bf94 0);
+  }
+}

@@ -1,0 +1,76 @@
+/* Drawn in its own units, so the animal and its frame scale together. */
+.held {
+  --f: calc(var(--frame) / 320);
+
+  position: absolute;
+  width: var(--frame);
+  height: var(--frame);
+}
+
+.tail {
+  transform-origin: 80% 85%;
+  animation: wag 0.7s ease-in-out 3;
+}
+
+.held:hover .tail {
+  animation-iteration-count: infinite;
+}
+
+@keyframes wag {
+  50% {
+    rotate: 8deg;
+  }
+}
+
+.frame {
+  position: absolute;
+  inset: 0;
+}
+
+.frame::before {
+  position: absolute;
+  inset: calc(-22 * var(--f));
+  content: "";
+  background: url("/felt/frame.webp") center / 100% 100%;
+}
+
+.photo,
+.none {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: calc(12 * var(--f)) calc(9 * var(--f)) calc(13 * var(--f)) calc(10 * var(--f));
+}
+
+.photo {
+  padding: 0;
+  cursor: zoom-in;
+  background: none;
+  border: 0;
+}
+
+.photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: show 0.3s;
+}
+
+@keyframes show {
+  from {
+    opacity: 0.2;
+  }
+}
+
+.none {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: calc(10 * var(--f));
+  font: 600 max(calc(24 * var(--f)), 1rem) / 1.2 var(--face-voice);
+  color: #5b4838;
+}
+
+.none img {
+  width: calc(200 * var(--f));
+}

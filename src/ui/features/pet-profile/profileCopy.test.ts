@@ -1,37 +1,31 @@
 import { describe, expect, it } from "vitest";
 import { petProfile } from "../../../../tests/support/petProfile";
-import {
-  headerPills,
-  needs,
-  traits,
-} from "./profileCopy";
+import { dailyCare, petPage } from "./profileCopy";
 
 describe("profile copy", () => {
-  it("builds header pills with commas and a warm waiting pill", () => {
-    expect(headerPills(petProfile()).map((pill) => pill.text)).toEqual([
-      "Golden retriever",
-      "6 years",
-      "Female, spayed",
-      "28 kg",
-      "Waiting 94 days",
-    ]);
+  it("says the kind and age in one line, and how long the pet has waited", () => {
+    const page = petPage(petProfile(), [], false);
+    expect(page.kind).toBe("Golden retriever, 6 years");
+    expect(page.waiting).toBe("94 days waiting");
   });
 
-  it("leaves out the waiting pill for a recent listing", () => {
-    const pills = headerPills(petProfile({ waitingDays: 3 }));
-    expect(pills.some((pill) => pill.warm)).toBe(false);
+  it("leaves out the wait for a recent listing", () => {
+    expect(petPage(petProfile({ waitingDays: 3 }), [], false).waiting).toBeNull();
   });
 
   it("says so when compatibility is untested", () => {
-    expect(traits(petProfile()).map((trait) => trait.title)).toContain(
-      "Unsure with cats",
-    );
+    const { homeLife } = petPage(petProfile(), [], false);
+    expect(homeLife.map((fact) => fact.title)).toContain("Unsure with cats");
   });
 
-  it("keeps every need within 1 to 5", () => {
-    const levels = needs(
-      petProfile({ maxAloneHours: 0, exerciseHours: 9 }),
-    ).map((need) => need.level);
-    expect(levels.every((level) => level >= 1 && level <= 5)).toBe(true);
+  it("closes the sign once the pet is reserved, except for its owner", () => {
+    const pet = petProfile({ status: "reserved" });
+    expect(petPage(pet, [], false).sign).toEqual({ label: "Reserved", href: null });
+    expect(petPage(pet, [], true).sign.href).toBe("/my-pets");
+  });
+
+  it("puts short and missing play into words", () => {
+    const play = (exerciseHours: number) => dailyCare(petProfile({ exerciseHours }))[0]!.title;
+    expect([play(0), play(0.5), play(1)]).toEqual(["Little", "30 min", "1 hour"]);
   });
 });

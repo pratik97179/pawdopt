@@ -1,0 +1,39 @@
+.action {
+  --cutout-width: 0.24em;
+
+  display: flex;
+  align-items: center;
+  gap: calc(6 * var(--u));
+  min-height: 2.75rem;
+  padding: 0;
+  font: 400 calc(var(--action-text) * var(--u)) / 1 var(--face-felt);
+  color: var(--color-ink);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  transition: transform 0.2s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.action:hover {
+  transform: translateY(-3px) rotate(-2deg);
+}
+
+.action:active {
+  transform: scale(0.95);
+}
+
+.icon {
+  width: 1.35em;
+  height: 1.2em;
+  overflow: visible;
+  filter: var(--cutout-rest);
+}
+
+.rim {
+  fill: var(--sticker-edge);
+  stroke: var(--sticker-edge);
+  stroke-width: 10;
+  stroke-linejoin: round;
+}

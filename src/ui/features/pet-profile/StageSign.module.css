@@ -1,0 +1,72 @@
+/* The drawing is 330 by 150 units inside a clear edge of 22. */
+.post {
+  --s: calc(var(--sign) * var(--u));
+
+  z-index: 5;
+  width: calc(330 * var(--s));
+  height: calc(150 * var(--s));
+}
+
+.sign {
+  --cutout-width: 0.24em;
+
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: calc(322 * var(--s));
+  height: calc(118 * var(--s));
+  padding-right: calc(18 * var(--s));
+  font: 400 calc(38 * var(--s)) / 1 var(--face-felt);
+  color: #3a1c10;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform 0.16s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+.sign::before {
+  position: absolute;
+  top: calc(-22 * var(--s));
+  left: calc(-22 * var(--s));
+  z-index: -1;
+  width: calc(374 * var(--s));
+  height: calc(194 * var(--s));
+  content: "";
+  background: url("/felt/sign.webp") center / 100% 100%;
+  filter: drop-shadow(0 calc(5 * var(--s)) 0 #7d5230) drop-shadow(0 calc(4 * var(--s)) calc(4 * var(--s)) var(--ref-color-umber-a35));
+}
+
+a.sign:hover {
+  transform: translateY(calc(-3 * var(--u))) rotate(-1.2deg);
+}
+
+a.sign:active {
+  transform: translateY(calc(4 * var(--u)));
+}
+
+.sign[data-closed] {
+  font-size: calc(44 * var(--s));
+  color: #4a2412;
+  text-shadow: 0 1px 0 #ffffff55;
+}
+
+@media (width >= 64rem) {
+  .post {
+    --sign: 0.95;
+
+    position: absolute;
+    top: calc(476 * var(--u));
+    left: calc(1040 * var(--u));
+  }
+}
+
+/* Stands right above the tab bar, its posts out of sight. */
+@media (width < 64rem) {
+  .post {
+    --sign: 0.84;
+
+    position: relative;
+    height: calc(104 * var(--s));
+    margin: auto auto 0;
+    clip-path: inset(-20% -20% 0);
+  }
+}

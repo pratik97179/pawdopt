@@ -1,0 +1,23 @@
+.piece {
+  position: absolute;
+  pointer-events: none;
+  filter: drop-shadow(0 calc(2.4 * var(--u)) calc(1.7 * var(--u)) var(--ref-color-umber-a45));
+}
+
+.fur,
+.top {
+  position: absolute;
+  inset: 0;
+  background-size: 100% 100%;
+}
+
+.fur {
+  background-color: var(--fur);
+  background-blend-mode: multiply;
+  mask-size: 100% 100%;
+  transition: background-color 0.3s;
+}
+
+.fur[data-pale] {
+  background-color: #fffaf0;
+}
