@@ -97,22 +97,18 @@
 }
 
 .input::placeholder {
-  color: var(--color-ink-soft);
-  font-weight: 500;
+  color: var(--color-ink-quiet);
+  font-weight: 400;
   opacity: 1;
-}
-
-.input[data-chosen]::placeholder {
-  color: var(--color-ink);
-  font-weight: 600;
 }
 
 .clear {
   flex: none;
   display: grid;
   place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-block: -0.6rem;
   padding: 0;
   border: 0;
   border-radius: var(--round-paper);
@@ -206,6 +202,8 @@
 }
 
 .text {
+  display: flex;
+  align-items: center;
   margin: 0;
   font-size: 1rem;
   line-height: 1.35;

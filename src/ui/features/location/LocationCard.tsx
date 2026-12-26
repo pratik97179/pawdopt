@@ -18,7 +18,11 @@ const LIST_ID = "location-results";
 const optionId = (i: number) => `location-option-${i}`;
 
 /** What the map shows, in words. */
-function Explainer({ place, km }: Readonly<{ place: Place | null; km: number }>) {
+function Explainer({
+  place,
+  km,
+  onClear,
+}: Readonly<{ place: Place | null; km: number; onClear: () => void }>) {
   if (!place) {
     return (
       <p className={styles.text}>
@@ -27,11 +31,20 @@ function Explainer({ place, km }: Readonly<{ place: Place | null; km: number }>)
     );
   }
   const name = <b aria-label={`Chosen area: ${place.name}`}>{place.name}</b>;
-  return km === 0 ? (
-    <p className={styles.text}>Only in {name}</p>
-  ) : (
+  return (
     <p className={styles.text}>
-      Within <b>{km} km</b> of {name}
+      <span>
+        {km === 0 ? (
+          <>Only in {name}</>
+        ) : (
+          <>
+            Within <b>{km} km</b> of {name}
+          </>
+        )}
+      </span>
+      <button type="button" className={styles.clear} aria-label={`Clear ${place.name}`} onClick={onClear}>
+        <Icon name="x" size={16} />
+      </button>
     </p>
   );
 }
@@ -116,8 +129,7 @@ export function LocationCard({
               setActive(0);
             }}
             onKeyDown={onKeyDown}
-            placeholder={place?.name ?? "Search an area"}
-            data-chosen={place ? "" : undefined}
+            placeholder={place ? "Search another area" : "Search an area"}
             aria-label="Search an area"
             role="combobox"
             aria-autocomplete="list"
@@ -127,16 +139,6 @@ export function LocationCard({
             autoComplete="off"
             spellCheck={false}
           />
-          {place && !query ? (
-            <button
-              type="button"
-              className={styles.clear}
-              aria-label={`Clear ${place.name}`}
-              onClick={clear}
-            >
-              <Icon name="x" size={18} />
-            </button>
-          ) : null}
         </div>
         {listing ? (
           <ul id={LIST_ID} className={styles.list} role="listbox" aria-label="Areas">
@@ -172,7 +174,7 @@ export function LocationCard({
         <StreetMap km={place ? km : null} />
       </div>
       <div className={styles.far}>
-        <Explainer place={place} km={km} />
+        <Explainer place={place} km={km} onClear={clear} />
         {place ? (
           <TapeMeasure
             {...radiusRange}
