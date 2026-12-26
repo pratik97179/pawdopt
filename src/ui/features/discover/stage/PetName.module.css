@@ -1,9 +1,11 @@
-/* Starts at the photo's top edge and ends at its bottom one. */
+/* Starts at the photo's top edge and ends at its bottom one. No wider than its words are set for, as
+   the cabinet's toys keep off all of it. */
 .block {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   justify-content: space-between;
+  max-width: calc(360 * var(--u));
   min-height: calc(320 * var(--u));
 }
 
