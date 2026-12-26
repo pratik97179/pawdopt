@@ -27,7 +27,9 @@
   display: grid;
   rotate: 0deg;
   transform-origin: 50% -1rem;
-  transition: rotate var(--motion-spring-elastic-duration) var(--motion-spring-elastic);
+  transition:
+    rotate var(--motion-spring-elastic-duration) var(--motion-spring-elastic),
+    translate var(--motion-spring-liquid-duration) var(--motion-spring-liquid);
 }
 
 @starting-style {
@@ -52,6 +54,28 @@
   translate: -50% 0;
   filter: drop-shadow(0 2px 1.5px var(--ref-color-umber-a35));
   pointer-events: none;
+}
+
+/* With room to spare it is larger and dangles past the header. */
+@media (width >= 64rem) {
+  .trigger {
+    --avatar-size: 4.25rem;
+
+    width: 4.25rem;
+    height: 4.25rem;
+    translate: 0 1.15rem;
+  }
+
+  .strap {
+    bottom: calc(100% - 0.8rem);
+    width: 2rem;
+    height: 2.86rem;
+  }
+
+  /* Drawn up out of view while the badge hangs in its place. */
+  .trigger[aria-expanded="true"] .hanging {
+    translate: 0 -7rem;
+  }
 }
 
 .hung {
