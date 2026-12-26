@@ -61,7 +61,8 @@
   background: var(--color-well);
 }
 
-.map {
+/* Named with its parent to outrank the map's own stylesheet. */
+.frame > .map {
   position: absolute;
   inset: 0;
   font: inherit;
