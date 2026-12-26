@@ -17,9 +17,10 @@ import { LocationPicker } from "@/ui/features/location/LocationPicker";
 import { useLocateOnArrival } from "@/ui/features/location/useLocateOnArrival";
 import { toast } from "@/ui/system/compositions/Toaster/toast";
 import { Icon } from "@/ui/system/primitives/Icon/Icon";
+import { Sticker } from "@/ui/system/primitives/Sticker/Sticker";
+import { CategoryPicker } from "./CategoryPicker";
 import { MapPin } from "./MapPin";
 import { PlaceCard } from "./PlaceCard";
-import { Stamps } from "./Stamps";
 import {
   CATEGORIES,
   findLivePlaces,
@@ -62,10 +63,10 @@ function ring(origin: GeoPoint, km: number) {
 function PinFace({ place }: Readonly<{ place: MapPlace }>) {
   const { pets } = place;
   if (!pets) {
-    const { icon } = CATEGORIES.find(({ id }) => id === place.category)!;
+    const { sticker } = CATEGORIES.find(({ id }) => id === place.category)!;
     return (
-      <span className={styles.dot}>
-        <Icon name={icon} size={18} />
+      <span className={styles.face}>
+        <Sticker name={sticker} sizes="3rem" />
       </span>
     );
   }
@@ -89,7 +90,7 @@ function PinFace({ place }: Readonly<{ place: MapPlace }>) {
 
 /**
  * The full-screen map of waiting pets, vets and pet stores around the viewer's
- * shared location. The location pill changes it for every page; the stamps
+ * shared location. The location pill changes it for every page; the stickers
  * pick which kind of place is pinned. Pins appear once the camera has framed
  * them, each popping up on its own spot, nearest first.
  * @param location the viewer's saved location
@@ -119,7 +120,7 @@ export function PetMap({
   >(null);
   const [settled, setSettled] = useState<string | null>(null);
   const box = useRef<HTMLDivElement>(null);
-  const stamps = useRef<HTMLDivElement>(null);
+  const dock = useRef<HTMLDivElement>(null);
   const framed = useRef(false);
 
   const origin = place ?? CITY;
@@ -205,7 +206,7 @@ export function PetMap({
     map.fitBounds(bounds, {
       padding: {
         top: small ? 96 : 110,
-        bottom: (stamps.current?.offsetHeight ?? 0) + (small ? 40 : 56),
+        bottom: (dock.current?.offsetHeight ?? 0) + (small ? 40 : 56),
         left: small ? 40 : 60,
         right: small ? 40 : 60,
       },
@@ -313,7 +314,6 @@ export function PetMap({
                 type="button"
                 aria-label={one.name}
                 className={one.pets ? styles.photoPin : styles.pin}
-                data-category={one.category}
                 data-open={one.id === openId || undefined}
                 style={{ "--i": i } as CSSProperties}
                 onClick={() => openPlace(one)}
@@ -332,8 +332,8 @@ export function PetMap({
           onClose={() => setOpenId(null)}
         />
       ) : null}
-      <div ref={stamps} className={styles.dock}>
-        <Stamps value={category} counts={counts} onValueChange={setCategory} />
+      <div ref={dock} className={styles.dock}>
+        <CategoryPicker value={category} counts={counts} onValueChange={setCategory} />
       </div>
     </div>
   );

@@ -3,11 +3,11 @@
 import { Action } from "@/ui/system/primitives/Action/Action";
 import { Placeholder } from "@/ui/system/primitives/Placeholder/Placeholder";
 import styles from "./PetMap.module.css";
-import { Stamps } from "./Stamps";
+import { CategoryPicker } from "./CategoryPicker";
 
 const ignore = () => {};
 
-/** A sketched map with its stamps, whose counts and the viewer's place are still to come. */
+/** A sketched map with its category stickers, whose counts and the viewer's place are still to come. */
 export function MapSkeleton() {
   return (
     <div
@@ -23,7 +23,7 @@ export function MapSkeleton() {
         </Action>
       </div>
       <div className={styles.dock} inert>
-        <Stamps value="pets" counts={null} onValueChange={ignore} />
+        <CategoryPicker value="pets" counts={null} onValueChange={ignore} />
       </div>
     </div>
   );

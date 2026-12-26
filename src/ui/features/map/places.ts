@@ -1,16 +1,43 @@
 import type { PetArea } from "@/application/ports/PetAreaRepository";
 import type { GeoPoint } from "@/domain/geo/haversine";
-import type { IconName } from "@/ui/system/primitives/Icon/names";
+import type { StickerName } from "@/ui/system/primitives/Sticker/names";
 
 export const CATEGORIES = [
-  { id: "pets", label: "Pets", kind: "Pets nearby", icon: "paw", mapbox: null },
-  { id: "vets", label: "Vets", kind: "Vet clinic", icon: "vet", mapbox: "veterinarian" },
-  { id: "stores", label: "Pet stores", kind: "Pet store", icon: "store", mapbox: "pet_store" },
+  {
+    id: "pets",
+    label: "Pets",
+    one: "pet",
+    many: "pets",
+    kind: "Pets nearby",
+    sticker: "pair",
+    mapbox: null,
+  },
+  {
+    id: "vets",
+    label: "Vets",
+    one: "vet",
+    many: "vets",
+    kind: "Vet clinic",
+    sticker: "patient",
+    mapbox: "veterinarian",
+  },
+  {
+    id: "stores",
+    label: "Pet stores",
+    one: "pet store",
+    many: "pet stores",
+    kind: "Pet store",
+    sticker: "shopper",
+    mapbox: "pet_store",
+  },
 ] as const satisfies readonly Readonly<{
   id: string;
   label: string;
+  /** The word after a count. */
+  one: string;
+  many: string;
   kind: string;
-  icon: IconName;
+  sticker: StickerName;
   /** Mapbox search category; null for pins Pawdopt supplies itself. */
   mapbox: string | null;
 }>[];

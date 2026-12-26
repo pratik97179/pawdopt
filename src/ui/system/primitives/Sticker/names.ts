@@ -39,6 +39,9 @@ export const tagStickers = ["tag-ember", "tag-moss", "tag-sky", "tag-plum"] as c
 
 export const toolStickers = ["tape-case", "rack", "rosette"] as const;
 
+/** Who goes to each kind of place on the map. */
+export const mapStickers = ["pair", "patient", "shopper"] as const;
+
 /** One drawing for each sample pet, in `public/stickers/pets`. */
 export const portraitStickers = [
   "pets/bao",
@@ -72,4 +75,5 @@ export type StickerName =
   | (typeof placeStickers)[number]
   | (typeof tagStickers)[number]
   | (typeof toolStickers)[number]
+  | (typeof mapStickers)[number]
   | (typeof portraitStickers)[number];
