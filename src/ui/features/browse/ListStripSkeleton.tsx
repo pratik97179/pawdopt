@@ -8,7 +8,14 @@ import filters from "./StripFilters.module.css";
 export function ListStripSkeleton() {
   return (
     <div className={styles.strip} aria-hidden="true">
-      <Placeholder width="4.5rem" height="1.5rem" />
+      <div className={styles.found}>
+        <p className={styles.count}>
+          <b>
+            <Placeholder width="1.4em" height="0.9em" />
+          </b>{" "}
+          pets
+        </p>
+      </div>
       <div className={styles.sets}>
         <div className={filters.narrow}>
           <DoodleWord sticker="rack" tint="sage">

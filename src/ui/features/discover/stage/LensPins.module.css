@@ -26,26 +26,21 @@
   scale: 1.12;
 }
 
-.pin > img,
-.pin > svg {
+.pin > img {
   box-sizing: border-box;
   border: 2px solid var(--color-ink);
   border-radius: 48% 52% 50% 50%;
   outline: 3px solid var(--sticker-edge);
   background: var(--color-card);
   box-shadow: 0 3px 5px 3px var(--ref-color-umber-a25);
-}
-
-.pin > img {
   width: 2.5rem;
   height: 2.5rem;
   object-fit: cover;
 }
 
-.pin > svg {
-  width: 1.75rem;
-  height: 1.75rem;
-  padding: 0.25rem;
+.face {
+  width: 2.25rem;
+  height: 2.25rem;
 }
 
 .count {

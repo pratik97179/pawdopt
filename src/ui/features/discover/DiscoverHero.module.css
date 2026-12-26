@@ -25,12 +25,6 @@
   rotate: -1.6deg;
 }
 
-.lines {
-  display: grid;
-  gap: 1.6rem;
-  padding-block: 1rem;
-}
-
 @media (width >= 64rem) {
   .large {
     display: flex;
@@ -54,10 +48,5 @@
     right: calc(var(--space-edge) - 0.25rem);
     left: auto;
     z-index: 61;
-  }
-
-  .lines {
-    gap: 0.8rem;
-    padding: 1.4rem 1.2rem;
   }
 }

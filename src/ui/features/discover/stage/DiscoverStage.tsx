@@ -133,7 +133,7 @@ export function DiscoverStage({
         pet ? (
           <PetName
             pet={pet}
-            onMeet={() => setLead(pet.id, "stage", stand.current)}
+            onMeet={() => setLead(pet, "stage", stand.current)}
             onPass={() => leave(pet, "away")}
             onKeep={() => leave(pet, "pile")}
           />

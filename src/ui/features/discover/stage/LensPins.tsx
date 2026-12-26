@@ -13,7 +13,6 @@ import {
   petAreaPlace,
   type MapPlace,
 } from "@/ui/features/map/places";
-import { Icon } from "@/ui/system/primitives/Icon/Icon";
 import { Sticker } from "@/ui/system/primitives/Sticker/Sticker";
 import type { StickerName } from "@/ui/system/primitives/Sticker/names";
 import styles from "./LensPins.module.css";
@@ -33,8 +32,12 @@ const kindOf = (place: MapPlace) =>
 function Face({ place }: Readonly<{ place: MapPlace }>) {
   const photo = place.pets?.photos[0];
   if (!photo) {
-    const { icon } = CATEGORIES.find(({ id }) => id === place.category)!;
-    return <Icon name={icon} size={16} />;
+    const { sticker } = CATEGORIES.find(({ id }) => id === place.category)!;
+    return (
+      <span className={styles.face}>
+        <Sticker name={sticker} sizes="3rem" />
+      </span>
+    );
   }
   return (
     // eslint-disable-next-line @next/next/no-img-element -- already stored at the size shown

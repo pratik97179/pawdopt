@@ -1,12 +1,12 @@
 .placeholder {
-  --placeholder-sheen: color-mix(in srgb, var(--color-card) 60%, transparent);
-
-  display: block;
+  display: inline-block;
   flex: none;
+  max-width: 100%;
+  vertical-align: middle;
   border-radius: var(--placeholder-round);
   background:
-    linear-gradient(100deg, transparent 35%, var(--placeholder-sheen) 50%, transparent 65%)
-    var(--color-well-deep);
+    linear-gradient(100deg, transparent 35%, var(--color-blank-sheen) 50%, transparent 65%)
+    var(--color-blank);
   /* Fixed to the screen, so one band of light crosses every placeholder together. */
   background-attachment: fixed;
   background-size: 200vw 100vh;
@@ -25,6 +25,6 @@
 @media (prefers-reduced-motion: reduce) {
   .placeholder {
     animation: none;
-    background: var(--color-well-deep);
+    background: var(--color-blank);
   }
 }

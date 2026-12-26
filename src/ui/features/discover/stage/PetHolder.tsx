@@ -6,19 +6,14 @@ import { LeadPhoto } from "@/ui/pets/LeadPhoto/LeadPhoto";
 import { Sticker } from "@/ui/system/primitives/Sticker/Sticker";
 import { useCoat } from "./coat";
 import { Doodle } from "./Doodle";
+import { HEAD_ROOM, HeldPrint, PHOTO_HEIGHT } from "./HeldPrint";
 import styles from "./PetHolder.module.css";
 import { PetTail } from "./PetTail";
 import { units } from "./units";
 
-const PHOTO_HEIGHT = 320;
-const HEAD_ROOM = 94;
 /** Photos narrower or wider than this are cropped, so the tail keeps clear of the answers. */
 const NARROWEST = 0.78;
 const WIDEST = 1.25;
-
-/** A hand-drawn rectangle. */
-const outline = (w: number, h: number) =>
-  `M10 3C${w * 0.3} -2 ${w * 0.7} 5 ${w - 9} 1C${w - 1} 1 ${w + 1} 5 ${w} 12C${w - 4} ${h * 0.35} ${w + 3} ${h * 0.7} ${w - 1} ${h - 10}C${w - 1} ${h - 2} ${w - 5} ${h} ${w - 12} ${h - 1}C${w * 0.7} ${h + 3} ${w * 0.3} ${h - 3} 10 ${h}C2 ${h} -1 ${h - 4} 1 ${h - 12}C4 ${h * 0.7} -3 ${h * 0.3} 1 11C1 5 4 3 10 3Z`;
 
 function Eye({ x }: Readonly<{ x: number }>) {
   return (
@@ -60,7 +55,6 @@ export function PetHolder({ pet, leads = false }: Readonly<{ pet: DeckCardData; 
   const cat = pet.species === "cat";
   const ratio = Math.min(WIDEST, Math.max(NARROWEST, pet.photo?.ratio ?? 1));
   const width = Math.round(PHOTO_HEIGHT * ratio);
-  const shape = outline(width, PHOTO_HEIGHT);
   const clip = `holder-${pet.id}${leads ? "" : "-leaving"}`;
   const paw = (x: number) => (
     <Doodle width={60} height={58} x={x} y={HEAD_ROOM - 26}>
@@ -101,13 +95,7 @@ export function PetHolder({ pet, leads = false }: Readonly<{ pet: DeckCardData; 
         <Eye x={126} />
       </Doodle>
       <PetTail species={pet.species} x={0} y={HEAD_ROOM + PHOTO_HEIGHT - 62} />
-      <div className={styles.print} style={{ top: units(HEAD_ROOM), height: units(PHOTO_HEIGHT) }}>
-        <svg className={styles.sheet} viewBox={`0 0 ${width} ${PHOTO_HEIGHT}`} aria-hidden="true">
-          <clipPath id={clip} clipPathUnits="objectBoundingBox">
-            <path d={shape} transform={`scale(${1 / width} ${1 / PHOTO_HEIGHT})`} />
-          </clipPath>
-          <path className={styles.edge} d={shape} />
-        </svg>
+      <HeldPrint width={width} clip={clip}>
         {photo ? (
           leads ? (
             <LeadPhoto petId={pet.id} spot="stage">
@@ -119,10 +107,7 @@ export function PetHolder({ pet, leads = false }: Readonly<{ pet: DeckCardData; 
         ) : (
           <Sticker name={pet.species} sizes="30rem" />
         )}
-        <svg className={styles.sheet} viewBox={`0 0 ${width} ${PHOTO_HEIGHT}`} aria-hidden="true">
-          <path className={styles.frame} d={shape} />
-        </svg>
-      </div>
+      </HeldPrint>
       {paw(width / 2 - 126)}
       {paw(width / 2 + 66)}
       {foot(width / 2 - 104)}
