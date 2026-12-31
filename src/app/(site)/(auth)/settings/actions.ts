@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { getActor } from "@/composition/auth";
 import { loadMatchCriteria, saveMatchCriteria } from "@/composition/criteria";
 import { changeProfilePhoto, updateMemberDetails } from "@/composition/user";
+import { refreshListedPets } from "@/composition/sharedPets";
 import type { CriteriaAnswers } from "@/domain/matching/criteria";
 import { profilePhotoUrl } from "@/domain/user/profilePhoto";
 import type {
@@ -36,6 +37,7 @@ export async function saveSettings(
     };
   }
   // The name also shows in the nav and on the user's pets.
+  refreshListedPets();
   revalidatePath("/", "layout");
   return { status: "saved" };
 }
@@ -51,6 +53,7 @@ export async function savePhoto(formData: FormData): Promise<PhotoResult> {
     file instanceof File ? new Uint8Array(await file.arrayBuffer()) : null;
   const result = await changeProfilePhoto(await getActor(), upload);
   if (!result.ok) return { ok: false, message: result.error.message };
+  refreshListedPets();
   revalidatePath("/", "layout");
   return { ok: true, src: profilePhotoUrl(result.value) };
 }

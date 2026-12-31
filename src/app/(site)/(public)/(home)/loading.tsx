@@ -3,12 +3,12 @@ import { IntroSkeleton } from "@/ui/features/discover/IntroSkeleton";
 import { DeckSkeleton } from "@/ui/pets/MatchDeck/DeckSkeleton";
 import { StageSkeleton } from "@/ui/features/discover/stage/StageSkeleton";
 import hero from "@/ui/features/discover/DiscoverHero.module.css";
-import { PageTransition } from "@/ui/system/foundations/motion/ViewTransition";
+import { LoadingTransition } from "@/ui/system/foundations/motion/ViewTransition";
 
 /** Discover placeholder while the first matches load. */
 export default function Loading() {
   return (
-    <PageTransition>
+    <LoadingTransition>
       <div className={hero.large}>
         <StageSkeleton />
       </div>
@@ -18,6 +18,6 @@ export default function Loading() {
           <DeckSkeleton />
         </PageGrid>
       </div>
-    </PageTransition>
+    </LoadingTransition>
   );
 }

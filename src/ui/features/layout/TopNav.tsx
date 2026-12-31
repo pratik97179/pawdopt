@@ -2,7 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
 import { AccountMenu } from "@/ui/features/auth/AccountMenu";
+import { preloadMap } from "@/ui/features/map/preloadMap";
+import { useTapsInMotion } from "@/ui/system/foundations/motion/useTapsInMotion";
 import { Action } from "@/ui/system/primitives/Action/Action";
 import { LinkPending } from "./LinkPending";
 import type { NavAccount } from "./navAccount";
@@ -17,8 +20,11 @@ import styles from "./TopNav.module.css";
  */
 export function TopNav({ account }: Readonly<{ account?: NavAccount }>) {
   const pathname = usePathname();
+  const bar = useRef<HTMLElement>(null);
+  useTapsInMotion(bar);
+  useEffect(preloadMap, []);
   return (
-    <header className={styles.nav}>
+    <header ref={bar} className={styles.nav}>
       <div className={styles.inner}>
         <Link href="/" className={styles.brand} data-brand>
           <Wordmark />
@@ -28,6 +34,7 @@ export function TopNav({ account }: Readonly<{ account?: NavAccount }>) {
             <Link
               key={href}
               href={href}
+              prefetch
               className={`${styles.link} cutout`}
               aria-current={isActivePath(pathname, href) ? "page" : undefined}
             >

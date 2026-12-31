@@ -1,4 +1,4 @@
-import { auth, getActor } from "@/composition/auth";
+import { getActor, getSession } from "@/composition/auth";
 import { listPetAreas } from "@/composition/petAreas";
 import { DEFAULT_ANSWERS } from "@/domain/matching/criteria";
 import { PageGrid } from "@/ui/features/layout/PageGrid";
@@ -12,7 +12,7 @@ import { loadSummary } from "./loadSummary";
 /** Discover: the adopter's home and the pets that fit it. */
 export default async function Home() {
   const [session, actor, saved, location] = await Promise.all([
-    auth(),
+    getSession(),
     getActor(),
     viewerAnswers(),
     viewerLocation(),

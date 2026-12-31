@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { signOutAction } from "@/app/signOutAction";
-import { auth, getActor } from "@/composition/auth";
+import { getActor, getSession } from "@/composition/auth";
 import { loadMatchCriteria } from "@/composition/criteria";
 import { loadOwnProfile } from "@/composition/user";
 import { DEFAULT_ANSWERS } from "@/domain/matching/criteria";
@@ -21,7 +21,7 @@ export const metadata: Metadata = { title: "Settings" };
 export default async function SettingsPage() {
   const actor = await getActor();
   const [session, own, home] = await Promise.all([
-    auth(),
+    getSession(),
     loadOwnProfile(actor),
     loadMatchCriteria(actor),
   ]);

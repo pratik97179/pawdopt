@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { getActor } from "@/composition/auth";
 import { saveMatchCriteria } from "@/composition/criteria";
@@ -86,7 +87,9 @@ export async function dismissFromDeck(
   if (hearted.includes(petId)) {
     await rememberHearted(hearted.filter((id) => id !== petId));
   }
-  if (!dismissed.value.stored) {
+  if (dismissed.value.stored) {
+    revalidatePath("/");
+  } else {
     store.set(
       DISMISSED_COOKIE,
       encodePetIds(decodePetIds(store.get(DISMISSED_COOKIE)?.value), petId),

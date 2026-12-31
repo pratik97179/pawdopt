@@ -1,11 +1,11 @@
 import { PetStageSkeleton } from "@/ui/features/pet-profile/PetStageSkeleton";
-import { PageTransition } from "@/ui/system/foundations/motion/ViewTransition";
+import { LoadingTransition } from "@/ui/system/foundations/motion/ViewTransition";
 
 /** The pet's page, drawn and waiting for the pet. */
 export default function Loading() {
   return (
-    <PageTransition>
+    <LoadingTransition>
       <PetStageSkeleton />
-    </PageTransition>
+    </LoadingTransition>
   );
 }

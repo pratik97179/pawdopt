@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getActor } from "@/composition/auth";
 import { completeWelcome } from "@/composition/user";
+import { refreshListedPets } from "@/composition/sharedPets";
 import { safeNextPath } from "@/domain/user/NextPath";
 import type { WelcomeState } from "@/ui/features/auth/welcomeState";
 
@@ -30,6 +31,7 @@ export async function submitWelcome(
     };
   }
   // Links prefetched before setup are cached as redirects back to /welcome.
+  refreshListedPets();
   revalidatePath("/", "layout");
   redirect(safeNextPath(String(formData.get("next") ?? "")));
 }

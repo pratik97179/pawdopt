@@ -16,13 +16,25 @@ function Boundary({ children, ...props }: React.ViewTransitionProps) {
 }
 
 /**
- * Fades a whole page, or its loading screen, in and out as routes change.
+ * Fades a whole page in and out as routes change.
  * The timing lives in `styles/transitions.css`, as for the boundaries below.
  * @param children the page
  */
 export function PageTransition({ children }: Props) {
   return (
     <Boundary default="none" enter="page-in" exit="page-out">
+      {children}
+    </Boundary>
+  );
+}
+
+/**
+ * Fades a page's loading screen in, and keeps it still while its page fades in over it.
+ * @param children the loading screen
+ */
+export function LoadingTransition({ children }: Props) {
+  return (
+    <Boundary default="none" enter="page-in" exit="loading-out">
       {children}
     </Boundary>
   );

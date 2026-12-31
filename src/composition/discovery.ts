@@ -20,12 +20,12 @@ import { DrizzleDismissalRepository } from "@/infrastructure/db/repositories/Dri
 import { DrizzleShortlistRepository } from "@/infrastructure/db/repositories/DrizzleShortlistRepository";
 import type { GetMatchesInput } from "@/application/dto/getMatches";
 import { getDb } from "@/infrastructure/db/client";
-import { DrizzlePetRepository } from "@/infrastructure/db/repositories/DrizzlePetRepository";
+import { sharedPetRepository } from "./sharedPets";
 
 function matchDeps() {
   const db = getDb();
   return {
-    pets: new DrizzlePetRepository(db),
+    pets: sharedPetRepository(db),
     dismissals: new DrizzleDismissalRepository(db),
   };
 }
@@ -93,7 +93,7 @@ export function listHearted(
   const db = getDb();
   return listHeartedUseCase(
     {
-      pets: new DrizzlePetRepository(db),
+      pets: sharedPetRepository(db),
       shortlist: new DrizzleShortlistRepository(db),
     },
     actor,

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getActor } from "@/composition/auth";
 import { listPet } from "@/composition/listing";
+import { refreshListedPets } from "@/composition/sharedPets";
 import type { ListingResult } from "@/ui/features/listing/listingState";
 
 /** Reads the form's JSON answers; anything unreadable counts as no answers. */
@@ -35,6 +36,7 @@ export async function createListing(formData: FormData): Promise<ListingResult> 
     const { message, fieldErrors = {} } = result.error;
     return { ok: false, message, fieldErrors };
   }
+  refreshListedPets();
   revalidatePath("/", "layout");
   return { ok: true, id: result.value };
 }

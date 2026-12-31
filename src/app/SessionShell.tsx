@@ -1,4 +1,4 @@
-import { auth } from "@/composition/auth";
+import { getSession } from "@/composition/auth";
 import { profilePhotoUrl } from "@/domain/user/profilePhoto";
 import { AppShell } from "@/ui/features/layout/AppShell";
 import { signOutAction } from "./signOutAction";
@@ -7,7 +7,7 @@ import { signOutAction } from "./signOutAction";
 export async function SessionShell({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const user = (await auth())?.user;
+  const user = (await getSession())?.user;
   const account = user?.id
     ? {
         name: user.name || user.email || "Account",

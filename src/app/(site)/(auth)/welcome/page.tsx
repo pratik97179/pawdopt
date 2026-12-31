@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { auth } from "@/composition/auth";
+import { getSession } from "@/composition/auth";
 import { safeNextPath } from "@/domain/user/NextPath";
 import { PageGrid } from "@/ui/features/layout/PageGrid";
 import { WelcomeForm } from "@/ui/features/auth/WelcomeForm";
@@ -14,7 +14,7 @@ type SearchParams = Promise<{ next?: string }>;
 export default async function WelcomePage({
   searchParams,
 }: Readonly<{ searchParams: SearchParams }>) {
-  const [{ next }, session] = await Promise.all([searchParams, auth()]);
+  const [{ next }, session] = await Promise.all([searchParams, getSession()]);
   return (
     <PageTransition>
       <PageGrid>

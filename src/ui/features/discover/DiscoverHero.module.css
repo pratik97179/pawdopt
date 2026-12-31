@@ -2,8 +2,12 @@
   display: none;
 }
 
+/* A box of its own, not `contents`: the page's transition has nothing to move without one. */
 .small {
-  display: contents;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
 }
 
 .intro {

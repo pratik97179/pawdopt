@@ -7,6 +7,7 @@ import { useDismiss } from "@/ui/system/foundations/behaviours/useDismiss";
 import { useSound } from "@/ui/system/foundations/behaviours/useSound";
 import { pullNextPage } from "@/ui/system/foundations/motion/pull";
 import { useMotionScope } from "@/ui/system/foundations/motion/scope";
+import { useTapsInMotion } from "@/ui/system/foundations/motion/useTapsInMotion";
 import type { Mat } from "@/ui/system/foundations/tokens/tokens";
 import { swing } from "@/ui/features/auth/badgeMotion";
 import { SignOutPlace } from "@/ui/features/auth/SignOutPlace";
@@ -14,7 +15,7 @@ import { Avatar } from "@/ui/system/primitives/Avatar/Avatar";
 import { Sticker } from "@/ui/system/primitives/Sticker/Sticker";
 import { LinkPending } from "./LinkPending";
 import type { NavAccount } from "./navAccount";
-import { isActivePath, TAG_BELLS, tabItems, yourItems } from "./navItems";
+import { isActivePath, TAG_BELLS, tabItems, topNavItems, yourItems } from "./navItems";
 import places from "./Places.module.css";
 import styles from "./TabBar.module.css";
 import { useTabSlide } from "./useTabSlide";
@@ -44,6 +45,7 @@ export function TabBar({ account }: Readonly<{ account?: NavAccount }>) {
   const motion = useMotionScope();
   const bells = useSound(TAG_BELLS);
 
+  useTapsInMotion(bar);
   useEffect(() => setOpen(false), [pathname]);
   useDismiss(open, {
     on: ["escape", "outside", "scroll"],
@@ -57,7 +59,7 @@ export function TabBar({ account }: Readonly<{ account?: NavAccount }>) {
   const yours = yourItems.some(({ href }) => isActivePath(pathname, href));
   const follow = (href: string) => {
     setOpen(false);
-    if (href !== pathname) pullNextPage();
+    if (href !== pathname) pullNextPage(href);
   };
 
   return (
@@ -69,6 +71,7 @@ export function TabBar({ account }: Readonly<{ account?: NavAccount }>) {
             <Link
               key={href}
               href={href}
+              prefetch={topNavItems.some((item) => item.href === href) || undefined}
               className={styles.tab}
               style={look(tint, index)}
               draggable={false}
