@@ -25,7 +25,9 @@ type Props = Readonly<{ searchParams: Promise<BrowseParams> }>;
 /**
  * Browse every available pet; filters and sort live in the URL query.
  * The closest pets that fit get a shelf above the full list, unless the list is
- * already sorted by distance or too short to need one.
+ * already sorted by distance or too short to need one. There is no loading
+ * screen: with a Suspense boundary round the page, a filter change whose pets
+ * take a moment to arrive can leave the old ones up for good.
  */
 export default async function PetsPage({ searchParams }: Props) {
   const params = await searchParams;
